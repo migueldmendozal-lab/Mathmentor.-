@@ -1,16 +1,17 @@
-# MathMentor 2.7
+# MathMentor 2.8
 
 MathMentor is a responsive mathematics learning platform with 33 course tracks, an AI tutor, photo-based math help, adaptive practice, quizzes, calculators, graphing, learner achievements, and optional cloud progress sync.
 
 ## Features
 
 - **33 mathematics courses** with topic lists, progress tracking, read-aloud support, worked-example guidance, and AI-generated topic lessons.
-- **AI Math Tutor** for step-by-step explanations, worked solutions, checking student work, and math worksheet photos.
+- **AI Math Tutor** for adaptive step-by-step explanations, worked solutions, checking student work, and math worksheet photos; replies follow the learner's language when possible.
 - **Practice Center** with arithmetic, fractions, percentages, algebra, hints, worked solutions, and difficulty settings.
 - **Quiz and exam center** with 5-question quizzes, 10-question exams, multiple-choice questions, answer review, and XP rewards.
-- **Scientific calculator and graphing lab** (powered by Math.js) for common expressions and function plots.
+- **Scientific calculator and graphing lab** (powered by Math.js) for common expressions and function plots, with repaired graph rendering.
 - **Learning path and achievements** with XP, topic milestones, quiz milestones, and next-topic recommendations.
 - **Local learner profile and progress backups** (JSON export/import).
+- **Installable offline-friendly app** with network-first page updates and cached fallback when offline.
 - **Optional email accounts and cloud sync** using Supabase Auth and a row-level-secured progress table.
 
 ## Run the website
