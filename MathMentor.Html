@@ -1,0 +1,953 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081629">
+<meta name="description" content="MathMentor - Learn mathematics from foundations to advanced topics.">
+<link rel="manifest" href="./manifest.json">
+<title>MathMentor</title>
+
+<style>
+:root {
+  --bg:#071426;
+  --panel:#0d1d34;
+  --panel2:#122744;
+  --blue:#3189f5;
+  --blue-dark:#1765c5;
+  --text:#f1f6ff;
+  --muted:#9bacc5;
+  --border:#203958;
+  --green:#36c99a;
+  --danger:#ed7777;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline:2px solid #70b5ff;
+  outline-offset:2px;
+}
+.app {max-width:1150px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
+header {
+  position:sticky;top:0;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px;background:#09182b;
+  border-bottom:1px solid var(--border);
+}
+.logo {display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800}
+.logo-icon {
+  width:40px;height:40px;border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#328ff8,#1757b5);
+  font-size:24px;
+}
+.header-actions {display:flex;gap:8px}
+.icon-btn,.secondary {
+  background:var(--panel2);border:1px solid var(--border);
+  color:white;border-radius:11px;padding:10px 13px;
+}
+main {padding:20px;flex:1}
+.hero {
+  background:linear-gradient(130deg,#12345d,#0b1b31);
+  border:1px solid #254568;border-radius:20px;
+  padding:24px;margin-bottom:18px;
+}
+.tag {
+  display:inline-block;background:#183b64;color:#a6d2ff;
+  border-radius:20px;padding:6px 10px;font-size:11px;
+  font-weight:750;letter-spacing:.4px;
+}
+.hero h1 {font-size:clamp(26px,5vw,37px);margin:12px 0 8px}
+.hero p {color:#bdcde3;line-height:1.6;margin:0}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat {background:#102541;padding:12px;border-radius:12px}
+.stat strong {display:block;font-size:21px}
+.stat span {color:var(--muted);font-size:12px}
+.layout {display:grid;grid-template-columns:290px minmax(0,1fr);gap:17px}
+.panel {background:var(--panel);border:1px solid var(--border);border-radius:17px;overflow:hidden;min-width:0}
+.panel-heading {font-weight:750;padding:16px;border-bottom:1px solid var(--border)}
+.panel-content {padding:14px}
+.search,.chat-input textarea {
+  width:100%;background:#071629;color:white;
+  border:1px solid var(--border);border-radius:11px;
+  padding:12px;outline:none;
+}
+.search {margin-bottom:12px}
+.search:focus,.chat-input textarea:focus {border-color:var(--blue)}
+.course-list {display:flex;flex-direction:column;gap:5px;max-height:550px;overflow-y:auto}
+.course {
+  display:flex;align-items:center;gap:10px;text-align:left;
+  width:100%;padding:11px;background:transparent;
+  border:1px solid transparent;color:#d9e6f8;border-radius:10px;
+}
+.course:hover,.course.active {background:#15345a;border-color:#285b91}
+.course-number {color:#75b4ff;font-size:12px;min-width:22px}
+.course-name {font-size:13px;font-weight:650}
+.course-count {margin-left:auto;color:var(--muted);font-size:11px}
+.lesson-top {padding:18px;border-bottom:1px solid var(--border)}
+.lesson-top h2 {margin:9px 0 5px;font-size:22px}
+.muted {color:var(--muted);font-size:13px;line-height:1.5}
+.topic-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:15px}
+.topic {
+  background:#102541;border:1px solid var(--border);color:#dceaff;
+  padding:11px;border-radius:10px;text-align:left;font-size:13px;
+}
+.topic:hover,.topic.active {background:#17447a;border-color:var(--blue)}
+.topic.done {border-color:#24785d}
+.progress-wrap {margin-top:17px}
+.progress-label {display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}
+.progress {height:7px;background:#203653;border-radius:10px;overflow:hidden}
+.progress-fill {height:100%;width:0;background:var(--green);transition:width .3s}
+.lesson-body {padding:16px}
+.mode-row {display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.mode {
+  background:#102541;color:#c9d9ee;border:1px solid var(--border);
+  border-radius:20px;padding:8px 12px;font-size:12px;
+}
+.mode.active {background:#1d65b4;color:white;border-color:var(--blue)}
+.chat {
+  height:335px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;
+  padding:12px;background:#081629;border:1px solid var(--border);border-radius:13px;
+}
+.message {
+  max-width:94%;padding:12px 14px;border-radius:13px;
+  line-height:1.6;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.message.bot {background:#132b48;align-self:flex-start}
+.message.user {background:#1765b9;align-self:flex-end}
+.message .message-label {display:block;color:#9bcaff;font-size:11px;font-weight:800;margin-bottom:5px}
+.chat-input {display:flex;gap:8px;margin-top:11px}
+.chat-input textarea {flex:1;min-width:0;height:49px;resize:vertical}
+.primary {
+  border:0;border-radius:11px;padding:12px 16px;
+  background:linear-gradient(135deg,#328ff8,#1765c5);
+  color:white;font-weight:750;
+}
+.tools {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.secondary {font-size:12px}
+.secondary:active,.primary:active {transform:scale(.98)}
+.status {font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}
+.empty {text-align:center;padding:25px;color:var(--muted);font-size:13px;line-height:1.6}
+footer {border-top:1px solid var(--border);padding:17px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:760px) {
+  main {padding:12px}
+  header {padding:11px 13px}
+  .layout {grid-template-columns:1fr}
+  .course-list {max-height:230px}
+  .topic-grid {grid-template-columns:1fr}
+  .hero {padding:19px}
+  .chat {height:310px}
+  .stats {gap:7px}
+  .stat {padding:10px}
+  .stat strong {font-size:18px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+<header>
+  <div class="logo">
+    <div class="logo-icon">∑</div>
+    <span>MathMentor</span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="newChatBtn" aria-label="New chat">＋</button>
+    <button class="icon-btn" id="installBtn" aria-label="Install app">⇩</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <span class="tag">YOUR MATHEMATICS LEARNING SPACE</span>
+  <h1>Master Mathematics.</h1>
+  <p>Learn from your first algebra lesson to advanced mathematical theory. Study concepts, explore examples, and practice at your own pace.</p>
+  <div class="stats">
+    <div class="stat"><strong>33</strong><span>Courses</span></div>
+    <div class="stat"><strong id="completedCount">0</strong><span>Topics completed</span></div>
+    <div class="stat"><strong id="progressPercent">0%</strong><span>Overall progress</span></div>
+  </div>
+</section>
+
+<div class="layout">
+<section class="panel">
+  <div class="panel-heading">Mathematics Library</div>
+  <div class="panel-content">
+    <input class="search" id="courseSearch" type="search" placeholder="Search courses or topics..." autocomplete="off">
+    <div class="course-list" id="courseList"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="lesson-top">
+    <span class="tag">COURSE CURRICULUM</span>
+    <h2 id="courseTitle">Select a course</h2>
+    <div class="muted" id="courseDescription">Choose a course to explore its topics.</div>
+    <div class="topic-grid" id="topicList"></div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Course progress</span>
+        <span id="courseProgressText">0%</span>
+      </div>
+      <div class="progress"><div class="progress-fill" id="courseProgress"></div></div>
+    </div>
+  </div>
+
+  <div class="lesson-body">
+    <div class="mode-row" id="modeRow">
+      <button class="mode active" data-mode="Explain">Explain</button>
+      <button class="mode" data-mode="Step by step">Step by step</button>
+      <button class="mode" data-mode="Practice">Practice</button>
+      <button class="mode" data-mode="Check my work">Check my work</button>
+    </div>
+
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="message bot">
+        <span class="message-label">MATHMENTOR GUIDE</span>
+        Welcome to MathMentor!\n\nChoose a course and topic, then press Start Lesson. You can also type a question or use your microphone.
+      </div>
+    </div>
+
+    <div class="chat-input">
+      <textarea id="userInput" placeholder="Ask a mathematics question..." rows="1"></textarea>
+      <button class="primary" id="sendBtn">Send</button>
+    </div>
+
+    <div class="tools">
+      <button class="secondary" id="startLessonBtn">▶ Start Lesson</button>
+      <button class="secondary" id="micBtn">🎙 Speak</button>
+      <button class="secondary" id="voiceBtn">🔊 Voice replies: ON</button>
+      <button class="secondary" id="stopVoiceBtn">🔇 Stop voice</button>
+      <button class="secondary" id="completeBtn">✓ Complete topic</button>
+      <button class="secondary" id="clearBtn">Clear chat</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+</section>
+</div>
+</main>
+
+<footer>MathMentor · Learn at your own pace</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- COURSE LIBRARY ---------------- */
+
+const courses = [
+["Pre-Algebra",[
+"Number systems","Whole numbers","Integers","Fractions","Decimals","Percentages",
+"Ratios and proportions","Order of operations","Factors and multiples","Prime numbers",
+"Exponents","Square roots","Variables","Expressions","One-step equations",
+"Two-step equations","Inequalities","Coordinate plane","Basic geometry","Measurement",
+"Word problems","Introduction to statistics"
+]],
+["Algebra 1",[
+"Variables and expressions","Real numbers","Properties of real numbers","Algebraic expressions",
+"Linear equations","Multi-step equations","Literal equations","Inequalities","Compound inequalities",
+"Absolute value equations","Coordinate plane","Slope","Graphing linear equations",
+"Slope-intercept form","Point-slope form","Standard form","Systems of equations",
+"Substitution method","Elimination method","Exponents","Scientific notation","Polynomials",
+"Polynomial operations","Factoring","Quadratic equations","Quadratic formula","Radicals",
+"Functions","Sequences","Word problems"
+]],
+["Geometry",[
+"Points lines and planes","Angles","Angle relationships","Parallel lines","Perpendicular lines",
+"Triangles","Triangle congruence","Triangle similarity","Triangle inequalities",
+"Pythagorean theorem","Special right triangles","Trigonometric ratios","Quadrilaterals",
+"Polygons","Perimeter and area","Circles","Arcs and sectors","Surface area","Volume",
+"Coordinate geometry","Transformations","Symmetry","Geometric proofs","Constructions",
+"Vectors in geometry","Three-dimensional geometry"
+]],
+["Algebra 2",[
+"Advanced equations","Complex numbers","Quadratic functions","Polynomial functions",
+"Polynomial division","Remainder theorem","Factor theorem","Rational expressions",
+"Rational equations","Radical functions","Radical equations","Exponential functions",
+"Logarithmic functions","Logarithm properties","Logarithmic equations","Sequences and series",
+"Arithmetic sequences","Geometric sequences","Binomial theorem","Conic sections","Matrices",
+"Systems of nonlinear equations","Piecewise functions","Absolute value functions",
+"Transformations of functions"
+]],
+["Trigonometry",[
+"Degree and radian measure","Unit circle","Trigonometric ratios","Sine cosine and tangent",
+"Reciprocal functions","Reference angles","Special angles","Graphs of trigonometric functions",
+"Amplitude and period","Phase shifts","Trigonometric identities","Pythagorean identities",
+"Sum and difference identities","Double-angle identities","Half-angle identities",
+"Inverse trigonometric functions","Trigonometric equations","Law of sines","Law of cosines",
+"Polar coordinates","Complex numbers in trigonometric form"
+]],
+["Precalculus",[
+"Functions and relations","Domain and range","Function transformations","Composite functions",
+"Inverse functions","Polynomial functions","Rational functions","Exponential functions",
+"Logarithmic functions","Trigonometric functions","Sequences","Series","Mathematical induction",
+"Binomial theorem","Conic sections","Parametric equations","Polar coordinates","Vectors",
+"Matrices","Limits introduction","Continuity introduction","Analytic geometry"
+]],
+["Calculus 1",[
+"Limits","One-sided limits","Infinite limits","Limits at infinity","Continuity",
+"Intermediate value theorem","Derivative definition","Derivative rules","Power rule",
+"Product rule","Quotient rule","Chain rule","Implicit differentiation","Related rates",
+"Linear approximation","Differentials","Critical points","Mean value theorem",
+"Increasing and decreasing functions","Concavity","Curve sketching","Optimization",
+"Antiderivatives","Definite integrals","Fundamental theorem of calculus","Area under curves"
+]],
+["Calculus 2",[
+"Integration techniques","Substitution","Integration by parts","Trigonometric integrals",
+"Trigonometric substitution","Partial fractions","Improper integrals","Numerical integration",
+"Arc length","Surface area of revolution","Applications of integration","Sequences",
+"Infinite series","Convergence tests","Comparison test","Ratio test","Root test",
+"Alternating series","Power series","Taylor series","Maclaurin series","Parametric curves",
+"Polar area","Polar arc length"
+]],
+["Calculus 3",[
+"Three-dimensional coordinates","Vectors","Dot product","Cross product","Lines and planes",
+"Vector-valued functions","Space curves","Functions of several variables",
+"Limits in multiple dimensions","Partial derivatives","Chain rule","Directional derivatives",
+"Gradient","Tangent planes","Optimization","Lagrange multipliers","Double integrals",
+"Triple integrals","Change of variables","Jacobian","Line integrals","Green's theorem",
+"Surface integrals","Stokes' theorem","Divergence theorem","Vector fields"
+]],
+["Linear Algebra",[
+"Vectors","Vector spaces","Subspaces","Linear combinations","Span","Linear independence",
+"Basis and dimension","Matrices","Matrix operations","Matrix multiplication","Determinants",
+"Inverse matrices","Systems of linear equations","Gaussian elimination","Rank","Null space",
+"Column space","Linear transformations","Eigenvalues","Eigenvectors","Diagonalization",
+"Orthogonality","Inner product spaces","Gram-Schmidt process","Least squares",
+"Singular value decomposition"
+]],
+["Ordinary Differential Equations",[
+"Introduction to differential equations","Order and degree","Initial value problems",
+"Separable equations","Linear first-order equations","Exact equations","Integrating factors",
+"Homogeneous equations","Second-order equations","Characteristic equations",
+"Undetermined coefficients","Variation of parameters","Laplace transforms",
+"Inverse Laplace transforms","Systems of differential equations","Numerical methods",
+"Euler's method","Runge-Kutta methods","Stability","Applications"
+]],
+["Introduction to Proofs",[
+"Mathematical statements","Logic and propositions","Truth tables","Quantifiers","Sets",
+"Set operations","Functions and relations","Direct proof","Proof by contrapositive",
+"Proof by contradiction","Proof by cases","Mathematical induction","Strong induction",
+"Existence proofs","Uniqueness proofs","Counterexamples","Equivalence relations",
+"Cardinality","Basic number theory proofs"
+]],
+["Discrete Mathematics",[
+"Logic","Propositional equivalences","Predicates and quantifiers","Set theory","Functions",
+"Relations","Algorithms","Big-O notation","Mathematical induction","Recursion",
+"Counting principles","Permutations","Combinations","Pigeonhole principle",
+"Discrete probability","Graph theory","Trees","Boolean algebra","Recurrence relations",
+"Number theory"
+]],
+["Probability",[
+"Sample spaces","Events","Probability axioms","Conditional probability","Independence",
+"Bayes theorem","Counting techniques","Random variables","Discrete distributions",
+"Continuous distributions","Expected value","Variance","Standard deviation",
+"Binomial distribution","Geometric distribution","Poisson distribution","Uniform distribution",
+"Normal distribution","Joint distributions","Central limit theorem","Law of large numbers"
+]],
+["Statistics",[
+"Data types","Descriptive statistics","Mean median and mode","Measures of spread","Variance",
+"Standard deviation","Data visualization","Sampling","Sampling distributions",
+"Confidence intervals","Hypothesis testing","P-values","Type I and Type II errors",
+"Correlation","Linear regression","ANOVA introduction","Chi-square tests",
+"Nonparametric methods","Statistical inference","Experimental design"
+]],
+["Numerical Analysis",[
+"Numerical errors","Floating-point arithmetic","Error analysis","Root-finding methods",
+"Bisection method","Newton's method","Secant method","Interpolation","Polynomial interpolation",
+"Spline interpolation","Numerical differentiation","Numerical integration",
+"Trapezoidal rule","Simpson's rule","Numerical linear algebra","Iterative methods",
+"Eigenvalue algorithms","Numerical solutions of ODEs","Stability and convergence"
+]],
+["Partial Differential Equations",[
+"Introduction to PDEs","Classification of PDEs","Boundary conditions","Initial conditions",
+"First-order PDEs","Wave equation","Heat equation","Laplace equation","Separation of variables",
+"Fourier series","Fourier transforms","Method of characteristics","Green's functions",
+"Boundary value problems","Maximum principles","Numerical PDE methods",
+"Finite difference methods","Finite element introduction"
+]],
+["Real Analysis",[
+"Real number system","Completeness","Sequences","Convergence","Cauchy sequences","Series",
+"Limits","Continuity","Uniform continuity","Differentiability","Mean value theorem",
+"Riemann integration","Sequences of functions","Uniform convergence","Power series",
+"Metric spaces introduction","Compactness","Connectedness","Pointwise convergence",
+"Function spaces introduction"
+]],
+["Abstract Algebra",[
+"Binary operations","Groups","Subgroups","Cyclic groups","Permutation groups","Cosets",
+"Lagrange theorem","Normal subgroups","Quotient groups","Group homomorphisms",
+"Isomorphisms","Rings","Integral domains","Fields","Ring homomorphisms","Ideals",
+"Quotient rings","Polynomial rings","Field extensions","Finite fields"
+]],
+["Complex Analysis",[
+"Complex numbers","Complex plane","Complex functions","Limits and continuity",
+"Complex differentiability","Cauchy-Riemann equations","Analytic functions",
+"Harmonic functions","Complex integration","Cauchy's theorem","Cauchy's integral formula",
+"Taylor series","Laurent series","Residues","Residue theorem","Contour integration",
+"Conformal mappings","Singularities","Argument principle"
+]],
+["Number Theory",[
+"Divisibility","Prime numbers","Greatest common divisor","Euclidean algorithm",
+"Modular arithmetic","Congruences","Linear congruences","Chinese remainder theorem",
+"Fermat's little theorem","Euler's theorem","Multiplicative functions",
+"Diophantine equations","Quadratic residues","Primitive roots","Continued fractions",
+"Prime distribution","Cryptographic applications"
+]],
+["Topology",[
+"Topological spaces","Open sets","Closed sets","Neighborhoods","Basis and subbasis",
+"Continuous functions","Homeomorphisms","Subspace topology","Product topology",
+"Quotient topology","Connectedness","Path connectedness","Compactness",
+"Separation axioms","Metric topology","Convergence","Topological invariants",
+"Fundamental group introduction"
+]],
+["Differential Geometry",[
+"Curves","Parametrized curves","Arc length","Curvature","Torsion","Frenet-Serret formulas",
+"Surfaces","Tangent spaces","Normal vectors","First fundamental form",
+"Second fundamental form","Gaussian curvature","Mean curvature","Geodesics",
+"Riemannian metrics","Manifolds","Differential forms","Exterior derivatives",
+"Curvature tensors"
+]],
+["Measure Theory",[
+"Sigma-algebras","Measurable spaces","Measures","Outer measure","Lebesgue measure",
+"Measurable functions","Simple functions","Lebesgue integration",
+"Monotone convergence theorem","Fatou's lemma","Dominated convergence theorem",
+"Product measures","Fubini's theorem","Signed measures","Radon-Nikodym theorem",
+"Convergence almost everywhere","Convergence in measure"
+]],
+["Functional Analysis",[
+"Normed vector spaces","Banach spaces","Hilbert spaces","Inner product spaces",
+"Bounded linear operators","Linear functionals","Dual spaces","Hahn-Banach theorem",
+"Open mapping theorem","Closed graph theorem","Uniform boundedness principle",
+"Weak convergence","Compact operators","Spectral theory","Operator norms",
+"Orthogonal projections","Fourier analysis in Hilbert spaces"
+]],
+["Mathematical Logic",[
+"Propositional logic","Predicate logic","Formal languages","Proof systems",
+"Soundness and completeness","First-order logic","Model theory","Set theory",
+"Axiomatic systems","Computability theory","Recursive functions",
+"Gödel's incompleteness","Consistency","Decidability","Modal logic","Type theory"
+]],
+["Combinatorics",[
+"Counting principles","Permutations","Combinations","Binomial coefficients",
+"Pascal's identity","Pigeonhole principle","Inclusion-exclusion","Generating functions",
+"Recurrence relations","Combinatorial proofs","Partitions","Stirling numbers",
+"Extremal combinatorics","Design theory","Ramsey theory","Enumerative combinatorics"
+]],
+["Graph Theory",[
+"Graph definitions","Vertices and edges","Degree","Paths and cycles","Connected graphs",
+"Subgraphs","Graph isomorphism","Trees","Spanning trees","Eulerian graphs",
+"Hamiltonian graphs","Bipartite graphs","Planar graphs","Graph coloring",
+"Chromatic number","Shortest paths","Network flows","Adjacency matrices",
+"Directed graphs","Weighted graphs"
+]],
+["Optimization",[
+"Optimization basics","Objective functions","Constraints","Linear programming",
+"Graphical method","Simplex method","Duality","Integer programming","Nonlinear optimization",
+"Convex sets","Convex functions","Gradient descent","Newton optimization",
+"Lagrange multipliers","KKT conditions","Constrained optimization",
+"Dynamic programming","Multi-objective optimization"
+]],
+["Dynamical Systems",[
+"State spaces","Discrete dynamical systems","Continuous systems","Fixed points",
+"Equilibrium","Stability","Phase portraits","Linear systems","Nonlinear systems",
+"Bifurcations","Periodic orbits","Limit cycles","Chaos","Lyapunov exponents",
+"Logistic map","Attractors","Fractals","Applications"
+]],
+["Tensor Calculus",[
+"Tensor basics","Scalars and vectors","Covectors","Tensor products","Tensor components",
+"Covariant and contravariant indices","Einstein summation convention",
+"Coordinate transformations","Metric tensors","Index raising and lowering",
+"Kronecker delta","Levi-Civita symbol","Covariant derivatives","Christoffel symbols",
+"Riemann curvature tensor","Ricci tensor","Tensor contractions","Applications in physics"
+]],
+["Mathematical Physics",[
+"Vector calculus","Classical mechanics mathematics","Variational principles",
+"Lagrangian mechanics","Hamiltonian mechanics","Oscillations","Fourier methods",
+"Partial differential equations","Wave equations","Electromagnetism mathematics",
+"Complex methods","Linear operators","Eigenvalue problems",
+"Quantum mechanics mathematics","Hilbert spaces","Special relativity mathematics",
+"Tensor methods","Continuum mechanics"
+]],
+["Applied Mathematics",[
+"Mathematical modeling","Dimensional analysis","Differential equations",
+"Linear algebra applications","Numerical methods","Optimization applications",
+"Probability models","Statistical modeling","Operations research","Control theory",
+"Signal processing","Computational mathematics","Fluid mechanics mathematics",
+"Heat transfer models","Population models","Financial mathematics",
+"Scientific computing","Engineering mathematics"
+]]
+];
+
+/* ---------------- SAFE LOCAL STORAGE ---------------- */
+
+function readStorage(key,fallback) {
+  try {
+    const value=localStorage.getItem(key);
+    return value===null?fallback:JSON.parse(value);
+  } catch(error) {
+    return fallback;
+  }
+}
+function writeStorage(key,value) {
+  try { localStorage.setItem(key,JSON.stringify(value)); }
+  catch(error) { setStatus("Progress could not be saved on this browser."); }
+}
+
+let completed=readStorage("mathmentor_completed",[]);
+if(!Array.isArray(completed)) completed=[];
+
+let selectedCourse=Number(readStorage("mathmentor_course",0));
+if(!Number.isInteger(selectedCourse)||selectedCourse<0||selectedCourse>=courses.length) selectedCourse=0;
+
+let selectedTopic=String(readStorage("mathmentor_topic",""));
+let currentMode="Explain";
+let voiceReplies=true;
+let deferredInstall=null;
+let recognition=null;
+let isListening=false;
+
+const $=id=>document.getElementById(id);
+
+function setStatus(message) {
+  $("status").textContent=message||"";
+}
+
+function topicKey(topic) {
+  return courses[selectedCourse][0]+"::"+topic;
+}
+
+function isComplete(topic,courseIndex=selectedCourse) {
+  return completed.includes(courses[courseIndex][0]+"::"+topic);
+}
+
+/* ---------------- COURSE AND TOPIC DISPLAY ---------------- */
+
+function renderCourses() {
+  const query=$("courseSearch").value.trim().toLowerCase();
+  const list=$("courseList");
+  list.replaceChildren();
+
+  courses.forEach((course,index)=>{
+    const name=course[0];
+    const topics=course[1];
+    const matching= name.toLowerCase().includes(query) ||
+      topics.some(topic=>topic.toLowerCase().includes(query));
+
+    if(!matching) return;
+
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="course"+(index===selectedCourse?" active":"");
+
+    const number=document.createElement("span");
+    number.className="course-number";
+    number.textContent=String(index+1).padStart(2,"0");
+
+    const title=document.createElement("span");
+    title.className="course-name";
+    title.textContent=name;
+
+    const count=document.createElement("span");
+    count.className="course-count";
+    count.textContent=topics.length;
+
+    button.append(number,title,count);
+    button.addEventListener("click",()=>selectCourse(index));
+    list.append(button);
+  });
+
+  if(!list.children.length) {
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent="No matching courses or topics found.";
+    list.append(empty);
+  }
+}
+
+function selectCourse(index) {
+  if(index<0||index>=courses.length) return;
+  selectedCourse=index;
+  selectedTopic="";
+  writeStorage("mathmentor_course",selectedCourse);
+  writeStorage("mathmentor_topic",selectedTopic);
+
+  $("courseTitle").textContent=courses[index][0];
+  $("courseDescription").textContent=
+    courses[index][1].length+" topics available. Select a topic to begin.";
+
+  renderCourses();
+  renderTopics();
+  updateProgress();
+  setStatus("Course selected.");
+}
+
+function renderTopics() {
+  const container=$("topicList");
+  container.replaceChildren();
+  const topics=courses[selectedCourse][1];
+
+  topics.forEach(topic=>{
+    const button=document.createElement("button");
+    const done=isComplete(topic);
+    button.type="button";
+    button.className="topic"+(selectedTopic===topic?" active":"")+(done?" done":"");
+    button.textContent=(done?"✓ ":"")+topic;
+    button.addEventListener("click",()=>{
+      selectedTopic=topic;
+      writeStorage("mathmentor_topic",selectedTopic);
+      renderTopics();
+      addMessage("bot","Selected: "+topic+". Press Start Lesson when you're ready.");
+    });
+    container.append(button);
+  });
+}
+
+function updateProgress() {
+  const total=courses.reduce((sum,course)=>sum+course[1].length,0);
+  const done=completed.length;
+  const overall=total?Math.round(done/total*100):0;
+
+  $("completedCount").textContent=done;
+  $("progressPercent").textContent=overall+"%";
+
+  const topics=courses[selectedCourse][1];
+  const courseDone=topics.filter(topic=>isComplete(topic)).length;
+  const percent=topics.length?Math.round(courseDone/topics.length*100):0;
+
+  $("courseProgress").style.width=percent+"%";
+  $("courseProgressText").textContent=percent+"%";
+}
+
+/* ---------------- CHAT DISPLAY ---------------- */
+
+function addMessage(type,text) {
+  const message=document.createElement("div");
+  message.className="message "+type;
+
+  if(type==="bot") {
+    const label=document.createElement("span");
+    label.className="message-label";
+    label.textContent="MATHMENTOR GUIDE";
+    message.append(label);
+  }
+
+  const content=document.createElement("span");
+  content.textContent=String(text);
+  message.append(content);
+  $("chat").append(message);
+  $("chat").scrollTop=$("chat").scrollHeight;
+
+  if(type==="bot"&&voiceReplies) speak(text);
+}
+
+function clearChat() {
+  stopSpeech();
+  $("chat").replaceChildren();
+  addMessage("bot","Your new learning session is ready. Choose a topic and start learning!");
+}
+
+function setMode(mode) {
+  currentMode=mode;
+  document.querySelectorAll(".mode").forEach(button=>{
+    button.classList.toggle("active",button.dataset.mode===mode);
+  });
+  setStatus("Learning mode: "+mode);
+}
+
+/* ---------------- TUTOR GUIDE ---------------- */
+
+const formulaHelp = [
+  {keys:["linear equation","slope-intercept"],text:"A linear equation in slope-intercept form is y = mx + b. Here, m is the slope and b is the y-intercept."},
+  {keys:["pythagorean"],text:"For a right triangle, a² + b² = c². The values a and b are the legs, and c is the hypotenuse."},
+  {keys:["quadratic formula"],text:"For ax² + bx + c = 0, the quadratic formula is x = (-b ± √(b² - 4ac)) / (2a), where a is not zero."},
+  {keys:["derivative","power rule"],text:"The power rule says that if f(x) = xⁿ, then f′(x) = n·xⁿ⁻¹."},
+  {keys:["product rule"],text:"The product rule is (fg)′ = f′g + fg′."},
+  {keys:["chain rule"],text:"The chain rule is d/dx[f(g(x))] = f′(g(x))·g′(x)."},
+  {keys:["integral","antiderivative"],text:"An antiderivative reverses differentiation. For example, an antiderivative of xⁿ, when n ≠ -1, is xⁿ⁺¹/(n+1) + C."},
+  {keys:["slope"],text:"The slope between two points is m = (y₂ - y₁)/(x₂ - x₁), provided x₂ and x₁ are different."},
+  {keys:["mean","average"],text:"The arithmetic mean is the sum of all data values divided by the number of values."},
+  {keys:["probability"],text:"For equally likely outcomes, probability = number of favorable outcomes / total number of possible outcomes."},
+  {keys:["distance"],text:"In the coordinate plane, distance between (x₁,y₁) and (x₂,y₂) is √[(x₂-x₁)² + (y₂-y₁)²]."},
+  {keys:["circle"],text:"The area of a circle is A = πr², and its circumference is C = 2πr."},
+  {keys:["area of a triangle","triangle area"],text:"The area of a triangle is A = ½bh, where b is the base and h is the perpendicular height."}
+];
+
+function findFormula(topic) {
+  const normalized=topic.toLowerCase();
+  for(const item of formulaHelp) {
+    if(item.keys.some(key=>normalized.includes(key))) return item.text;
+  }
+  return "The exact formula depends on the specific problem. Start by identifying the known values, the quantity you need to find, and the definition or theorem related to this topic.";
+}
+
+function buildLesson() {
+  if(!selectedTopic) {
+    addMessage("bot","Please choose a course and a topic first.");
+    return;
+  }
+
+  const course=courses[selectedCourse][0];
+  const lesson=
+    "LESSON: "+selectedTopic+"\n"+
+    "COURSE: "+course+"\n\n"+
+    "LEARNING GOALS\n"+
+    "1. Understand the meaning of "+selectedTopic+".\n"+
+    "2. Recognize the important definitions and mathematical ideas.\n"+
+    "3. Learn when this topic is useful.\n"+
+    "4. Practice applying the ideas to problems.\n\n"+
+    "START HERE\n"+
+    "First, learn the definition and identify the important symbols or terms. Next, study a worked example. Finally, solve a similar problem yourself.\n\n"+
+    "FORMULA OR KEY IDEA\n"+findFormula(selectedTopic)+"\n\n"+
+    "What would you like to explore first: the definition, a worked example, or a practice question?";
+  addMessage("bot",lesson);
+}
+
+function buildPractice() {
+  if(!selectedTopic) return "Choose a topic first.";
+  return "PRACTICE: "+selectedTopic+"\n\n"+
+    "Try this learning challenge:\n"+
+    "1. Explain "+selectedTopic+" in your own words.\n"+
+    "2. Identify one important definition, rule, or formula.\n"+
+    "3. Describe a situation where it could be used.\n\n"+
+    "Send your answer and I can help you review it. For a full numerical exercise, include the exact problem you want to practice.";
+}
+
+function tutorResponse(message) {
+  const course=courses[selectedCourse][0];
+  const topic=selectedTopic||course;
+  const lower=message.toLowerCase();
+
+  if(lower==="help"||lower.includes("what can you do")) {
+    return "I can help you study "+course+". Choose a topic, then ask for a definition, formula, example, or step-by-step explanation. You can also choose Practice or Check my work.";
+  }
+
+  if(lower.includes("formula")) {
+    return "FORMULA HELP: "+topic+"\n\n"+findFormula(topic);
+  }
+
+  if(lower.includes("example")||lower.includes("worked example")) {
+    return "WORKED-EXAMPLE GUIDANCE: "+topic+"\n\n"+
+      "1. Write down all the information given in the problem.\n"+
+      "2. Identify what the problem asks you to find.\n"+
+      "3. Choose the appropriate definition, rule, or formula.\n"+
+      "4. Substitute the known values carefully.\n"+
+      "5. Simplify and check whether your answer makes sense.\n\n"+
+      "Send a specific problem and its values for a focused walkthrough.";
+  }
+
+  if(lower.includes("definition")||lower.includes("what is")) {
+    return "Let's study "+topic+" in "+course+".\n\n"+
+      "Begin by identifying the objects or quantities involved, the definition used in this topic, and the conditions under which the definition applies.\n\n"+
+      "Tell me which term or part is confusing, or ask for a specific example.";
+  }
+
+  if(currentMode==="Practice") return buildPractice();
+
+  if(currentMode==="Step by step") {
+    return "STEP-BY-STEP APPROACH: "+topic+"\n\n"+
+      "Step 1: Read the question and identify the information given.\n"+
+      "Step 2: Identify what you need to determine or prove.\n"+
+      "Step 3: Select the relevant definition, formula, or theorem.\n"+
+      "Step 4: Work through one mathematical operation at a time.\n"+
+      "Step 5: Check your result and explain why it makes sense.\n\n"+
+      "Send the exact problem for a guided walkthrough.";
+  }
+
+  if(currentMode==="Check my work") {
+    return "I can help review your solution. Please send:\n\n"+
+      "1. The original question.\n"+
+      "2. Your working or calculations.\n"+
+      "3. Your final answer.\n\n"+
+      "This offline guide can help organize a review, but it does not yet have a connected AI calculation or verification engine.";
+  }
+
+  if(lower.includes("thank")) {
+    return "You're welcome! Keep practicing. You can choose another topic whenever you're ready.";
+  }
+
+  return "Let's focus on "+topic+" from "+course+".\n\n"+
+    "A useful way to learn this topic is to understand its definition, study the relevant rules, and then apply them to examples.\n\n"+
+    "You can ask for a formula, request an example, or send a specific exercise. This version is currently an offline learning guide rather than a live AI tutor.";
+}
+
+function sendMessage() {
+  const input=$("userInput");
+  const message=input.value.trim();
+  if(!message) return;
+
+  stopSpeech();
+  addMessage("user",message);
+  input.value="";
+
+  const answer=tutorResponse(message);
+  addMessage("bot",answer);
+}
+
+/* ---------------- VOICE ---------------- */
+
+function speak(text) {
+  if(!voiceReplies||!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(String(text));
+    utterance.lang="en-US";
+    utterance.rate=0.95;
+    utterance.pitch=1;
+    window.speechSynthesis.speak(utterance);
+  } catch(error) {
+    setStatus("Spoken replies are unavailable in this browser.");
+  }
+}
+
+function stopSpeech() {
+  if("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch(error) {}
+  }
+}
+
+function toggleVoiceReplies() {
+  voiceReplies=!voiceReplies;
+  $("voiceBtn").textContent=voiceReplies?"🔊 Voice replies: ON":"🔇 Voice replies: OFF";
+  if(!voiceReplies) stopSpeech();
+  setStatus(voiceReplies?"Spoken replies enabled.":"Spoken replies disabled.");
+}
+
+function startMicrophone() {
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition) {
+    setStatus("Speech recognition is not supported here. You can still type your question.");
+    return;
+  }
+  if(isListening&&recognition) {
+    recognition.stop();
+    return;
+  }
+
+  try {
+    recognition=new SpeechRecognition();
+    recognition.lang="en-US";
+    recognition.interimResults=false;
+    recognition.maxAlternatives=1;
+    isListening=true;
+    $("micBtn").textContent="■ Stop listening";
+    setStatus("Listening... Speak clearly.");
+
+    recognition.onresult=event=>{
+      const transcript=event.results?.[0]?.[0]?.transcript;
+      if(transcript) {
+        $("userInput").value=transcript;
+        sendMessage();
+      }
+    };
+    recognition.onerror=event=>{
+      setStatus("Microphone issue: "+(event.error||"Please check microphone permission."));
+    };
+    recognition.onend=()=>{
+      isListening=false;
+      $("micBtn").textContent="🎙 Speak";
+    };
+    recognition.start();
+  } catch(error) {
+    isListening=false;
+    $("micBtn").textContent="🎙 Speak";
+    setStatus("Could not start microphone. Check browser permission.");
+  }
+}
+
+/* ---------------- PROGRESS ---------------- */
+
+function markComplete() {
+  if(!selectedTopic) {
+    addMessage("bot","Choose a topic before marking it complete.");
+    return;
+  }
+  const key=topicKey(selectedTopic);
+  if(!completed.includes(key)) {
+    completed.push(key);
+    writeStorage("mathmentor_completed",completed);
+  }
+  renderTopics();
+  updateProgress();
+  addMessage("bot","Well done! "+selectedTopic+" has been marked complete on this device.");
+}
+
+/* ---------------- INSTALLATION ---------------- */
+
+async function installApp() {
+  if(deferredInstall) {
+    try {
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+    } catch(error) {
+      setStatus("Installation prompt is unavailable. Use your browser menu instead.");
+    }
+    deferredInstall=null;
+  } else {
+    setStatus("For installation, open the published HTTPS website in Chrome and choose Install app or Add to Home screen from the browser menu.");
+  }
+}
+
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();
+  deferredInstall=event;
+});
+
+window.addEventListener("appinstalled",()=>{
+  setStatus("MathMentor has been installed.");
+});
+
+/* ---------------- EVENT LISTENERS ---------------- */
+
+$("courseSearch").addEventListener("input",renderCourses);
+$("sendBtn").addEventListener("click",sendMessage);
+$("startLessonBtn").addEventListener("click",buildLesson);
+$("micBtn").addEventListener("click",startMicrophone);
+$("voiceBtn").addEventListener("click",toggleVoiceReplies);
+$("stopVoiceBtn").addEventListener("click",stopSpeech);
+$("completeBtn").addEventListener("click",markComplete);
+$("clearBtn").addEventListener("click",clearChat);
+$("newChatBtn").addEventListener("click",clearChat);
+$("installBtn").addEventListener("click",installApp);
+
+$("userInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+document.querySelectorAll(".mode").forEach(button=>{
+  button.addEventListener("click",()=>setMode(button.dataset.mode));
+});
+
+/* ---------------- SERVICE WORKER ---------------- */
+
+if("serviceWorker" in navigator &&
+   (location.protocol==="https:"||location.hostname==="localhost")) {
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(()=>setStatus("Offline support is ready when hosted over HTTPS."))
+      .catch(()=>setStatus("Offline support could not be activated."));
+  });
+}
+
+/* ---------------- STARTUP ---------------- */
+
+renderCourses();
+selectCourse(selectedCourse);
+if(selectedTopic && courses[selectedCourse][1].includes(selectedTopic)) {
+  renderTopics();
+}
+updateProgress();
+</script>
+</body>
+</html>
