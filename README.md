@@ -15,7 +15,7 @@ MathMentor is a responsive mathematics learning platform with 33 course tracks, 
 
 ## Run the website
 
-The learning catalog, local progress, practice, quiz system, profile, and backup tools work as a static website. The scientific calculator and graphing use the Math.js browser library from jsDelivr.
+The learning catalog, local progress, practice, quiz system, profile, and backup tools work as a static website. The scientific calculator and graphing load Math.js in the browser; the account integration loads the Supabase JavaScript client from its official CDN. A working network connection is needed for those libraries.
 
 ## Configure the AI tutor and AI lesson builder
 
@@ -35,9 +35,9 @@ Cloud accounts are optional. The site saves progress locally until Supabase is c
 
 1. Create a Supabase project.
 2. Open **SQL Editor** and run `supabase/schema.sql`.
-3. Copy `supabase-config.example.js` to `supabase-config.js` (or edit the included config file) and add the project URL and **public anon key** from Project Settings → API.
+3. Edit the included `supabase-config.js` file with the project URL and **public anon key** from Project Settings → API. The `supabase-config.example.js` file is a reference template.
 4. The anon key is intended for browser use. Do not use a service-role key in the website. The supplied SQL enables Row Level Security and restricts every progress row to its signed-in owner.
-5. Deploy the site again. Students can create an account, sign in, and use **Sync progress now**.
+5. In Supabase, confirm the `student_progress` table is exposed to the Data API. Deploy the site again. Students can create an account, sign in, and use **Sync progress now**.
 
 Do not upload personal details in worksheet photos. Anyone under the required age for an online service should use it with a parent/guardian or school guidance and follow the service's age requirements.
 

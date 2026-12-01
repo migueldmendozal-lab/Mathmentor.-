@@ -253,7 +253,7 @@ body.light .tutor-compose textarea{background:#f7faff}
 </style>
 
 </head>
- <link rel="manifest" href="/Mathmentor.-/manifest.json">
+ <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b1f3a">
 <body>
 <header>
@@ -753,8 +753,8 @@ renderCourses();updateStats();
   answered=true;
   const correct=currentProblem.accept?currentProblem.accept(value):value===currentProblem.answer;
   if(correct){score++;streak++;box.textContent="Correct! "+currentProblem.work+" · Great work!";box.style.borderLeftColor="var(--green)"}
-   if(window.mmRecordPracticeAnswer)window.mmRecordPracticeAnswer(correct);
   else{streak=0;box.textContent="Not quite. "+currentProblem.work+" · Review the steps and try another question.";box.style.borderLeftColor="#f0a34a"}
+  if(window.mmRecordPracticeAnswer)window.mmRecordPracticeAnswer(correct);
   box.classList.remove("hidden");$("score").textContent="Score: "+score+" · Current streak: "+streak;
  };
  $("practiceType")?.addEventListener("change",newQuestion);
@@ -982,6 +982,7 @@ function mmRecordPracticeAnswer(correct){
  const today=new Date().toISOString().slice(0,10),last=localStorage.getItem("mm_last_practice_day"),dayCount=Number(localStorage.getItem("mm_day_streak")||0)||0;
  if(last!==today){const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);localStorage.setItem("mm_day_streak",String(last===yesterday?dayCount+1:1));localStorage.setItem("mm_last_practice_day",today)}
  renderLearningPath();
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
 }
 function generateLessonAI(){
  const button=document.getElementById("generateLessonButton"),status=document.getElementById("lessonAiStatus"),output=document.getElementById("lessonAIText");
@@ -998,11 +999,18 @@ function generateLessonAI(){
 function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
 function calcClear(){document.getElementById("calcDisplay").value="";document.getElementById("calcStatus").textContent="Cleared."}
 function calcBackspace(){const input=document.getElementById("calcDisplay"),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;if(start!==end)input.setRangeText("",start,end,"end");else if(start>0)input.setRangeText("",start-1,start,"end");input.focus()}
+function isSafeMathExpression(expression,allowX){
+ const names=expression.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["sin","cos","tan","asin","acos","atan","sqrt","abs","log","ln","exp","round","floor","ceil","pi","e"]);
+ if(allowX)allowed.add("x");
+ return /^[0-9A-Za-z_+\-*/^().,%!\s]+$/.test(expression)&&names.every(name=>allowed.has(name));
+}
 function calculateExpression(){
  const input=document.getElementById("calcDisplay"),status=document.getElementById("calcStatus");
  try{
   if(!window.math||typeof math.evaluate!=="function")throw new Error("Calculator engine didn't load. Check your internet connection and reload.");
   if(!input.value.trim())throw new Error("Enter a math expression first.");
+  if(!isSafeMathExpression(input.value,false))throw new Error("Use numbers, operators, pi, e, and standard functions such as sin(), sqrt(), or log().");
   const result=math.evaluate(input.value);
   if(typeof result!=="number"||!Number.isFinite(result))throw new Error("This expression does not have a finite numeric result.");
   input.value=String(Number(result.toPrecision(12)));status.textContent="Calculated successfully.";
@@ -1020,7 +1028,8 @@ function drawGraph(){
  for(let n=-10;n<=10;n+=1){ctx.beginPath();ctx.moveTo(xp(n),0);ctx.lineTo(xp(n),height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,yp(n));ctx.lineTo(width,yp(n));ctx.stroke()}
  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--muted").trim()||"#9aacc9";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xp(0),0);ctx.lineTo(xp(0),height);ctx.moveTo(0,yp(0));ctx.lineTo(width,yp(0));ctx.stroke();
  if(!window.math||typeof math.evaluate!=="function"){status.textContent="Graphing needs the math engine. Check your internet connection and reload.";return}
- let started=false,segments=0;ctx.strokeStyle="#48c8f5";ctx.lineWidth=2.5;ctx.beginPath();
+ if(!isSafeMathExpression(expr,true)){status.textContent="Use x, numbers, operators, and standard functions such as sin(x) or sqrt(x+10).";return}
+ let started=false;ctx.strokeStyle="#48c8f5";ctx.lineWidth=2.5;ctx.beginPath();
  try{
   for(let px=0;px<=width;px++){
    const x=xmin+(px/width)*(xmax-xmin),y=math.evaluate(expr,{x});
@@ -1090,7 +1099,7 @@ function finishQuiz(){
 function loadLearnerProfile(){const input=document.getElementById("learnerName");if(input)input.value=localStorage.getItem("mm_learner_name")||""}
 function saveLearnerName(){const value=document.getElementById("learnerName").value.trim();if(!value){alert("Enter a display name first.");return}localStorage.setItem("mm_learner_name",value);if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Profile name saved on this device.")}
 function exportProgress(){
- const data={app:"MathMentor",version:1,exportedAt:new Date().toISOString(),completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||""};
+ const data={app:"MathMentor",version:1,exportedAt:new Date().toISOString(),completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mathmentor-progress-backup.json";a.click();URL.revokeObjectURL(url)
 }
 document.getElementById("importProgressFile")?.addEventListener("change",async event=>{
@@ -1103,6 +1112,8 @@ document.getElementById("importProgressFile")?.addEventListener("change",async e
   localStorage.setItem("mm_practice_score",String(Math.max(0,Number(data.practiceScore)||0)));
   localStorage.setItem("mm_quiz_history",JSON.stringify(Array.isArray(data.quizHistory)?data.quizHistory.slice(0,30):[]));
   if(typeof data.learnerName==="string")localStorage.setItem("mm_learner_name",data.learnerName.slice(0,40));
+  if(typeof data.lastPracticeDay==="string")localStorage.setItem("mm_last_practice_day",data.lastPracticeDay.slice(0,10));
+  localStorage.setItem("mm_day_streak",String(Math.max(0,Number(data.dayStreak)||0)));
   completedTopics.splice(0,completedTopics.length,...valid);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Progress restored successfully.")
  }catch(error){alert(error.message||"Could not import that backup.")}finally{event.target.value=""}
 });
@@ -1110,8 +1121,8 @@ const mmOldUpdateStats=updateStats;
 updateStats=function(){mmOldUpdateStats();renderLearningPath()};
 renderLearningPath();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.8.1/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script>
 /* Optional Supabase email accounts + row-level-secured cloud progress. */
@@ -1183,6 +1194,7 @@ async function signOutAccount(){
  const {error}=await mmSupabase.auth.signOut();if(error){refreshCloudStatus(error.message);return}mmSession=null;refreshCloudStatus("Signed out. This device's local progress remains saved.")
 }
 initCloudAccounts();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
 </script>
 
 </body>
