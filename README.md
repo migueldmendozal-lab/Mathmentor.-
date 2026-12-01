@@ -1,17 +1,46 @@
-Index.html
+# MathMentor 2.7
 
-# MathMentor AI Tutor
+MathMentor is a responsive mathematics learning platform with 33 course tracks, an AI tutor, photo-based math help, adaptive practice, quizzes, calculators, graphing, learner achievements, and optional cloud progress sync.
 
-The AI tutor uses a Vercel serverless function so the OpenAI API key is never exposed in browser code.
+## Features
 
-## Deploy the AI tutor
+- **33 mathematics courses** with topic lists, progress tracking, read-aloud support, worked-example guidance, and AI-generated topic lessons.
+- **AI Math Tutor** for step-by-step explanations, worked solutions, checking student work, and math worksheet photos.
+- **Practice Center** with arithmetic, fractions, percentages, algebra, hints, worked solutions, and difficulty settings.
+- **Quiz and exam center** with 5-question quizzes, 10-question exams, multiple-choice questions, answer review, and XP rewards.
+- **Scientific calculator and graphing lab** (powered by Math.js) for common expressions and function plots.
+- **Learning path and achievements** with XP, topic milestones, quiz milestones, and next-topic recommendations.
+- **Local learner profile and progress backups** (JSON export/import).
+- **Optional email accounts and cloud sync** using Supabase Auth and a row-level-secured progress table.
 
-1. Import this GitHub repository into Vercel and deploy it as a project. The `index.html` file is served as the site, and `api/tutor.js` becomes the `/api/tutor` endpoint.
-2. In the Vercel project, open **Settings → Environment Variables**.
-3. Add `OPENAI_API_KEY` with your own OpenAI API key. Keep this value private; never put it in `index.html`, GitHub commits, or public client-side code.
-4. Optionally add `OPENAI_MODEL` to select an API model available to your account. The default is `gpt-5.4-mini`, which supports image input.
-5. Redeploy the project after adding environment variables.
+## Run the website
 
-The AI chat supports text questions and uploaded math photos (JPG, PNG, and WebP). The browser resizes photos before sending them; the server validates the image and sends it to the vision-capable model together with the question. Students should avoid uploading photos that show names or other personal details.
+The learning catalog, local progress, practice, quiz system, profile, and backup tools work as a static website. The scientific calculator and graphing use the Math.js browser library from jsDelivr.
 
-The AI chat requires a deployed serverless endpoint and an API key with available API billing/usage. A static GitHub Pages deployment alone cannot run this server-side endpoint. The rest of the website continues to work without the tutor configured.
+## Configure the AI tutor and AI lesson builder
+
+The AI tutor uses the Vercel serverless function at `api/tutor.js` so the OpenAI API key is not exposed in browser code.
+
+1. Import this GitHub repository into Vercel and deploy it as a project. The `index.html` file is served as the site, and `api/tutor.js` becomes `/api/tutor`.
+2. In Vercel, open **Settings → Environment Variables**.
+3. Add `OPENAI_API_KEY` as a server-side environment variable. Keep it private; never put it in `index.html`, `supabase-config.js`, or public GitHub code.
+4. Optionally set `OPENAI_MODEL` to a model available to your project. The default is `gpt-5.4-mini` and supports image input.
+5. Redeploy after setting environment variables.
+
+The AI features require the deployed API endpoint and an API key with available API usage. A static GitHub Pages deployment alone cannot run the serverless endpoint.
+
+## Configure optional accounts and cloud progress
+
+Cloud accounts are optional. The site saves progress locally until Supabase is configured.
+
+1. Create a Supabase project.
+2. Open **SQL Editor** and run `supabase/schema.sql`.
+3. Copy `supabase-config.example.js` to `supabase-config.js` (or edit the included config file) and add the project URL and **public anon key** from Project Settings → API.
+4. The anon key is intended for browser use. Do not use a service-role key in the website. The supplied SQL enables Row Level Security and restricts every progress row to its signed-in owner.
+5. Deploy the site again. Students can create an account, sign in, and use **Sync progress now**.
+
+Do not upload personal details in worksheet photos. Anyone under the required age for an online service should use it with a parent/guardian or school guidance and follow the service's age requirements.
+
+## Progress backup
+
+Open **Account → Progress backup** to export a JSON backup. On another device, import that backup or sign in to a configured Supabase account and sync.

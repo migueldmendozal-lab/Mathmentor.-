@@ -212,13 +212,53 @@ body.light .tutor-compose textarea{background:#f7faff}
 @media(max-width:560px){.tutor-compose{align-items:stretch}.tutor-compose button{padding:10px 13px}.tutor-chat{min-height:260px;padding:14px 0}.tutor-message{max-width:100%}.tutor-heading{align-items:center}}
 </style>
 
+
+<style>
+/* MathMentor 2.7 upgrade */
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin:18px 0}
+.hub-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 8px 24px #02081720}
+.hub-card h3{margin:0 0 8px;font-size:17px}
+.hub-card p{color:var(--muted);font-size:13px;margin:0 0 12px}
+.xp-number{font-size:30px;font-weight:900;color:var(--cyan)}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.achievement{padding:7px 10px;border:1px solid var(--border);border-radius:30px;background:var(--panel2);font-size:12px}
+.achievement.locked{opacity:.42;filter:grayscale(1)}
+.path-next{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;background:var(--panel2);border:1px solid var(--border);border-radius:12px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+.calc-display{width:100%;padding:17px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:25px;text-align:right}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.calc-grid button{padding:14px 6px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:700}
+.calc-grid button:hover{border-color:var(--cyan)}
+.calc-grid button.calc-op{color:var(--cyan)}
+.calc-help{font-size:12px;color:var(--muted);margin:10px 0}
+.graph-input-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.graph-input-row input{flex:1;min-width:130px;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+#graphCanvas{display:block;width:100%;height:320px;background:var(--bg);border:1px solid var(--border);border-radius:12px}
+.quiz-progress{height:8px;background:var(--panel2);border-radius:10px;overflow:hidden;margin:15px 0}
+.quiz-progress div{height:100%;background:var(--green);width:0;transition:width .2s}
+.quiz-option{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 15px;border:1px solid var(--border);border-radius:11px;background:var(--panel2);color:var(--text)}
+.quiz-option:hover{border-color:var(--cyan)}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-option.correct{border-color:var(--green);background:#164735}
+.quiz-option.wrong{border-color:#d88748;background:#4a2d1e}
+.quiz-result{font-size:34px;font-weight:900;color:var(--cyan)}
+.account-form{display:grid;gap:10px;max-width:520px}
+.account-form input{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.account-status{padding:12px;border-radius:10px;background:var(--panel2);color:var(--muted);font-size:13px;line-height:1.6}
+.lesson-ai-box{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.lesson-ai-output{white-space:pre-wrap;line-height:1.75;color:var(--text);margin-top:12px;overflow-wrap:anywhere}
+#lessonAiStatus{color:var(--muted);font-size:13px}
+@media(max-width:600px){.tool-grid{grid-template-columns:1fr}.calc-grid button{padding:13px 3px}#graphCanvas{height:250px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+
 </head>
  <link rel="manifest" href="/Mathmentor.-/manifest.json">
 <meta name="theme-color" content="#0b1f3a">
 <body>
 <header>
  <div class="logo">Math<span>Mentor</span> <small style="font-size:11px;color:#8da9d4">2.0</small></div>
- <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" onclick="openTutor()">✦ AI Tutor</button><div class="pill">✦ Learn Without Limits</div><button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button></div>
+ <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" onclick="openTutor()">✦ AI Tutor</button><button class="secondary" type="button" onclick="openAccount()">👤 Account</button><div class="pill">✦ Learn Without Limits</div><button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button></div>
 </header>
 
 <main>
@@ -231,6 +271,8 @@ body.light .tutor-compose textarea{background:#f7faff}
    <button class="primary" onclick="showCourses()">Start Learning →</button>
    <button class="secondary" onclick="showPractice()">Practice Math</button>
    <button class="secondary" onclick="openTutor()">✦ Ask the AI Tutor</button>
+   <button class="secondary" onclick="openCalculator()">🧮 Calculator</button>
+   <button class="secondary" onclick="openQuiz()">🎯 Take a Quiz</button>
   </div>
  </div>
 
@@ -238,6 +280,24 @@ body.light .tutor-compose textarea{background:#f7faff}
   <div class="stat"><strong id="courseCount">33</strong><small>Courses</small></div>
   <div class="stat"><strong id="completed">0</strong><small>Topics completed</small></div>
   <div class="stat"><strong id="percent">0%</strong><small>Overall progress</small></div>
+ </div>
+ <div class="hub-grid">
+  <div class="hub-card">
+   <h3>🚀 Your learning journey</h3>
+   <div class="xp-number"><span id="xpTotal">0</span> XP</div>
+   <p id="pathSummary">Your personalized next step will appear here.</p>
+   <div class="path-next"><span id="nextLessonText">Find your next lesson</span><button class="primary" type="button" onclick="continueLearning()">Continue →</button></div>
+  </div>
+  <div class="hub-card">
+   <h3>🏆 Achievements</h3>
+   <p>Earn learning milestones as you progress.</p>
+   <div class="badge-row" id="achievementStrip"></div>
+  </div>
+  <div class="hub-card">
+   <h3>🧰 Study tools</h3>
+   <p>Practice, take a quiz, calculate, or explore function graphs.</p>
+   <div class="actions"><button class="secondary" type="button" onclick="showPractice()">Practice</button><button class="secondary" type="button" onclick="openQuiz()">Quiz / Exam</button><button class="secondary" type="button" onclick="openCalculator()">Calculator</button></div>
+  </div>
  </div>
 
  <div class="section-head" id="catalog">
@@ -272,6 +332,13 @@ body.light .tutor-compose textarea{background:#f7faff}
    <button class="mode" onclick="setMode('review',this)">🎓 Review</button>
   </div>
   <div id="lessonContent" class="lesson-text" style="margin-top:20px"></div>
+  <div class="lesson-ai-box">
+   <strong>✨ Complete step-by-step lesson</strong>
+   <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation, worked example, common mistakes, and a short check-for-understanding.</p>
+   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build this lesson with AI</button>
+   <p id="lessonAiStatus" role="status"></p>
+   <div id="lessonAIText" class="lesson-ai-output"></div>
+  </div>
   <div class="actions">
    <button class="primary" onclick="speakLesson()">🔊 Read Aloud</button>
    <button class="secondary" onclick="stopSpeech()">Stop Voice</button>
@@ -330,9 +397,94 @@ body.light .tutor-compose textarea{background:#f7faff}
   <p id="score" style="color:var(--cyan)">Score: 0</p>
  </div>
 </section>
+
+<section id="calculatorPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">MATH TOOLS</div><h1>Calculator & Graphing Lab</h1>
+  <p class="lesson-text">Use the scientific calculator for expressions, powers, roots, and trigonometry. Graph a function by entering an expression in x, such as x^2 or sin(x).</p>
+  <div class="tool-grid">
+   <div class="hub-card">
+    <h3>🧮 Scientific calculator</h3>
+    <label class="sr-only" for="calcDisplay">Calculator expression</label>
+    <input id="calcDisplay" class="calc-display" inputmode="decimal" autocomplete="off" placeholder="0">
+    <div class="calc-grid">
+     <button type="button" onclick="calcInsert('sin(')">sin</button><button type="button" onclick="calcInsert('cos(')">cos</button><button type="button" onclick="calcInsert('tan(')">tan</button><button type="button" class="calc-op" onclick="calcInsert('^')">xʸ</button>
+     <button type="button" onclick="calcInsert('sqrt(')">√</button><button type="button" onclick="calcInsert('log(')">log</button><button type="button" onclick="calcInsert('ln(')">ln</button><button type="button" class="calc-op" onclick="calcInsert('(')">(</button>
+     <button type="button" onclick="calcInsert('7')">7</button><button type="button" onclick="calcInsert('8')">8</button><button type="button" onclick="calcInsert('9')">9</button><button type="button" class="calc-op" onclick="calcInsert('/')">÷</button>
+     <button type="button" onclick="calcInsert('4')">4</button><button type="button" onclick="calcInsert('5')">5</button><button type="button" onclick="calcInsert('6')">6</button><button type="button" class="calc-op" onclick="calcInsert('*')">×</button>
+     <button type="button" onclick="calcInsert('1')">1</button><button type="button" onclick="calcInsert('2')">2</button><button type="button" onclick="calcInsert('3')">3</button><button type="button" class="calc-op" onclick="calcInsert('-')">−</button>
+     <button type="button" onclick="calcInsert('0')">0</button><button type="button" onclick="calcInsert('.')">.</button><button type="button" onclick="calcInsert('pi')">π</button><button type="button" class="calc-op" onclick="calcInsert('+')">+</button>
+     <button type="button" onclick="calcInsert('e')">e</button><button type="button" onclick="calcBackspace()">⌫</button><button type="button" onclick="calcClear()">C</button><button type="button" class="primary" onclick="calculateExpression()">=</button>
+    </div>
+    <p id="calcStatus" class="calc-help" role="status">Angles use radians. Press Enter to calculate.</p>
+   </div>
+   <div class="hub-card">
+    <h3>📈 Function graph</h3>
+    <p>Enter a function using x. Examples: x^2, 2*x+1, sin(x), sqrt(x+10).</p>
+    <div class="graph-input-row"><input id="graphExpression" value="x^2" aria-label="Function expression"><button class="primary" type="button" onclick="drawGraph()">Plot graph</button></div>
+    <canvas id="graphCanvas" aria-label="Graph of the entered function"></canvas>
+    <p id="graphStatus" class="calc-help" role="status">x-axis range: −10 to 10.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="quizPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">QUIZ & EXAM CENTER</div><h1>Challenge your understanding</h1>
+  <p class="lesson-text">Choose a topic and difficulty. Quick quizzes contain 5 questions; exams contain 10. You'll get a score and review at the end.</p>
+  <div id="quizSetup" class="hub-card">
+   <div id="quizControls" class="graph-input-row">
+    <label for="quizTopic">Topic</label><select id="quizTopic"><option value="mixed">Mixed mathematics</option><option value="addition">Addition</option><option value="subtraction">Subtraction</option><option value="multiplication">Multiplication</option><option value="division">Division</option><option value="fractions">Fractions</option><option value="percent">Percentages</option><option value="algebra">Algebra</option></select>
+    <label for="quizDifficulty">Level</label><select id="quizDifficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Challenge</option></select>
+   </div>
+   <div class="actions"><button class="primary" type="button" onclick="startQuiz(5)">Start 5-question quiz</button><button class="secondary" type="button" onclick="startQuiz(10)">Start 10-question exam</button></div>
+  </div>
+  <div id="quizRun" class="hidden">
+   <div class="quiz-progress"><div id="quizProgressFill"></div></div>
+   <p id="quizCounter" class="lesson-text"></p><h2 id="quizQuestion" style="margin:16px 0"></h2>
+   <div id="quizOptions"></div><p id="quizFeedback" role="status" class="answer hidden"></p>
+   <div class="actions"><button id="quizNext" class="primary" type="button" onclick="nextQuizQuestion()" disabled>Next question →</button></div>
+  </div>
+  <div id="quizResults" class="hidden">
+   <div class="quiz-result" id="quizScore"></div><h2 id="quizTitle">Quiz complete!</h2><p id="quizSummary" class="lesson-text"></p>
+   <div id="quizReview" class="topic-list"></div>
+   <div class="actions"><button class="primary" type="button" onclick="startQuiz(5)">Try another quiz</button><button class="secondary" type="button" onclick="goHome()">Back home</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="accountPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">STUDENT PROFILE</div><h1>Your account & progress</h1>
+  <p class="lesson-text">Your progress is saved on this device automatically. Connect a Supabase project to create an email account and sync progress between devices.</p>
+  <div class="hub-card">
+   <h3>👤 Local learner profile</h3>
+   <div class="account-form"><label for="learnerName">Display name</label><input id="learnerName" maxlength="40" placeholder="Choose a name for your profile"><button class="secondary" type="button" onclick="saveLearnerName()">Save profile name</button></div>
+  </div>
+  <div class="hub-card" style="margin-top:14px">
+   <h3>☁️ Account & cloud sync</h3>
+   <p id="cloudStatus" class="account-status" role="status">Checking cloud account setup…</p>
+   <div class="account-form">
+    <label for="accountEmail">Email</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+    <div class="actions"><button class="primary" type="button" onclick="signInAccount()">Sign in</button><button class="secondary" type="button" onclick="createAccount()">Create account</button><button class="secondary" type="button" onclick="signOutAccount()">Sign out</button></div>
+    <button class="secondary" type="button" onclick="syncCloudNow()">Sync progress now</button>
+   </div>
+  </div>
+  <div class="hub-card" style="margin-top:14px">
+   <h3>📦 Progress backup</h3><p>Export a backup file or restore one on another device. Keep backup files private.</p>
+   <div class="actions"><button class="primary" type="button" onclick="exportProgress()">Export backup</button><button class="secondary" type="button" onclick="document.getElementById('importProgressFile').click()">Import backup</button></div>
+   <input id="importProgressFile" type="file" accept="application/json,.json" class="sr-only">
+  </div>
+ </div>
+</section>
 </main>
 
-<footer>MathMentor 2.0 · Learn at your own pace · Built for curious minds</footer>
+<footer>MathMentor 2.7 · Learn at your own pace · Built for curious minds</footer>
 
 <script>
 const curriculum = [
@@ -431,7 +583,7 @@ function updateStats(){
 }
 
 function hideSections(){
- ["home","coursePage","lessonPage","practicePage","tutorPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ ["home","coursePage","lessonPage","practicePage","tutorPage","calculatorPage","quizPage","accountPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
 function showCourses(){
@@ -566,7 +718,7 @@ renderCourses();updateStats();
  const oldUpdateStats=updateStats;
  updateStats=function(){oldUpdateStats();const total=curriculum.reduce((n,[name])=>n+topicsFor(name).length,0);$("courseCount").textContent=curriculum.length;$("completed").textContent=completedTopics.length;$("percent").textContent=Math.round(completedTopics.length/total*100)+"%"};
  const oldMarkComplete=markComplete;
- markComplete=function(){const before=completedTopics.length;oldMarkComplete();if(completedTopics.length>before)toast("Progress saved — topic completed!");else toast("This topic is already completed.")};
+ markComplete=function(){const before=completedTopics.length;oldMarkComplete();if(completedTopics.length>before){toast("Progress saved — topic completed!");window.mmAwardXP&&window.mmAwardXP(10,"topic");window.mmQueueCloudSync&&window.mmQueueCloudSync()}else toast("This topic is already completed.")};
  const oldOpenLesson=openLesson;
  openLesson=function(topic){oldOpenLesson(topic);$("lessonStatus").textContent=completedTopics.includes(curriculum[currentCourse][0]+"|"+topic)?"✓ Previously completed":""};
  const oldRenderCourses=renderCourses;
@@ -601,6 +753,7 @@ renderCourses();updateStats();
   answered=true;
   const correct=currentProblem.accept?currentProblem.accept(value):value===currentProblem.answer;
   if(correct){score++;streak++;box.textContent="Correct! "+currentProblem.work+" · Great work!";box.style.borderLeftColor="var(--green)"}
+   if(window.mmRecordPracticeAnswer)window.mmRecordPracticeAnswer(correct);
   else{streak=0;box.textContent="Not quite. "+currentProblem.work+" · Review the steps and try another question.";box.style.borderLeftColor="#f0a34a"}
   box.classList.remove("hidden");$("score").textContent="Score: "+score+" · Current streak: "+streak;
  };
@@ -781,6 +934,255 @@ async function sendTutorMessage(){
 document.getElementById("tutorInput")?.addEventListener("keydown",event=>{
  if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage();}
 });
+</script>
+
+<script>
+/* MathMentor 2.7: lessons, learning paths, quizzes, calculators and account tools. */
+function openCalculator(){hideSections();document.getElementById("calculatorPage").classList.remove("hidden");setTimeout(drawGraph,80)}
+function openQuiz(){hideSections();document.getElementById("quizPage").classList.remove("hidden");document.getElementById("quizSetup").classList.remove("hidden");document.getElementById("quizRun").classList.add("hidden");document.getElementById("quizResults").classList.add("hidden")}
+function openAccount(){hideSections();document.getElementById("accountPage").classList.remove("hidden");loadLearnerProfile();refreshCloudStatus()}
+function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(e){return []}}
+function learnerXP(){return Math.max(0,Number(localStorage.getItem("mm_xp")||0)||0)}
+function renderLearningPath(){
+ const xp=learnerXP();const completed=readArray("mm_completed");
+ const xpEl=document.getElementById("xpTotal");if(xpEl)xpEl.textContent=xp;
+ let choice=null,courseIndex=0;
+ for(let i=0;i<curriculum.length&&!choice;i++){
+  const name=curriculum[i][0],topics=topicsFor(name);
+  const topic=topics.find(t=>!completed.includes(name+"|"+t));
+  if(topic){choice={name,topic};courseIndex=i}
+ }
+ const next=document.getElementById("nextLessonText"),summary=document.getElementById("pathSummary");
+ if(next)next.textContent=choice?choice.name+" · "+choice.topic:"All course topics completed — incredible progress!";
+ if(summary)summary.textContent=choice?"Your next suggested step is based on the first unfinished topic in your course path.":"You've completed every listed topic. Revisit a course or challenge yourself with an exam.";
+ const badges=[
+  ["🌱 First steps",completed.length>=1],["📚 10 topics",completed.length>=10],["🏅 25 topics",completed.length>=25],
+  ["🎓 Course explorer",completed.length>=50],["⚡ 100 XP",xp>=100],["🔥 500 XP",xp>=500],
+  ["🧠 Quiz learner",readArray("mm_quiz_history").length>=1],["🏆 Exam ready",readArray("mm_quiz_history").some(x=>x.total>=10&&x.percent>=80)]
+ ];
+ const strip=document.getElementById("achievementStrip");
+ if(strip)strip.innerHTML=badges.map(b=>'<span class="achievement '+(b[1]?"":"locked")+'">'+b[0]+'</span>').join("");
+}
+function continueLearning(){
+ for(let i=0;i<curriculum.length;i++){
+  const name=curriculum[i][0],topic=topicsFor(name).find(t=>!readArray("mm_completed").includes(name+"|"+t));
+  if(topic){openCourse(i);openLesson(topic);return}
+ }
+ openQuiz();
+}
+function mmAwardXP(points,reason){
+ const total=learnerXP()+Math.max(0,Number(points)||0);
+ localStorage.setItem("mm_xp",String(total));
+ renderLearningPath();
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function mmRecordPracticeAnswer(correct){
+ const key="mm_practice_score",current=Number(localStorage.getItem(key)||0)||0;
+ if(correct){localStorage.setItem(key,String(current+1));mmAwardXP(5,"practice")}
+ const today=new Date().toISOString().slice(0,10),last=localStorage.getItem("mm_last_practice_day"),dayCount=Number(localStorage.getItem("mm_day_streak")||0)||0;
+ if(last!==today){const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);localStorage.setItem("mm_day_streak",String(last===yesterday?dayCount+1:1));localStorage.setItem("mm_last_practice_day",today)}
+ renderLearningPath();
+}
+function generateLessonAI(){
+ const button=document.getElementById("generateLessonButton"),status=document.getElementById("lessonAiStatus"),output=document.getElementById("lessonAIText");
+ if(button.disabled)return;
+ const course=curriculum[currentCourse][0],topic=currentTopic;
+ button.disabled=true;button.textContent="Building lesson…";status.textContent="Creating a lesson with a worked example and practice check…";output.textContent="";
+ const prompt="Create a complete, accurate, step-by-step mathematics lesson for a learner studying the course '"+course+"' and the topic '"+topic+"'. Use these headings: Learning goal; Key idea and definitions; Step-by-step method; Worked example (show every step and explain why); Common mistakes; Try it yourself (one problem); Answer check (put the answer after the problem). Match the difficulty of this course. Use plain text equations. Be precise and never invent a formula. Keep it focused on this exact topic.";
+ fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})})
+ .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The AI lesson service is not available.");return data})
+ .then(data=>{output.textContent=data.answer||"The tutor returned no lesson. Try again.";status.textContent="Lesson ready. Read through the example, then attempt the practice problem."})
+ .catch(error=>{status.textContent=(error.message||"Could not create the lesson.")+" You can still use the explanation tabs or open the AI Tutor."})
+ .finally(()=>{button.disabled=false;button.textContent="Build this lesson with AI"});
+}
+function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
+function calcClear(){document.getElementById("calcDisplay").value="";document.getElementById("calcStatus").textContent="Cleared."}
+function calcBackspace(){const input=document.getElementById("calcDisplay"),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;if(start!==end)input.setRangeText("",start,end,"end");else if(start>0)input.setRangeText("",start-1,start,"end");input.focus()}
+function calculateExpression(){
+ const input=document.getElementById("calcDisplay"),status=document.getElementById("calcStatus");
+ try{
+  if(!window.math||typeof math.evaluate!=="function")throw new Error("Calculator engine didn't load. Check your internet connection and reload.");
+  if(!input.value.trim())throw new Error("Enter a math expression first.");
+  const result=math.evaluate(input.value);
+  if(typeof result!=="number"||!Number.isFinite(result))throw new Error("This expression does not have a finite numeric result.");
+  input.value=String(Number(result.toPrecision(12)));status.textContent="Calculated successfully.";
+ }catch(error){status.textContent=error.message||"Check the expression and try again."}
+}
+document.getElementById("calcDisplay")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();calculateExpression()}});
+function drawGraph(){
+ const canvas=document.getElementById("graphCanvas"),status=document.getElementById("graphStatus"),expr=document.getElementById("graphExpression")?.value||"";
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1),width=Math.max(320,Math.floor(rect.width)),height=Math.max(220,Math.floor(rect.height));
+ canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+ const xmin=-10,xmax=10,ymin=-10,ymax=10,xp=x=>((x-xmin)/(xmax-xmin))*width,yp=y=>height-((y-ymin)/(ymax-ymin))*height;
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--border").trim()||"#263b60";ctx.lineWidth=1;
+ for(let n=-10;n<=10;n+=1){ctx.beginPath();ctx.moveTo(xp(n),0);ctx.lineTo(xp(n),height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,yp(n));ctx.lineTo(width,yp(n));ctx.stroke()}
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--muted").trim()||"#9aacc9";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xp(0),0);ctx.lineTo(xp(0),height);ctx.moveTo(0,yp(0));ctx.lineTo(width,yp(0));ctx.stroke();
+ if(!window.math||typeof math.evaluate!=="function"){status.textContent="Graphing needs the math engine. Check your internet connection and reload.";return}
+ let started=false,segments=0;ctx.strokeStyle="#48c8f5";ctx.lineWidth=2.5;ctx.beginPath();
+ try{
+  for(let px=0;px<=width;px++){
+   const x=xmin+(px/width)*(xmax-xmin),y=math.evaluate(expr,{x});
+   if(typeof y!=="number"||!Number.isFinite(y)||Math.abs(y)>100){started=false;continue}
+   const py=yp(y);if(!started){ctx.moveTo(px,py);started=true;segments++}else ctx.lineTo(px,py)
+  }
+  ctx.stroke();status.textContent="Graph plotted: y = "+expr+" · x from −10 to 10.";
+ }catch(error){ctx.clearRect(0,0,width,height);status.textContent="Couldn't plot that expression. Try an expression such as x^2, 2*x+1, or sin(x)."}
+}
+window.addEventListener("resize",()=>{if(!document.getElementById("calculatorPage").classList.contains("hidden"))drawGraph()});
+const quizState={items:[],index:0,correct:0,answers:[],locked:false};
+function quizInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function buildQuizProblem(){
+ const level=document.getElementById("quizDifficulty").value,ranges={easy:[2,12],medium:[8,35],hard:[15,100]},range=ranges[level]||ranges.easy,lo=range[0],hi=range[1];
+ const requested=document.getElementById("quizTopic").value,kind=requested==="mixed"?["addition","subtraction","multiplication","division","fractions","percent","algebra"][quizInt(0,6)]:requested;
+ const a=quizInt(lo,hi),b=quizInt(lo,hi);let q="",answer=0,steps="";
+ if(kind==="addition"){q=a+" + "+b;answer=a+b;steps=q+" = "+answer}
+ else if(kind==="subtraction"){const x=Math.max(a,b),y=Math.min(a,b);q=x+" − "+y;answer=x-y;steps=q+" = "+answer}
+ else if(kind==="multiplication"){q=a+" × "+b;answer=a*b;steps=q+" = "+answer}
+ else if(kind==="division"){const d=quizInt(2,12),v=quizInt(2,15);q=(d*v)+" ÷ "+d;answer=v;steps=q+" = "+v}
+ else if(kind==="fractions"){const d=quizInt(2,9),n=quizInt(1,d-1),k=quizInt(2,7);q=n+"/"+d+" + "+(n*k)+"/"+(d*k)+" (simplify)";answer=2*n/d;steps="Convert to a common denominator: "+n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = "+(2*n)+"/"+d+" = "+answer}
+ else if(kind==="percent"){const p=[10,20,25,50,75][quizInt(0,4)],v=quizInt(2,20)*10;q=p+"% of "+v;answer=p/100*v;steps=(p/100)+" × "+v+" = "+answer}
+ else{const x=quizInt(2,12),m=quizInt(2,8),c=quizInt(1,15),rhs=m*x+c;q="Solve for x: "+m+"x + "+c+" = "+rhs;answer=x;steps=m+"x = "+(rhs-c)+", so x = "+x}
+ return {q,answer,steps}
+}
+function startQuiz(total){
+ quizState.items=Array.from({length:total},()=>buildQuizProblem());quizState.index=0;quizState.correct=0;quizState.answers=[];quizState.locked=false;
+ document.getElementById("quizSetup").classList.add("hidden");document.getElementById("quizResults").classList.add("hidden");document.getElementById("quizRun").classList.remove("hidden");showQuizQuestion()
+}
+function showQuizQuestion(){
+ const item=quizState.items[quizState.index],counter=quizState.index+1,total=quizState.items.length;
+ quizState.locked=false;document.getElementById("quizCounter").textContent="Question "+counter+" of "+total;
+ document.getElementById("quizProgressFill").style.width=((counter-1)/total*100)+"%";document.getElementById("quizQuestion").textContent=item.q+" = ?";
+ document.getElementById("quizFeedback").classList.add("hidden");document.getElementById("quizNext").disabled=true;document.getElementById("quizNext").textContent=counter===total?"View results →":"Next question →";
+ const choices=new Set([item.answer]);while(choices.size<4){const offset=quizInt(-Math.max(5,Math.ceil(Math.abs(item.answer)*0.35)),Math.max(5,Math.ceil(Math.abs(item.answer)*0.35)));choices.add(Number((item.answer+offset).toFixed(4)))}
+ const options=Array.from(choices).sort(()=>Math.random()-0.5),target=document.getElementById("quizOptions");target.replaceChildren();
+ options.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=String(value);b.addEventListener("click",()=>answerQuiz(value,b));target.appendChild(b)})
+}
+function answerQuiz(value,button){
+ if(quizState.locked)return;quizState.locked=true;
+ const item=quizState.items[quizState.index],correct=Math.abs(value-item.answer)<0.00001;
+ if(correct)quizState.correct++;
+ quizState.answers.push({question:item.q,chosen:value,answer:item.answer,steps:item.steps,correct});
+ document.querySelectorAll(".quiz-option").forEach(b=>{b.disabled=true;if(Math.abs(Number(b.textContent)-item.answer)<0.00001)b.classList.add("correct")});
+ if(!correct)button.classList.add("wrong");
+ const feedback=document.getElementById("quizFeedback");feedback.textContent=(correct?"Correct! ":"Not quite. ")+"Solution: "+item.steps;feedback.classList.remove("hidden");
+ document.getElementById("quizNext").disabled=false;document.getElementById("quizProgressFill").style.width=((quizState.index+1)/quizState.items.length*100)+"%";
+}
+function nextQuizQuestion(){
+ if(!quizState.locked)return;
+ if(quizState.index<quizState.items.length-1){quizState.index++;showQuizQuestion();return}
+ finishQuiz()
+}
+function finishQuiz(){
+ const total=quizState.items.length,percent=Math.round(quizState.correct/total*100),history=readArray("mm_quiz_history");
+ const record={date:new Date().toISOString(),total,correct:quizState.correct,percent,topic:document.getElementById("quizTopic").value,difficulty:document.getElementById("quizDifficulty").value};
+ history.unshift(record);localStorage.setItem("mm_quiz_history",JSON.stringify(history.slice(0,30)));
+ mmAwardXP(quizState.correct*3,"quiz");
+ document.getElementById("quizRun").classList.add("hidden");document.getElementById("quizResults").classList.remove("hidden");
+ document.getElementById("quizScore").textContent=quizState.correct+" / "+total+" · "+percent+"%";
+ document.getElementById("quizTitle").textContent=percent>=80?"Excellent work!":percent>=60?"Good effort — keep practicing!":"Keep learning and try again!";
+ document.getElementById("quizSummary").textContent="You earned "+(quizState.correct*3)+" XP. Review the worked solutions below to learn from each question.";
+ const review=document.getElementById("quizReview");review.replaceChildren();
+ quizState.answers.forEach((item,i)=>{const row=document.createElement("div");row.className="topic";const text=document.createElement("span");text.textContent=(item.correct?"✓ ":"✗ ")+"Q"+(i+1)+": "+item.question+" · "+item.steps;row.appendChild(text);review.appendChild(row)});
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function loadLearnerProfile(){const input=document.getElementById("learnerName");if(input)input.value=localStorage.getItem("mm_learner_name")||""}
+function saveLearnerName(){const value=document.getElementById("learnerName").value.trim();if(!value){alert("Enter a display name first.");return}localStorage.setItem("mm_learner_name",value);if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Profile name saved on this device.")}
+function exportProgress(){
+ const data={app:"MathMentor",version:1,exportedAt:new Date().toISOString(),completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||""};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mathmentor-progress-backup.json";a.click();URL.revokeObjectURL(url)
+}
+document.getElementById("importProgressFile")?.addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>1_000_000)throw new Error("Backup file is too large.");
+  const data=JSON.parse(await file.text());if(data.app!=="MathMentor"||!Array.isArray(data.completed))throw new Error("That file is not a valid MathMentor backup.");
+  const valid=data.completed.filter(x=>typeof x==="string"&&x.length<200);
+  localStorage.setItem("mm_completed",JSON.stringify(valid));localStorage.setItem("mm_xp",String(Math.max(0,Number(data.xp)||0)));
+  localStorage.setItem("mm_practice_score",String(Math.max(0,Number(data.practiceScore)||0)));
+  localStorage.setItem("mm_quiz_history",JSON.stringify(Array.isArray(data.quizHistory)?data.quizHistory.slice(0,30):[]));
+  if(typeof data.learnerName==="string")localStorage.setItem("mm_learner_name",data.learnerName.slice(0,40));
+  completedTopics.splice(0,completedTopics.length,...valid);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Progress restored successfully.")
+ }catch(error){alert(error.message||"Could not import that backup.")}finally{event.target.value=""}
+});
+const mmOldUpdateStats=updateStats;
+updateStats=function(){mmOldUpdateStats();renderLearningPath()};
+renderLearningPath();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@14.8.1/lib/browser/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* Optional Supabase email accounts + row-level-secured cloud progress. */
+let mmSupabase=null,mmSession=null,mmSyncTimer=null;
+function refreshCloudStatus(message){
+ const status=document.getElementById("cloudStatus");if(!status)return;
+ if(message){status.textContent=message;return}
+ if(!window.MATHMENTOR_SUPABASE_URL||!window.MATHMENTOR_SUPABASE_ANON_KEY){status.textContent="Cloud sync is not configured yet. Local progress and backup export/import already work. Add your Supabase project URL and public anon key to supabase-config.js, then create the SQL table from supabase/schema.sql.";return}
+ status.textContent=mmSession?"Signed in as "+(mmSession.user.email||"your account")+". Cloud sync is available.":"Cloud service configured. Sign in or create an account to sync progress.";
+}
+function collectCloudProgress(){return {completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)}}
+function mmQueueCloudSync(){if(!mmSession||!mmSupabase)return;clearTimeout(mmSyncTimer);mmSyncTimer=setTimeout(syncCloudNow,1200)}
+async function syncCloudNow(){
+ if(!mmSession||!mmSupabase){refreshCloudStatus("Sign in to a configured cloud account before syncing.");return}
+ refreshCloudStatus("Syncing your progress…");
+ try{
+  const payload={user_id:mmSession.user.id,progress:collectCloudProgress(),updated_at:new Date().toISOString()};
+  const {error}=await mmSupabase.from("student_progress").upsert(payload,{onConflict:"user_id"});
+  if(error)throw error;refreshCloudStatus("✓ Progress synced to your account.")
+ }catch(error){refreshCloudStatus("Cloud sync failed: "+(error.message||"Please check the Supabase setup and table policies."))}
+}
+async function mergeCloudProgress(){
+ if(!mmSession||!mmSupabase)return;
+ const {data,error}=await mmSupabase.from("student_progress").select("progress").eq("user_id",mmSession.user.id).maybeSingle();
+ if(error)throw error;
+ if(data?.progress){
+  const remote=data.progress,completed=Array.from(new Set(readArray("mm_completed").concat(Array.isArray(remote.completed)?remote.completed:[])));
+  localStorage.setItem("mm_completed",JSON.stringify(completed));
+  localStorage.setItem("mm_xp",String(Math.max(learnerXP(),Number(remote.xp)||0)));
+  localStorage.setItem("mm_practice_score",String(Math.max(Number(localStorage.getItem("mm_practice_score")||0),Number(remote.practiceScore)||0)));
+  const quizzes=readArray("mm_quiz_history"),remoteQuizzes=Array.isArray(remote.quizHistory)?remote.quizHistory:[];
+  localStorage.setItem("mm_quiz_history",JSON.stringify(quizzes.concat(remoteQuizzes).slice(0,30)));
+  if(!localStorage.getItem("mm_learner_name")&&typeof remote.learnerName==="string")localStorage.setItem("mm_learner_name",remote.learnerName);
+  completedTopics.splice(0,completedTopics.length,...completed);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();
+ }
+ await syncCloudNow()
+}
+function initCloudAccounts(){
+ const url=window.MATHMENTOR_SUPABASE_URL,key=window.MATHMENTOR_SUPABASE_ANON_KEY;
+ if(!url||!key||!window.supabase?.createClient){refreshCloudStatus();return}
+ try{
+  mmSupabase=window.supabase.createClient(url,key);
+  mmSupabase.auth.getSession().then(async({data,error})=>{
+   if(error)throw error;mmSession=data.session;
+   refreshCloudStatus();
+   if(mmSession){try{await mergeCloudProgress()}catch(e){refreshCloudStatus("Account is signed in, but progress couldn't load: "+e.message)}}
+  }).catch(e=>refreshCloudStatus("Could not check account: "+e.message));
+  mmSupabase.auth.onAuthStateChange((_event,session)=>{mmSession=session;refreshCloudStatus();if(session)setTimeout(()=>mergeCloudProgress().catch(e=>refreshCloudStatus("Cloud load failed: "+e.message)),0)});
+ }catch(error){refreshCloudStatus("Cloud setup error: "+error.message)}
+}
+async function createAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
+ if(password.length<8){refreshCloudStatus("Use a password with at least 8 characters.");return}
+ const {data,error}=await mmSupabase.auth.signUp({email,password});
+ if(error){refreshCloudStatus(error.message);return}
+ mmSession=data.session;refreshCloudStatus(data.session?"Account created. Syncing your progress…":"Check your email for the confirmation link, then sign in.");
+ if(data.session)await mergeCloudProgress().catch(e=>refreshCloudStatus("Account created, but sync failed: "+e.message));
+}
+async function signInAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
+ const {data,error}=await mmSupabase.auth.signInWithPassword({email,password});
+ if(error){refreshCloudStatus(error.message);return}
+ mmSession=data.session;await mergeCloudProgress().catch(e=>refreshCloudStatus("Signed in, but sync failed: "+e.message));
+}
+async function signOutAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const {error}=await mmSupabase.auth.signOut();if(error){refreshCloudStatus(error.message);return}mmSession=null;refreshCloudStatus("Signed out. This device's local progress remains saved.")
+}
+initCloudAccounts();
 </script>
 
 </body>
