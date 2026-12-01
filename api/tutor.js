@@ -87,7 +87,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
         instructions: SYSTEM_PROMPT,
         input,
         max_output_tokens: 1200
