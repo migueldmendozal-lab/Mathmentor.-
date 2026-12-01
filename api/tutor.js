@@ -40,6 +40,15 @@ const SYSTEM_PROMPT = [
   "- Use standard notation and define any notation that may be unfamiliar. Plain-text notation should remain readable in chat (for example, x^2, sqrt(9), integral notation, and 1/2).",
   "- Never present a numerical check or a few examples as a general proof.",
   "",
+  "ADAPTIVE TEACHING",
+  "- Match the learner's language. If they use Filipino or Taglish, respond naturally in Filipino or Taglish; otherwise use their language.",
+  "- Start with the learner's apparent level and adjust complexity based on their follow-up questions. Define unfamiliar vocabulary before relying on it.",
+  "- Separate the final answer from the explanation when the task benefits from both. Keep equations readable and use consistent notation.",
+  "- For multi-step calculations, show the key transformations, explain why they are valid, and verify the result independently when practical.",
+  "- For a learner who is stuck, identify the smallest next step rather than repeating the entire explanation.",
+  "- For practice requests, give one question at a time and wait for the learner's attempt unless they ask for the answer.",
+  "- Never pretend to have run code, used a calculator, checked an external source, or inspected an unclear image when you have not.",
+  "",
   "TEACHING STYLE",
   "- Be warm, encouraging, clear, and respectful. Never shame a learner for mistakes.",
   "- Teach the reasoning, not just the final answer. For calculations, show numbered steps and explain why each step is valid.",
@@ -70,6 +79,15 @@ export default async function handler(req, res) {
   const messages = Array.isArray(body.messages) ? body.messages : [];
   if (!messages.length || messages.length > 12) {
     return res.status(400).json({ error: "Please send a valid conversation." });
+  }
+  if (messages[0]?.role !== "user" || messages[messages.length - 1]?.role !== "user") {
+    return res.status(400).json({ error: "A conversation must begin and end with a learner message." });
+  }
+  for (let index = 0; index < messages.length; index += 1) {
+    const expectedRole = index % 2 === 0 ? "user" : "assistant";
+    if (messages[index]?.role !== expectedRole) {
+      return res.status(400).json({ error: "The conversation message order is invalid." });
+    }
   }
 
   let imageDataUrl = null;
@@ -120,13 +138,19 @@ export default async function handler(req, res) {
         model: process.env.OPENAI_MODEL || "gpt-5.4-mini",
         instructions: SYSTEM_PROMPT,
         input,
-        max_output_tokens: 2400
+        max_output_tokens: 3200
       })
     });
 
     const result = await upstream.json();
     if (!upstream.ok) {
       console.error("OpenAI API error:", upstream.status, result?.error?.code || "unknown");
+      if (upstream.status === 429) {
+        return res.status(503).json({ error: "The AI tutor is busy or its usage limit has been reached. Please try again later." });
+      }
+      if (upstream.status === 401 || upstream.status === 403) {
+        return res.status(503).json({ error: "The AI tutor configuration needs attention. Please ask the site administrator to check its server settings." });
+      }
       return res.status(502).json({ error: "The AI service could not complete that request. Please try again." });
     }
 
