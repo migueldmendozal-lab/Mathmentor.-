@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor 2.0</title>
+<title>MathMentor 2.8</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -257,7 +257,7 @@ body.light .tutor-compose textarea{background:#f7faff}
 <meta name="theme-color" content="#0b1f3a">
 <body>
 <header>
- <div class="logo">Math<span>Mentor</span> <small style="font-size:11px;color:#8da9d4">2.0</small></div>
+ <div class="logo">Math<span>Mentor</span> <small style="font-size:11px;color:#8da9d4">2.8</small></div>
  <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" onclick="openTutor()">✦ AI Tutor</button><button class="secondary" type="button" onclick="openAccount()">👤 Account</button><div class="pill">✦ Learn Without Limits</div><button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button></div>
 </header>
 
@@ -484,7 +484,7 @@ body.light .tutor-compose textarea{background:#f7faff}
 </section>
 </main>
 
-<footer>MathMentor 2.7 · Learn at your own pace · Built for curious minds</footer>
+<footer>MathMentor 2.8 · Learn at your own pace · Built for curious minds</footer>
 
 <script>
 const curriculum = [
@@ -1034,7 +1034,7 @@ function drawGraph(){
   for(let px=0;px<=width;px++){
    const x=xmin+(px/width)*(xmax-xmin),y=math.evaluate(expr,{x});
    if(typeof y!=="number"||!Number.isFinite(y)||Math.abs(y)>100){started=false;continue}
-   const py=yp(y);if(!started){ctx.moveTo(px,py);started=true;segments++}else ctx.lineTo(px,py)
+   const py=yp(y);if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)
   }
   ctx.stroke();status.textContent="Graph plotted: y = "+expr+" · x from −10 to 10.";
  }catch(error){ctx.clearRect(0,0,width,height);status.textContent="Couldn't plot that expression. Try an expression such as x^2, 2*x+1, or sin(x)."}
