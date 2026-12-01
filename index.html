@@ -197,6 +197,14 @@ body.light #hintBox{background:#edf4ff;color:#405875}
 .tutor-compose textarea:focus{border-color:var(--blue)}
 .tutor-compose button{min-height:48px}
 .tutor-footnote{font-size:12px;color:var(--muted);margin:12px 0 0}
+.tutor-attachment-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px}
+.tutor-privacy-note{font-size:12px;color:var(--muted);margin:0}
+.tutor-image-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;margin:10px 0;background:var(--panel2);border:1px solid var(--border);border-radius:12px}
+.tutor-image-preview img{width:76px;height:76px;object-fit:cover;border-radius:9px;border:1px solid var(--border)}
+.tutor-image-preview span{font-size:13px;color:var(--text);overflow-wrap:anywhere;flex:1}
+.tutor-image-preview button{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:7px 10px}
+.tutor-chat-image{display:block;max-width:min(100%,300px);max-height:240px;object-fit:contain;border-radius:10px;margin:8px 0 4px;border:1px solid var(--border)}
+#tutorUploadStatus{font-size:12px;color:#f0b36c;margin:7px 0 0;min-height:1em}
 .tutor-typing{color:var(--muted);font-style:italic}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body.light .tutor-message.user .tutor-bubble{background:#e2efff;border-color:#c6dcf6}
@@ -290,9 +298,16 @@ body.light .tutor-compose textarea{background:#f7faff}
   <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation">
    <div class="tutor-message assistant"><div class="tutor-avatar">∑</div><div class="tutor-bubble"><strong>MathMentor</strong><p>Hi! I'm your math tutor. What are you working on today? I can explain concepts, walk through examples, check your steps, or create practice questions. I'll focus on helping you understand—not just giving you an answer.</p></div></div>
   </div>
+  <input id="tutorImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+  <div class="tutor-attachment-row">
+   <button class="tutor-chip" type="button" onclick="document.getElementById('tutorImageInput').click()">📎 Attach a photo</button>
+   <p class="tutor-privacy-note">JPG, PNG, or WebP · Photos are sent to the AI tutor for analysis. Avoid including names or personal details.</p>
+  </div>
+  <div id="tutorImagePreview" class="tutor-image-preview hidden" aria-live="polite"></div>
+  <p id="tutorUploadStatus" role="status" aria-live="polite"></p>
   <div class="tutor-compose">
    <label for="tutorInput" class="sr-only">Your math question</label>
-   <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… (Shift + Enter for a new line)"></textarea>
+   <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question or attach a worksheet photo… (Shift + Enter for a new line)"></textarea>
    <button id="tutorSend" class="primary" type="button" onclick="sendTutorMessage()">Send ↑</button>
   </div>
   <p class="tutor-footnote">MathMentor can make mistakes. Check important results and ask for clarification whenever a step doesn't make sense.</p>
@@ -600,34 +615,172 @@ renderCourses();updateStats();
 })();
 </script>
 
+
 <script>
 /* Advanced AI tutor client. The API key stays on the server, never in this page. */
 let tutorHistory=[];
-function openTutor(){hideSections();document.getElementById("tutorPage").classList.remove("hidden");document.getElementById("tutorInput").focus();document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight}
-function appendTutorMessage(role,text){
- const chat=document.getElementById("tutorChat"),row=document.createElement("div"),avatar=document.createElement("div"),bubble=document.createElement("div"),name=document.createElement("strong"),body=document.createElement("p");
- row.className="tutor-message "+role;avatar.className="tutor-avatar";avatar.textContent=role==="assistant"?"∑":"You";bubble.className="tutor-bubble";name.textContent=role==="assistant"?"MathMentor":"You";body.textContent=text;bubble.append(name,body);row.append(avatar,bubble);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return row;
+let tutorImage=null;
+
+function openTutor(){
+ hideSections();
+ document.getElementById("tutorPage").classList.remove("hidden");
+ document.getElementById("tutorInput").focus();
+ document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight;
 }
-function useTutorPrompt(text){const input=document.getElementById("tutorInput");input.value=text;input.focus();if(!text.endsWith(": ")&&!text.endsWith(" "))sendTutorMessage()}
-function clearTutorChat(){tutorHistory=[];const chat=document.getElementById("tutorChat");chat.innerHTML="";appendTutorMessage("assistant","New conversation started! What math question can I help you understand today?")}
+function appendTutorMessage(role,text,imageUrl){
+ const chat=document.getElementById("tutorChat");
+ const row=document.createElement("div");
+ const avatar=document.createElement("div");
+ const bubble=document.createElement("div");
+ const name=document.createElement("strong");
+ const body=document.createElement("p");
+ row.className="tutor-message "+role;
+ avatar.className="tutor-avatar";
+ avatar.textContent=role==="assistant"?"∑":"You";
+ bubble.className="tutor-bubble";
+ name.textContent=role==="assistant"?"MathMentor":"You";
+ bubble.append(name);
+ if(imageUrl){
+  const image=document.createElement("img");
+  image.className="tutor-chat-image";
+  image.src=imageUrl;
+  image.alt="Photo attached with this math question";
+  bubble.append(image);
+ }
+ body.textContent=text;
+ bubble.append(body);
+ row.append(avatar,bubble);
+ chat.appendChild(row);
+ chat.scrollTop=chat.scrollHeight;
+ return row;
+}
+function useTutorPrompt(text){
+ const input=document.getElementById("tutorInput");
+ input.value=text;
+ input.focus();
+ if(!text.endsWith(": ")&&!text.endsWith(" "))sendTutorMessage();
+}
+function clearTutorImage(){
+ tutorImage=null;
+ const preview=document.getElementById("tutorImagePreview");
+ preview.replaceChildren();
+ preview.classList.add("hidden");
+ document.getElementById("tutorImageInput").value="";
+ document.getElementById("tutorUploadStatus").textContent="";
+}
+function showTutorImagePreview(){
+ const preview=document.getElementById("tutorImagePreview");
+ preview.replaceChildren();
+ if(!tutorImage){preview.classList.add("hidden");return;}
+ const image=document.createElement("img");
+ image.src=tutorImage.dataUrl;
+ image.alt="Preview of the selected math worksheet";
+ const filename=document.createElement("span");
+ filename.textContent=tutorImage.name+" · Ready to send";
+ const remove=document.createElement("button");
+ remove.type="button";
+ remove.textContent="Remove";
+ remove.setAttribute("aria-label","Remove attached photo");
+ remove.addEventListener("click",clearTutorImage);
+ preview.append(image,filename,remove);
+ preview.classList.remove("hidden");
+}
+async function resizeTutorImage(file){
+ if(!file.type||!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  throw new Error("Please choose a JPG, PNG, or WebP image.");
+ }
+ if(file.size>10*1024*1024)throw new Error("That photo is larger than 10 MB. Choose a smaller image.");
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const image=new Image();
+  await new Promise((resolve,reject)=>{
+   image.onload=resolve;
+   image.onerror=()=>reject(new Error("The selected image could not be opened."));
+   image.src=objectUrl;
+  });
+  const maxSide=1400;
+  const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext("2d");
+  if(!context)throw new Error("This browser could not prepare the photo. Try another image.");
+  context.fillStyle="#ffffff";
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL("image/jpeg",0.78);
+  if(dataUrl.length>3200000)throw new Error("This photo is still too large after resizing. Try a smaller or clearer crop.");
+  return dataUrl;
+ }finally{
+  URL.revokeObjectURL(objectUrl);
+ }
+}
+document.getElementById("tutorImageInput")?.addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ const status=document.getElementById("tutorUploadStatus");
+ status.textContent="Preparing photo…";
+ try{
+  const dataUrl=await resizeTutorImage(file);
+  tutorImage={dataUrl,name:file.name||"math-problem.jpg"};
+  showTutorImagePreview();
+  status.textContent="";
+ }catch(error){
+  tutorImage=null;
+  showTutorImagePreview();
+  status.textContent=error.message||"The photo could not be added.";
+  event.target.value="";
+ }
+});
+function clearTutorChat(){
+ tutorHistory=[];
+ clearTutorImage();
+ const chat=document.getElementById("tutorChat");
+ chat.innerHTML="";
+ appendTutorMessage("assistant","New conversation started! What math question can I help you understand today?");
+}
 async function sendTutorMessage(){
- const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend"),message=input.value.trim();if(!message||button.disabled)return;
- appendTutorMessage("user",message);input.value="";button.disabled=true;button.textContent="Thinking…";
- const typing=appendTutorMessage("assistant","Thinking through the steps…");typing.querySelector("p").classList.add("tutor-typing");
+ const input=document.getElementById("tutorInput");
+ const button=document.getElementById("tutorSend");
+ const typedMessage=input.value.trim();
+ const imageToSend=tutorImage;
+ if((!typedMessage&&!imageToSend)||button.disabled)return;
+ const message=typedMessage||(imageToSend?"Please read the math problem in this photo and guide me through it step by step.":"");
+ appendTutorMessage("user",message,imageToSend&&imageToSend.dataUrl);
+ input.value="";
+ button.disabled=true;
+ button.textContent="Thinking…";
+ const typing=appendTutorMessage("assistant","Reading the question and working through the steps…");
+ typing.querySelector("p").classList.add("tutor-typing");
  const messages=[...tutorHistory,{role:"user",content:message}].slice(-12);
  try{
-  const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+  const response=await fetch("/api/tutor",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages,image:imageToSend?imageToSend.dataUrl:null})
+  });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
   const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
-  typing.remove();appendTutorMessage("assistant",answer);
-  tutorHistory.push({role:"user",content:message},{role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
+  typing.remove();
+  appendTutorMessage("assistant",answer);
+  tutorHistory.push({role:"user",content:message},{role:"assistant",content:answer});
+  tutorHistory=tutorHistory.slice(-12);
+  if(imageToSend&&tutorImage===imageToSend)clearTutorImage();
  }catch(error){
-  typing.remove();appendTutorMessage("assistant","I couldn't connect to the AI tutor. The chat interface is ready, but the secure tutor service still needs to be deployed and configured. See the repository README for the Vercel and OPENAI_API_KEY setup steps. Your question hasn't been sent anywhere.");
+  typing.remove();
+  input.value=typedMessage;
+  appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
  }
- finally{button.disabled=false;button.textContent="Send ↑";input.focus()}
+ finally{
+  button.disabled=false;
+  button.textContent="Send ↑";
+  input.focus();
+ }
 }
-document.getElementById("tutorInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendTutorMessage()}});
+document.getElementById("tutorInput")?.addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage();}
+});
 </script>
 
 </body>
