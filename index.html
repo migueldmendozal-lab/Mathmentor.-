@@ -127,13 +127,62 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
  header{padding:13px 4%}
 }
 </style>
+
+<style>
+/* MathMentor polish layer */
+:root{color-scheme:dark;--shadow:0 18px 48px #02081766}
+body{background:radial-gradient(ellipse at 80% -15%,#17345c 0,transparent 38%),var(--bg);line-height:1.55}
+header{box-shadow:0 8px 30px #02081735}
+.logo{display:flex;align-items:center;gap:2px}
+.logo:before{content:"∑";display:grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:11px;background:linear-gradient(135deg,#3988ff,#48c8f5);color:#06142c;font-size:21px}
+main{max-width:1240px}
+.hero{position:relative;overflow:hidden;box-shadow:var(--shadow);padding:clamp(28px,5vw,54px)}
+.hero:after{content:"∑  π  √";position:absolute;right:4%;bottom:-28px;font-size:clamp(48px,10vw,110px);font-weight:900;letter-spacing:12px;color:#ffffff0b;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.stat,.card,.panel,.course{box-shadow:0 8px 24px #02081720}
+.stat{transition:transform .2s,border-color .2s}.stat:hover{transform:translateY(-2px);border-color:#3988ff}
+.course{min-height:190px;display:flex;flex-direction:column;align-items:stretch}
+.course p:last-child{margin-bottom:0}
+.course:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.search{min-height:46px}
+.topic{transition:border-color .2s,transform .2s}.topic:hover{border-color:#3988ff;transform:translateX(2px)}
+.topic button{padding:8px 10px;border-radius:9px}.topic button:hover{background:#23446d}
+.primary,.secondary,.mode{transition:transform .15s,filter .15s,border-color .15s}
+.primary:active,.secondary:active,.mode:active{transform:scale(.98)}
+.primary{background:linear-gradient(135deg,#3988ff,#2868d8);box-shadow:0 7px 18px #2876e933}
+.panel{box-shadow:var(--shadow)}
+.lesson-text h2,.lesson-text h3{color:var(--text);margin-top:22px}
+.lesson-text p,.lesson-text li{max-width:78ch}
+.lesson-text code,.formula{display:inline-block;background:#09152c;border:1px solid var(--border);padding:3px 8px;border-radius:7px;color:#8edfff}
+#lessonContent{padding:4px 0}
+#lessonContent ol,#lessonContent ul{padding-left:24px}
+#lessonContent li{margin:8px 0}
+#feedback{border-left:3px solid var(--cyan)}
+#practiceTools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+#practiceTools select{background:#09152c;color:white;border:1px solid var(--border);border-radius:10px;padding:12px;min-width:145px}
+#hintBox{margin-top:12px;color:#b9cce8;background:#102545;padding:12px;border-radius:10px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#16375c;border:1px solid #3988ff;color:white;padding:12px 18px;border-radius:12px;z-index:50;box-shadow:var(--shadow);transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#themeToggle{background:#152c50;border:1px solid #31527d;color:#eaf4ff;border-radius:30px;padding:8px 12px}
+body.light{--bg:#f2f6fc;--panel:#fff;--panel2:#edf3fb;--text:#15243c;--muted:#60718b;--border:#d5e0ef;color-scheme:light;background:radial-gradient(ellipse at 80% -15%,#d8eaff 0,transparent 38%),var(--bg)}
+body.light header{background:#f7faffed}
+body.light .hero{background:linear-gradient(130deg,#e0efff,#f2f7ff 65%,#e0f5ff);border-color:#c4d9f5}
+body.light .hero p{color:#405875}
+body.light .secondary,body.light .mode{background:#e7effa;color:#18304f;border-color:#cbd9eb}
+body.light .search,body.light input.answer-input,body.light #practiceTools select{background:#f7faff;color:#15243c;border-color:#d5e0ef}
+body.light .answer,body.light .formula,body.light .lesson-text code{background:#f0f5fc;color:#18304f}
+body.light .pill{background:#e4f1ff;color:#1763a5;border-color:#c3defa}
+body.light #hintBox{background:#edf4ff;color:#405875}
+@media(max-width:600px){header{padding:11px 4%;flex-wrap:wrap}.logo{font-size:19px}.hero{padding:25px 19px}.hero h1{font-size:34px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}.section-head{align-items:stretch}.search{width:100%}.topic{align-items:flex-start}.topic span{font-size:14px}.topic button{white-space:nowrap}.panel{padding:17px}.actions button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
  <link rel="manifest" href="/Mathmentor.-/manifest.json">
 <meta name="theme-color" content="#0b1f3a">
 <body>
 <header>
  <div class="logo">Math<span>Mentor</span> <small style="font-size:11px;color:#8da9d4">2.0</small></div>
- <div class="pill">✦ Learn Without Limits</div>
+ <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><div class="pill">✦ Learn Without Limits</div><button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button></div>
 </header>
 
 <main>
@@ -201,13 +250,13 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   <div class="pill">PRACTICE CENTER</div>
   <h1>Test Your Skills</h1>
   <p class="lesson-text">Solve each question and check your answer.</p>
-  <div id="question" style="font-size:23px;margin:25px 0"></div>
+  <div id="practiceTools"><label for="practiceType" style="align-self:center;color:var(--muted)">Topic</label><select id="practiceType"><option value="mixed">Mixed arithmetic</option><option value="addition">Addition</option><option value="subtraction">Subtraction</option><option value="multiplication">Multiplication</option><option value="division">Division</option><option value="fractions">Fractions</option><option value="percent">Percentages</option><option value="algebra">Basic algebra</option></select><label for="difficulty" style="align-self:center;color:var(--muted)">Level</label><select id="difficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Challenge</option></select></div><div id="question" style="font-size:23px;margin:25px 0"></div>
   <input id="userAnswer" class="answer-input" placeholder="Enter your answer" autocomplete="off">
   <div class="actions">
    <button class="primary" onclick="checkAnswer()">Check Answer</button>
-   <button class="secondary" onclick="newQuestion()">New Question</button>
+   <button class="secondary" onclick="newQuestion()">New Question</button><button class="secondary" onclick="showHint()">Show Hint</button>
   </div>
-  <div id="feedback" class="answer hidden"></div>
+  <div id="feedback" class="answer hidden" role="status" aria-live="polite"></div><div id="hintBox" class="hidden"></div>
   <p id="score" style="color:var(--cyan)">Score: 0</p>
  </div>
 </section>
@@ -429,6 +478,71 @@ function checkAnswer(){
 }
 document.getElementById("userAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});
 renderCourses();updateStats();
+</script>
+
+<script>
+/* MathMentor 2.1 enhancements */
+(function(){
+ const $=id=>document.getElementById(id);
+ let currentProblem=null,answered=false,streak=0,toastTimer;
+ function toast(message){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
+ const savedTheme=localStorage.getItem("mm_theme");
+ if(savedTheme==="light")document.body.classList.add("light");
+ function themeLabel(){const b=$("themeToggle");if(b){const light=document.body.classList.contains("light");b.textContent=light?"🌙 Dark":"☀️ Light";b.setAttribute("aria-label",light?"Switch to dark theme":"Switch to light theme")}}
+ $("themeToggle")?.addEventListener("click",()=>{document.body.classList.toggle("light");localStorage.setItem("mm_theme",document.body.classList.contains("light")?"light":"dark");themeLabel()});
+ themeLabel();
+ // Keep completion storage resilient if browser storage is unavailable or corrupted.
+ try{const v=JSON.parse(localStorage.getItem("mm_completed")||"[]");if(Array.isArray(v)){completedTopics.splice(0,completedTopics.length,...v.filter(x=>typeof x==="string"))}}catch(e){completedTopics.splice(0)}
+ const oldUpdateStats=updateStats;
+ updateStats=function(){oldUpdateStats();const total=curriculum.reduce((n,[name])=>n+topicsFor(name).length,0);$("courseCount").textContent=curriculum.length;$("completed").textContent=completedTopics.length;$("percent").textContent=Math.round(completedTopics.length/total*100)+"%"};
+ const oldMarkComplete=markComplete;
+ markComplete=function(){const before=completedTopics.length;oldMarkComplete();if(completedTopics.length>before)toast("Progress saved — topic completed!");else toast("This topic is already completed.")};
+ const oldOpenLesson=openLesson;
+ openLesson=function(topic){oldOpenLesson(topic);$("lessonStatus").textContent=completedTopics.includes(curriculum[currentCourse][0]+"|"+topic)?"✓ Previously completed":""};
+ const oldRenderCourses=renderCourses;
+ renderCourses=function(){oldRenderCourses();if(!$("courses").children.length){const empty=document.createElement("p");empty.className="panel";empty.textContent="No courses match that search. Try another keyword."; $("courses").appendChild(empty)}};
+ function int(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+ function makeProblem(){
+  const type=$("practiceType")?.value||"mixed",level=$("difficulty")?.value||"easy";
+  const ranges={easy:[2,12],medium:[8,35],hard:[15,100]},[lo,hi]=ranges[level]||ranges.easy;
+  const a=int(lo,hi),b=int(lo,hi);
+  const chosen=type==="mixed"?["addition","subtraction","multiplication","division","fractions","percent","algebra"][int(0,6)]:type;
+  if(chosen==="addition")return {q:a+" + "+b+" = ?",answer:a+b,hint:"Add the two numbers.",work:a+" + "+b+" = "+(a+b)};
+  if(chosen==="subtraction"){const x=Math.max(a,b),y=Math.min(a,b);return {q:x+" − "+y+" = ?",answer:x-y,hint:"Subtract the smaller number from the larger number.",work:x+" − "+y+" = "+(x-y)}}
+  if(chosen==="multiplication")return {q:a+" × "+b+" = ?",answer:a*b,hint:"Think of multiplication as repeated addition.",work:a+" × "+b+" = "+(a*b)};
+  if(chosen==="division"){const divisor=int(2,Math.max(3,Math.min(12,hi)));const quotient=int(2,Math.max(3,Math.min(15,hi)));return {q:(divisor*quotient)+" ÷ "+divisor+" = ?",answer:quotient,hint:"Ask: what number multiplied by the divisor gives the dividend?",work:(divisor*quotient)+" ÷ "+divisor+" = "+quotient}}
+  if(chosen==="fractions"){const d=int(2,10),n=int(1,d-1),k=int(2,8);return {q:n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = ? (simplify)",answer:(2*n/d),accept:v=>Math.abs(v-(2*n/d))<0.0001,hint:"Convert to a common denominator, add the numerators, then simplify.",work:n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = "+(2*n)+"/"+d+" = "+(2*n/d)}}
+  if(chosen==="percent"){const p=[10,20,25,50,75][int(0,4)],v=int(2,20)*10;return {q:"What is "+p+"% of "+v+"?",answer:p/100*v,hint:"Convert the percentage to a decimal, then multiply by the number.",work:(p/100)+" × "+v+" = "+(p/100*v)}}
+  const x=int(2,12),m=int(2,8),c=int(1,15),rhs=m*x+c;return {q:"Solve for x: "+m+"x + "+c+" = "+rhs,answer:x,hint:"Subtract "+c+" from both sides, then divide by "+m+".",work:m+"x + "+c+" = "+rhs+" → "+m+"x = "+(rhs-c)+" → x = "+x}
+ }
+ newQuestion=function(){
+  currentProblem=makeProblem();answered=false;
+  $("question").textContent=currentProblem.q;$("userAnswer").value="";
+  $("feedback").classList.add("hidden");$("hintBox").classList.add("hidden");
+  $("hintBox").textContent="";$("userAnswer").focus({preventScroll:true});
+ };
+ showHint=function(){if(!currentProblem)return;$("hintBox").textContent="Hint: "+currentProblem.hint;$("hintBox").classList.remove("hidden")};
+ checkAnswer=function(){
+  if(!currentProblem)return;
+  const raw=$("userAnswer").value.trim(),box=$("feedback");
+  if(!raw){box.textContent="Enter an answer first.";box.classList.remove("hidden");return}
+  const value=Number(raw);if(!Number.isFinite(value)){box.textContent="Please enter a valid number.";box.classList.remove("hidden");return}
+  if(answered){box.textContent="You've already answered this one. Choose New Question to continue.";box.classList.remove("hidden");return}
+  answered=true;
+  const correct=currentProblem.accept?currentProblem.accept(value):value===currentProblem.answer;
+  if(correct){score++;streak++;box.textContent="Correct! "+currentProblem.work+" · Great work!";box.style.borderLeftColor="var(--green)"}
+  else{streak=0;box.textContent="Not quite. "+currentProblem.work+" · Review the steps and try another question.";box.style.borderLeftColor="#f0a34a"}
+  box.classList.remove("hidden");$("score").textContent="Score: "+score+" · Current streak: "+streak;
+ };
+ $("practiceType")?.addEventListener("change",newQuestion);
+ $("difficulty")?.addEventListener("change",newQuestion);
+ // Better keyboard support and a clear route back to the top.
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopSpeech()}});
+ // Add a visible learning tip without disrupting the existing page.
+ const tip=document.createElement("p");tip.className="lesson-text";tip.style.color="var(--muted)";tip.style.fontSize="13px";tip.textContent="Tip: Choose a topic and level. Use hints when needed, then check your answer to see the worked solution.";
+ $("practiceTools")?.after(tip);
+ updateStats();
+})();
 </script>
 </body>
 </html>
