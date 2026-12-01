@@ -1,1 +1,8 @@
+
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="100" fill="#081629"/>
+  <path d="M256 75 L408 163 L408 339 L256 427 L104 339 L104 163 Z" fill="#123B70"/>
+  <text x="256" y="299" font-size="203" font-weight="bold" text-anchor="middle" fill="#FFFFFF" font-family="Arial">M</text>
+  <circle cx="387" cy="128" r="27" fill="#38BDF8"/>
+</svg>
+>
