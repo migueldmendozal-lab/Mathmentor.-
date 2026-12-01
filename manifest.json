@@ -1,11 +1,11 @@
 
 {
-  "id": "/Mathmentor.-/",
+  "id": "/",
   "name": "MathMentor",
   "short_name": "MathMentor",
   "description": "An interactive mathematics learning platform from beginner to advanced mathematics.",
-  "start_url": "/Mathmentor.-/",
-  "scope": "/Mathmentor.-/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#071426",
@@ -13,13 +13,13 @@
   "categories": ["education"],
   "icons": [
     {
-      "src": "/Mathmentor.-/icon-192.svg",
+      "src": "/icon-192.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/Mathmentor.-/icon-512.svg",
+      "src": "/icon-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
