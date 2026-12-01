@@ -176,13 +176,41 @@ body.light #hintBox{background:#edf4ff;color:#405875}
 @media(max-width:600px){header{padding:11px 4%;flex-wrap:wrap}.logo{font-size:19px}.hero{padding:25px 19px}.hero h1{font-size:34px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{font-size:19px}.section-head{align-items:stretch}.search{width:100%}.topic{align-items:flex-start}.topic span{font-size:14px}.topic button{white-space:nowrap}.panel{padding:17px}.actions button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
+
+<style>
+.tutor-shell{padding:clamp(16px,3vw,28px)}
+.tutor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tutor-chat{height:min(54vh,560px);min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:20px 4px;margin:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);scroll-behavior:smooth}
+.tutor-message{display:flex;gap:10px;align-items:flex-start;max-width:94%}
+.tutor-message.user{align-self:flex-end;flex-direction:row-reverse}
+.tutor-avatar{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#3988ff,#48c8f5);color:#06142c;font-weight:900}
+.tutor-message.user .tutor-avatar{background:#29476e;color:#fff}
+.tutor-bubble{padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:var(--panel2);min-width:0}
+.tutor-message.user .tutor-bubble{background:#18375e;border-color:#315a8a}
+.tutor-bubble strong{font-size:12px;color:var(--cyan)}
+.tutor-bubble p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.tutor-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tutor-chip{background:var(--panel2);border:1px solid var(--border);border-radius:30px;color:var(--text);padding:8px 12px;font-size:12px}
+.tutor-chip:hover{border-color:var(--cyan)}
+.tutor-compose{display:flex;gap:10px;align-items:flex-end}
+.tutor-compose textarea{flex:1;resize:vertical;min-height:52px;max-height:160px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px;outline:none}
+.tutor-compose textarea:focus{border-color:var(--blue)}
+.tutor-compose button{min-height:48px}
+.tutor-footnote{font-size:12px;color:var(--muted);margin:12px 0 0}
+.tutor-typing{color:var(--muted);font-style:italic}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body.light .tutor-message.user .tutor-bubble{background:#e2efff;border-color:#c6dcf6}
+body.light .tutor-compose textarea{background:#f7faff}
+@media(max-width:560px){.tutor-compose{align-items:stretch}.tutor-compose button{padding:10px 13px}.tutor-chat{min-height:260px;padding:14px 0}.tutor-message{max-width:100%}.tutor-heading{align-items:center}}
+</style>
+
 </head>
  <link rel="manifest" href="/Mathmentor.-/manifest.json">
 <meta name="theme-color" content="#0b1f3a">
 <body>
 <header>
  <div class="logo">Math<span>Mentor</span> <small style="font-size:11px;color:#8da9d4">2.0</small></div>
- <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><div class="pill">✦ Learn Without Limits</div><button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button></div>
+ <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" onclick="openTutor()">✦ AI Tutor</button><div class="pill">✦ Learn Without Limits</div><button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button></div>
 </header>
 
 <main>
@@ -194,6 +222,7 @@ body.light #hintBox{background:#edf4ff;color:#405875}
   <div class="actions">
    <button class="primary" onclick="showCourses()">Start Learning →</button>
    <button class="secondary" onclick="showPractice()">Practice Math</button>
+   <button class="secondary" onclick="openTutor()">✦ Ask the AI Tutor</button>
   </div>
  </div>
 
@@ -241,6 +270,32 @@ body.light #hintBox{background:#edf4ff;color:#405875}
    <button class="secondary" onclick="markComplete()">✓ Complete Topic</button>
   </div>
   <p id="lessonStatus" style="color:var(--green)"></p>
+ </div>
+</section>
+
+
+<section id="tutorPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel tutor-shell">
+  <div class="tutor-heading">
+   <div><div class="pill">MATHMENTOR AI · PERSONAL MATH COACH</div><h1 style="margin:12px 0 5px">Let's understand math.</h1><p class="lesson-text" style="margin:0">Ask a question, share your working, or tell me what feels confusing. I'll guide you step by step.</p></div>
+   <button class="secondary" type="button" onclick="clearTutorChat()">New chat</button>
+  </div>
+  <div class="tutor-prompts" id="tutorPrompts">
+   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me how to solve linear equations, starting from the basics.')">Teach me a topic</button>
+   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">Practice with me</button>
+   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">Check my solution</button>
+   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">Explain simply</button>
+  </div>
+  <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation">
+   <div class="tutor-message assistant"><div class="tutor-avatar">∑</div><div class="tutor-bubble"><strong>MathMentor</strong><p>Hi! I'm your math tutor. What are you working on today? I can explain concepts, walk through examples, check your steps, or create practice questions. I'll focus on helping you understand—not just giving you an answer.</p></div></div>
+  </div>
+  <div class="tutor-compose">
+   <label for="tutorInput" class="sr-only">Your math question</label>
+   <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… (Shift + Enter for a new line)"></textarea>
+   <button id="tutorSend" class="primary" type="button" onclick="sendTutorMessage()">Send ↑</button>
+  </div>
+  <p class="tutor-footnote">MathMentor can make mistakes. Check important results and ask for clarification whenever a step doesn't make sense.</p>
  </div>
 </section>
 
@@ -361,7 +416,7 @@ function updateStats(){
 }
 
 function hideSections(){
- ["home","coursePage","lessonPage","practicePage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ ["home","coursePage","lessonPage","practicePage","tutorPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
 function showCourses(){
@@ -544,5 +599,36 @@ renderCourses();updateStats();
  updateStats();
 })();
 </script>
+
+<script>
+/* Advanced AI tutor client. The API key stays on the server, never in this page. */
+let tutorHistory=[];
+function openTutor(){hideSections();document.getElementById("tutorPage").classList.remove("hidden");document.getElementById("tutorInput").focus();document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight}
+function appendTutorMessage(role,text){
+ const chat=document.getElementById("tutorChat"),row=document.createElement("div"),avatar=document.createElement("div"),bubble=document.createElement("div"),name=document.createElement("strong"),body=document.createElement("p");
+ row.className="tutor-message "+role;avatar.className="tutor-avatar";avatar.textContent=role==="assistant"?"∑":"You";bubble.className="tutor-bubble";name.textContent=role==="assistant"?"MathMentor":"You";body.textContent=text;bubble.append(name,body);row.append(avatar,bubble);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return row;
+}
+function useTutorPrompt(text){const input=document.getElementById("tutorInput");input.value=text;input.focus();if(!text.endsWith(": ")&&!text.endsWith(" "))sendTutorMessage()}
+function clearTutorChat(){tutorHistory=[];const chat=document.getElementById("tutorChat");chat.innerHTML="";appendTutorMessage("assistant","New conversation started! What math question can I help you understand today?")}
+async function sendTutorMessage(){
+ const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend"),message=input.value.trim();if(!message||button.disabled)return;
+ appendTutorMessage("user",message);input.value="";button.disabled=true;button.textContent="Thinking…";
+ const typing=appendTutorMessage("assistant","Thinking through the steps…");typing.querySelector("p").classList.add("tutor-typing");
+ const messages=[...tutorHistory,{role:"user",content:message}].slice(-12);
+ try{
+  const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
+  const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
+  typing.remove();appendTutorMessage("assistant",answer);
+  tutorHistory.push({role:"user",content:message},{role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
+ }catch(error){
+  typing.remove();appendTutorMessage("assistant","I couldn't connect to the AI tutor. The chat interface is ready, but the secure tutor service still needs to be deployed and configured. See the repository README for the Vercel and OPENAI_API_KEY setup steps. Your question hasn't been sent anywhere.");
+ }
+ finally{button.disabled=false;button.textContent="Send ↑";input.focus()}
+}
+document.getElementById("tutorInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendTutorMessage()}});
+</script>
+
 </body>
 </html>
