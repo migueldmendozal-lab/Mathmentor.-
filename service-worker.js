@@ -1,4 +1,4 @@
-const CACHE_NAME = "mathmentor-v2.7";
+const CACHE_NAME = "mathmentor-v2.8";
 const APP_FILES = ["./","./index.html","./manifest.json","./supabase-config.js","./icon-192.svg","./icon-512.svg"];
 
 self.addEventListener("install", event => {
@@ -14,23 +14,36 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  const requestUrl = new URL(event.request.url);
-  // Leave CDN and Supabase traffic alone; do not return index.html for API responses.
-  if (requestUrl.origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        if (response && response.status === 200) {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== self.location.origin || requestUrl.pathname.startsWith("/api/")) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
         }
         return response;
-      }).catch(() => {
-        if (event.request.mode === "navigate") return caches.match("./index.html");
-        return Response.error();
-      });
+      }).catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then(cached => {
+      const network = fetch(request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => cached || Response.error());
+
+      return cached || network;
     })
   );
 });
