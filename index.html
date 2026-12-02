@@ -4683,7 +4683,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
     const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get(KEY);
     req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
    });
-   if(!item||item.parameterCount!==PARAMS||!Array.isArray(item.labels))return false;
+   if(!item||item.parameterCount!==PARAMS||!Array.isArray(item.labels)||item.labels.length!==C)return false;
    const valid=(a,n)=>a instanceof Float32Array&&a.length===n;
    if(!valid(item.embeddings,V*D)||!valid(item.inputBias,D)||!valid(item.w1,D*H)||!valid(item.b1,H)||!valid(item.w2,H*C)||!valid(item.b2,C))return false;
    model={embeddings:item.embeddings,inputBias:item.inputBias,w1:item.w1,b1:item.b1,w2:item.w2,b2:item.b2};
@@ -4812,7 +4812,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   for(let k=0;k<D;k++)for(let j=0;j<H;j++)weights.w1[k*H+j]-=lrHidden*f.x[k]*dz[j];
   for(let j=0;j<H;j++)weights.b1[j]-=lrHidden*dz[j];
   for(let j=0;j<D;j++)weights.inputBias[j]-=lrEmbed*dx[j];
-  const scale=lrEmbed*f.norm/sample.features.length;
+  const scale=lrEmbed*f.norm;
   for(const id of sample.features){
    const base=id*D;for(let j=0;j<D;j++)weights.embeddings[base+j]-=scale*dx[j];
   }
