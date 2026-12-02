@@ -90,3 +90,20 @@ The tokenizer and checkpoint must come from the same run. The script loads a ful
 ## Honest status
 
 The code defines a real approximately 1B-parameter model architecture and a from-scratch training pipeline. No full 1B pretraining has been performed by this repository change, and there is currently no trained 1B checkpoint. Do not describe it as trained until a real run completes and held-out tests have been reported.
+
+
+## 6. Single-GPU T4 experiment (small model, not the 1B model)
+
+For a Colab T4, use the separate `config.t4.json` profile. It defines a roughly 30-million-parameter experiment (8,192-token vocabulary, width 512, 6 layers, 8 heads and 512-token context). This is useful for testing the training loop and learning from a small corpus; it is **not** the 1B model and cannot be presented as a trained 1B checkpoint.
+
+Prepare the tokenizer with the matching vocabulary size:
+
+    python training/prepare_data.py --vocab-size 8192
+
+Then run the single-GPU profile:
+
+    python training/train.py --allow-single-process --config training/config.t4.json --data-dir training/data/processed --checkpoint-dir training/t4-checkpoints
+
+Keep the corpus legally usable and sufficiently varied. The preparation script currently requires more than 2,049 tokens in both splits. A tiny or repetitive corpus only tests the pipeline and will not produce a capable tutor. Start with a short run and monitor GPU RAM before increasing steps or context length. Colab sessions can disconnect, so download or separately back up any checkpoint you want to keep.
+
+This profile does not alter the default 1B configuration, does not update the live website, and does not mean the 1B model has been trained.
