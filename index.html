@@ -1134,13 +1134,13 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · SMART BUILT-IN STUDY ENGINE</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH 5.5 · ADVANCED BUILT-IN REASONING ENGINE</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
 <div class="mm-specialist-picker"><label for="tutorModelSelect">Choose your built-in tutor</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">Each option switches the local tutor's subject focus and topic routing. These are built-in specialist modes, not separately trained AI models.</p></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
-<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
+<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">DeepMath 5.5 ready. Local reasoning, symbolic math, matrix tools, and adaptive explanations.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">DeepMath 5.5 is a browser-based reasoning engine with symbolic math, numerical methods, algebra, matrices, and learning context. No generative AI model or API key.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">MathMentor v6 adapts to your subject, follow-ups, and preferred explanation style. Expanded local tools include symbolic derivatives, numerical definite integrals, broader equation solving, unit conversion, geometry, sequences, fractions, and statistics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
+<p class="tutor-footnote">DeepMath 5.5 adapts explanations to your follow-ups and preferred level. It adds natural-language arithmetic, function evaluation, 3×3 linear systems, matrix operations, numerical limits, derivatives at a point, and more. Results are generated by local rules and math libraries, not a generative AI model; check assumptions and verify important work.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -2531,7 +2531,7 @@ function mathValueV6(expression,scope){
  const source=String(expression||"").replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/√\s*(\d+(?:\.\d+)?)/g,"sqrt($1)").replace(/(\d)(x\b)/gi,"$1*$2").trim();
  if(!source||source.length>180||!/^[0-9A-Za-z_+\-*/^().,%!\s,]+$/.test(source)||!window.math||typeof window.math.evaluate!=="function")return null;
  const names=source.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
- const allowed=new Set(["pi","e","x","y","sqrt","cbrt","abs","sign","sin","cos","tan","asin","acos","atan","atan2","sinh","cosh","tanh","asinh","acosh","atanh","sec","csc","cot","log","log10","ln","exp","round","floor","ceil","trunc","min","max","pow","factorial","combinations","permutations"]);
+ const allowed=new Set(["pi","e","x","y","z","sqrt","cbrt","abs","sign","sin","cos","tan","asin","acos","atan","atan2","sinh","cosh","tanh","asinh","acosh","atanh","sec","csc","cot","log","log10","ln","exp","round","floor","ceil","trunc","min","max","pow","factorial","combinations","permutations"]);
  if(names.some(name=>!allowed.has(name)))return null;
  try{
   const value=window.math.evaluate(source,scope||{});
@@ -2934,9 +2934,180 @@ function deepMathReasonerV6(raw){
  return null;
 }
 
+
+/* DeepMath Engine v5.5 — stronger natural-language routing, algebra, matrices,
+   numerical calculus, and context-aware follow-up handling. Browser-side only. */
+function naturalArithmeticV55(raw){
+ let q=String(raw||"").toLowerCase().trim();
+ if(!/\b(what is|what's|whats|calculate|compute|evaluate|work out|how much is)\b/.test(q))return null;
+ q=q.replace(/^(?:please\s+)?(?:what is|what's|whats|calculate|compute|evaluate|work out|how much is)\s+/,"").replace(/[?!.]+$/,"").trim();
+ q=q.replace(/\bmultiplied\s+by\b|\btimes\b|\bmultiplied\b/g,"*")
+    .replace(/\bdivided\s+by\b|\bover\b/g,"/")
+    .replace(/\bplus\b|\badded\s+to\b/g,"+")
+    .replace(/\bminus\b|\bsubtract(?:ed)?\b/g,"-")
+    .replace(/\bto\s+the\s+power\s+of\b|\bpower\s+of\b/g,"^")
+    .replace(/\bsquared\b/g,"^2").replace(/\bcubed\b/g,"^3")
+    .replace(/\bsquare\s+root\s+of\b/g,"sqrt(")
+    .replace(/\bpi\b/g,"pi")
+    .replace(/sqrt\(([^()]+)$/,"sqrt($1)");
+ if(q.startsWith("sqrt(")&&!q.endsWith(")"))q+=")";
+ q=q.replace(/(\d)\s*(pi|e)\b/g,"$1*$2").replace(/\s+/g,"");
+ if(!q||q.length>160||!/[0-9]/.test(q))return null;
+ const value=mathValueV6(q,{});
+ if(value===null)return null;
+ return "Let's work it out carefully.\n\nExpression: "+q+
+  "\nOrder of operations: evaluate parentheses and functions first, then powers, multiplication/division, and addition/subtraction."+
+  "\n\nAnswer: "+fmt(value)+".";
+}
+function functionEvaluationV55(raw){
+ const q=String(raw||"").trim();
+ const m=q.match(/(?:evaluate|find|calculate|what\s+is|work\s+out)?\s*(?:f\s*\(\s*x\s*\)\s*=\s*)?(.+?)\s+(?:when|where|at)\s+x\s*=\s*(-?\d+(?:\.\d+)?)/i);
+ if(!m||!/\b(when|where|at)\s+x\s*=/i.test(q))return null;
+ let expression=m[1].replace(/^(?:evaluate|find|calculate|what\s+is|work\s+out)\s+/i,"").trim();
+ expression=expression.replace(/^f\s*\(\s*x\s*\)\s*=\s*/i,"").replace(/^y\s*=\s*/i,"");
+ if(!expression||expression.length>150)return null;
+ const value=mathValueV6(expression,{x:Number(m[2])});
+ if(value===null)return null;
+ return "Function evaluation\n\nGiven: f(x) = "+expression+"\nInput: x = "+m[2]+
+  "\nSubstitute x with "+m[2]+": f("+m[2]+") = "+expression.replace(/\bx\b/g,"("+m[2]+")")+
+  "\n\nAnswer: f("+m[2]+") = "+fmt(value)+".";
+}
+function parseMatrixV55(raw){
+ const matches=[...String(raw||"").matchAll(/\[\s*\[[\s\S]*?\]\s*\]/g)];
+ if(!matches.length)return null;
+ const matrices=[];
+ for(const match of matches.slice(0,2)){
+  try{
+   const matrix=JSON.parse(match[0]);
+   if(!Array.isArray(matrix)||!matrix.length||!matrix.every(row=>Array.isArray(row)&&row.length===matrix[0].length&&row.every(v=>typeof v==="number"&&Number.isFinite(v))))return null;
+   matrices.push(matrix);
+  }catch(error){return null}
+ }
+ return matrices;
+}
+function matrixReasonerV55(raw){
+ const q=String(raw||"");
+ if(!/\b(matrix|matrices|determinant|inverse|transpose|multiply\s+matrices)\b/i.test(q))return null;
+ const matrices=parseMatrixV55(q);
+ if(!matrices)return "For matrix tools, enter a matrix using square brackets, for example [[1,2],[3,4]]. Then ask for its determinant, inverse, transpose, or product.";
+ const action=/\b(determinant|det(?:erminant)?\s+of|det\s*\()/i.test(q)?"det":/\b(inverse|invert)\b/i.test(q)?"inv":/\b(transpose|transposed)\b/i.test(q)?"transpose":/\b(multiply|product)\b/i.test(q)?"multiply":null;
+ if(!action)return null;
+ const a=matrices[0],rows=a.length,cols=a[0].length;
+ try{
+  if(action==="det"){
+   if(rows!==cols)return "A determinant is defined only for a square matrix. This matrix is "+rows+" × "+cols+".";
+   const value=window.math.det(a);
+   return "Matrix determinant\n\nA = "+JSON.stringify(a)+"\n\nFor a 2 × 2 matrix [[a,b],[c,d]], det(A) = ad − bc. Larger determinants are evaluated with the row-reduction method.\n\nAnswer: det(A) = "+fmt(value)+".";
+  }
+  if(action==="inv"){
+   if(rows!==cols)return "Only square matrices have a standard inverse. This matrix is "+rows+" × "+cols+".";
+   const determinant=window.math.det(a);
+   if(Math.abs(determinant)<1e-12)return "This matrix is singular (determinant = 0), so it has no inverse.";
+   return "Matrix inverse\n\nA = "+JSON.stringify(a)+"\nDeterminant: det(A) = "+fmt(determinant)+"\n\nA⁻¹ = "+JSON.stringify(window.math.inv(a).map(row=>row.map(v=>Number(v.toPrecision(10)))))+".";
+  }
+  if(action==="transpose"){
+   return "Matrix transpose\n\nRows become columns.\n\nAᵀ = "+JSON.stringify(window.math.transpose(a))+".";
+  }
+  if(action==="multiply"){
+   if(matrices.length<2)return "To multiply matrices, provide two matrices, such as [[1,2],[3,4]] and [[5,6],[7,8]].";
+   if(cols!==matrices[1].length)return "These matrices cannot be multiplied in this order: the first is "+rows+" × "+cols+" and the second is "+matrices[1].length+" × "+matrices[1][0].length+". The inner dimensions must match.";
+   return "Matrix multiplication\n\nA = "+JSON.stringify(a)+"\nB = "+JSON.stringify(matrices[1])+"\nMultiply rows of A by columns of B, then add the products.\n\nAB = "+JSON.stringify(window.math.multiply(a,matrices[1]))+".";
+  }
+ }catch(error){return "I couldn't complete that matrix operation. Check the matrix dimensions and entries."}
+ return null;
+}
+function linearSystemThreeV55(raw){
+ const q=String(raw||"").replace(/[−–]/g,"-");
+ if(!/\b(solve|system|simultaneous)\b/i.test(q))return null;
+ const body=q.replace(/^.*?\b(?:solve|system|simultaneous)\b\s*(?:the\s+)?(?:equations?\s*)?[:：]?\s*/i,"");
+ const lines=body.split(/[\n;,]+|\s+and\s+(?=[^ ]*[xyz])/i).map(v=>v.trim()).filter(v=>v.includes("="));
+ if(lines.length!==3)return null;
+ const equations=lines.map(line=>line.split("="));
+ if(equations.some(pair=>pair.length!==2))return null;
+ const variables=["x","y","z"],A=[],b=[];
+ for(const [left,right] of equations){
+  const expression="("+left+")-("+right+")";
+  const zero=mathValueV6(expression,{x:0,y:0,z:0});
+  if(zero===null)return null;
+  const row=variables.map(variable=>{
+   const scope={x:0,y:0,z:0};scope[variable]=1;
+   const value=mathValueV6(expression,scope);
+   return value===null?NaN:value-zero;
+  });
+  if(row.some(v=>!Number.isFinite(v)))return null;
+  const test={x:1,y:1,z:1},at111=mathValueV6(expression,test);
+  if(at111===null||Math.abs(at111-(zero+row.reduce((a,v)=>a+v,0)))>1e-7*Math.max(1,Math.abs(at111)))return null;
+  A.push(row);b.push([-zero]);
+ }
+ try{
+  const result=window.math.lusolve(A,b).map(row=>Number(row[0]));
+  return "Three-variable simultaneous equations\n\n"+lines.join("\n")+
+   "\n\nWrite the system as A·X = B and solve using Gaussian elimination."+
+   "\n\nAnswer: x = "+fmt(result[0])+", y = "+fmt(result[1])+", z = "+fmt(result[2])+"."+
+   "\n\nCheck: substitute these values into all three original equations. Small rounding differences may appear.";
+ }catch(error){return "This system may have no unique solution. Check whether the equations are independent and consistent."}
+}
+function limitApproximationV55(raw){
+ const q=String(raw||"");
+ if(!/\b(limit|lim\s*x)\b/i.test(q))return null;
+ const match=q.match(/(?:limit|lim)\s*(?:of\s+)?(.+?)\s+(?:as\s+)?x\s*(?:approaches|approach|->|→)\s*(-?\d+(?:\.\d+)?)/i);
+ if(!match)return null;
+ const expression=match[1].replace(/^f\s*\(\s*x\s*\)\s*=\s*/i,"").trim(),point=Number(match[2]);
+ const sideValues=sign=>{
+  const steps=[1e-1,1e-2,1e-3,1e-4,1e-5,1e-6],values=[];
+  for(const h of steps){const value=mathValueV6(expression,{x:point+sign*h});if(value===null)return null;values.push(value)}
+  return values;
+ };
+ const left=sideValues(-1),right=sideValues(1);
+ const stable=values=>!!values&&Math.abs(values[values.length-1]-values[values.length-2])<1e-3*Math.max(1,Math.abs(values[values.length-1]));
+ if(!left&&!right)return "The expression is undefined near x = "+point+" on both sides, so a numerical limit could not be estimated.";
+ const lastL=left?.at(-1),lastR=right?.at(-1);
+ if(left&&right&&stable(left)&&stable(right)&&Math.abs(lastL-lastR)<1e-3*Math.max(1,Math.abs(lastL),Math.abs(lastR))){
+  const value=(lastL+lastR)/2;
+  return "Numerical limit estimate\n\nExpression: "+expression+"\nAs x approaches "+point+", evaluate from both sides using progressively smaller steps."+
+   "\nLeft-hand estimate: "+fmt(lastL)+"\nRight-hand estimate: "+fmt(lastR)+
+   "\n\nEstimated limit: "+fmt(value)+
+   "\n\nThis is a numerical estimate, not a proof. A formal limit may require algebraic simplification or a theorem.";
+ }
+ return "The one-sided numerical estimates do not agree or do not stabilize near x = "+point+". The two-sided limit may not exist, may be infinite, or may need symbolic analysis.";
+}
+function derivativeAtPointV55(raw){
+ const q=String(raw||"");
+ if(!/\b(slope|gradient|derivative)\b/i.test(q)||!/\bat\s+x\s*=/i.test(q))return null;
+ if(!window.math||typeof window.math.derivative!=="function")return null;
+ const expression=mathExpressionV6(q).replace(/\s+at\s+x\s*=.*$/i,"").replace(/^(?:of\s+)?/i,"").trim();
+ const m=q.match(/\bat\s+x\s*=\s*(-?\d+(?:\.\d+)?)/i);if(!m||!expression)return null;
+ try{
+  const d=window.math.derivative(expression,"x").toString(),value=mathValueV6(d,{x:Number(m[1])});
+  if(value===null)return null;
+  return "Derivative at a point\n\nFunction: f(x) = "+expression+"\nSymbolic derivative: f'(x) = "+d+
+   "\nSubstitute x = "+m[1]+".\n\nAnswer: f'("+m[1]+") = "+fmt(value)+".";
+ }catch(error){return null}
+}
+function combinatoricWordProblemV55(raw){
+ const q=String(raw||"");
+ const m=q.match(/\b(\d+)\s+(?:people|students|items|objects|books|digits|letters|players)\b[\s\S]*?\b(?:choose|select|committee|group|ways)\b[\s\S]*?\b(\d+)\b/i);
+ if(!m)return null;
+ const n=Number(m[1]),r=Number(m[2]);
+ if(n>170||r>n)return null;
+ let combinations=1;for(let i=0;i<r;i++)combinations*=(n-i)/(i+1);
+ return "Counting selections\n\nThere are "+n+" available items and a group of "+r+" is selected.\nBecause a group does not depend on the order in which its members are chosen, use combinations.\n\nFormula: C(n,r) = n!/[r!(n−r)!]\n\nAnswer: "+fmt(combinations)+" different groups.";
+}
+function deepMathReasonerV55(raw){
+ const q=String(raw||"");
+ const natural=naturalArithmeticV55(q);if(natural)return natural;
+ const functionValue=functionEvaluationV55(q);if(functionValue)return functionValue;
+ const matrix=matrixReasonerV55(q);if(matrix)return matrix;
+ const system=linearSystemThreeV55(q);if(system)return system;
+ const limit=limitApproximationV55(q);if(limit)return limit;
+ const derivative=derivativeAtPointV55(q);if(derivative)return derivative;
+ const wordCount=combinatoricWordProblemV55(q);if(wordCount)return wordCount;
+ return null;
+}
+
 function explain(q){
  const raw=String(q||"").trim(),t=cleanText(raw);
- const advanced=calculusAnswerV5(raw)||deepMathReasonerV6(raw)||solveLinearSystemV5(raw)||statisticsAnswerV5(raw);
+ const advanced=deepMathReasonerV55(raw)||calculusAnswerV5(raw)||deepMathReasonerV6(raw)||solveLinearSystemV5(raw)||statisticsAnswerV5(raw);
  if(advanced)return advanced;
  if(!t)return "Ask me a math or physics question. I can explain concepts, show formulas, and solve supported calculations step by step.";
  const physicsAnswer=solvePhysicsProblem(raw);if(physicsAnswer)return physicsAnswer;
