@@ -1268,7 +1268,7 @@ let currentCourse=0,currentTopic="",currentMode="explain";
 let score=0,expected=0;
 
 function topicsFor(course){
- if(course==="Physics")return topics.filter(t=>t.name==="Physics overview"||t.name!=="Physics overview"&&t.body&&/Subtopics:/.test(t.body)).map(t=>t.name);
+ if(course==="Physics")return (window.mmPhysicsTopics||[]).map(t=>t.name);
  return topicTemplates[course] || defaultTopics;
 }
 
@@ -2201,6 +2201,8 @@ const topics=[
 {keys:["astrophysics","astronomy","stars","stellar evolution","black holes","galaxies","cosmology","big bang"],name:"Astrophysics and cosmology",body:"Subtopics: celestial mechanics; telescopes and observation; luminosity and apparent brightness; stellar spectra; star formation and evolution; fusion in stars; white dwarfs; neutron stars; black holes; galaxies; dark matter; expansion of the universe; redshift; cosmic microwave background; Big Bang model; exoplanets.",example:"Hubble's law relates a galaxy's recession speed to distance: v=H₀d, for the simple nearby-universe approximation."},
 {keys:["experimental physics","physics laboratory","lab measurements","graph analysis","error analysis"],name:"Experimental physics and laboratory skills",body:"Subtopics: experimental design; independent, dependent and controlled variables; apparatus and measurement technique; calibration; uncertainty and error propagation; repeat trials; mean and spread; graphing; gradients and intercepts; linearization; significant figures; safety; evaluating limitations; communicating results.",example:"To estimate acceleration from a velocity-time graph, calculate the graph's gradient: a=Δv/Δt."}
 ];
+window.mmPhysicsTopics=topics.filter(t=>t.name==="Physics overview"||t.body&&/^Subtopics:/.test(t.body));
+if(typeof renderCourses==="function"){renderCourses();updateStats();}
 
 function cleanText(s){return String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[–—]/g,"-").replace(/\s+/g," ").trim()}
 function findTopic(q){
