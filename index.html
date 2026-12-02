@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor v6 — Adaptive Learning Studio</title>
+<title>MathMentor 1M — Adaptive Learning Studio</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -1001,7 +1001,24 @@ body.light .mm-specialist-picker{background:linear-gradient(120deg,#edf6ff,#f5f9
 body.light .tutor-rich-content pre{background:#f0f5fc}
 @media(max-width:680px){.mm-specialist-picker{padding:13px}.tutor-heading h1{font-size:clamp(26px,7vw,38px)}.tutor-compose-footer{gap:8px;flex-wrap:wrap}.tutor-compose-hint{font-size:10px}}
 </style>
-<style id='mathmentor-deep-study-lessons'>.study-lesson{max-width:900px;margin:0 auto;padding:8px 2px 26px;color:var(--text);font-size:15px;line-height:1.88}.study-lesson h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;line-height:1.2;margin:10px 0 18px}.study-lesson h3{font-size:19px;letter-spacing:-.02em;margin:30px 0 10px;padding-top:8px}.study-lesson p{max-width:78ch;margin:12px 0;color:var(--text);line-height:1.9}.study-lesson li{max-width:78ch;margin:10px 0;line-height:1.8}.study-eyebrow{font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)!important}.study-callout{margin:25px 0;padding:18px 20px;border-left:4px solid var(--cyan);border-radius:0 13px 13px 0;background:var(--panel2);line-height:1.8}body.light .study-lesson p{color:#40536c}body.light .study-callout{background:#eff6fc}</style><style id='mathmentor-lesson-engine-v2'>.lesson-engine-label{display:block;margin:12px 0 6px;font-weight:700;color:var(--text)}.lesson-engine-select{width:100%;max-width:440px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font:inherit}.lesson-engine-note{font-size:12px;color:var(--muted);line-height:1.6}.study-lesson .study-lead{font-size:16px;font-weight:500;line-height:1.9;padding:16px 18px;border-radius:14px;background:var(--panel2)}.lesson-ai-output{margin-top:18px}</style></head>
+<style id='mathmentor-deep-study-lessons'>.study-lesson{max-width:900px;margin:0 auto;padding:8px 2px 26px;color:var(--text);font-size:15px;line-height:1.88}.study-lesson h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;line-height:1.2;margin:10px 0 18px}.study-lesson h3{font-size:19px;letter-spacing:-.02em;margin:30px 0 10px;padding-top:8px}.study-lesson p{max-width:78ch;margin:12px 0;color:var(--text);line-height:1.9}.study-lesson li{max-width:78ch;margin:10px 0;line-height:1.8}.study-eyebrow{font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)!important}.study-callout{margin:25px 0;padding:18px 20px;border-left:4px solid var(--cyan);border-radius:0 13px 13px 0;background:var(--panel2);line-height:1.8}body.light .study-lesson p{color:#40536c}body.light .study-callout{background:#eff6fc}</style><style id='mathmentor-lesson-engine-v2'>.lesson-engine-label{display:block;margin:12px 0 6px;font-weight:700;color:var(--text)}.lesson-engine-select{width:100%;max-width:440px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font:inherit}.lesson-engine-note{font-size:12px;color:var(--muted);line-height:1.6}.study-lesson .study-lead{font-size:16px;font-weight:500;line-height:1.9;padding:16px 18px;border-radius:14px;background:var(--panel2)}.lesson-ai-output{margin-top:18px}</style><style id="mm1m-engine-lab-styles">
+.mm1m-engine-lab{margin:16px 0 12px;padding:17px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(135deg,var(--panel2),var(--panel));}
+.mm1m-lab-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mm1m-lab-head h3{margin:3px 0;font-size:17px;color:var(--text)}
+.mm1m-lab-head p,.mm1m-honesty{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.mm1m-kicker{font-size:10px;font-weight:850;letter-spacing:.12em;color:var(--cyan)}
+.mm1m-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+.mm1m-metrics>div{padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);min-width:0}
+.mm1m-metrics strong{display:block;font-size:21px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.mm1m-metrics span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.mm1m-test-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);font-size:12px}
+.mm1m-test-line strong{color:var(--text)}.mm1m-test-line span{color:var(--cyan);font-weight:800}
+.mm1m-test-details{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mm1m-test-item{font-size:11px;color:var(--muted);padding:7px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--border)}
+.mm1m-test-item.pass{color:var(--green);border-color:#398a6b66}.mm1m-test-item.fail{color:#e9a16d;border-color:#bd794766}
+@media(max-width:560px){.mm1m-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mm1m-test-details{grid-template-columns:1fr}.mm1m-lab-head button{width:100%}}
+</style>
+</head>
 <body>
 <header class="app-header">
  <div class="brand-lockup">
@@ -1134,13 +1151,25 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH 5.5 · ADVANCED BUILT-IN REASONING ENGINE</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH 1M · ALL-SUBJECT LOCAL TEACHING ENGINE</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
 <div class="mm-specialist-picker"><label for="tutorModelSelect">Choose your built-in tutor</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">Each option switches the local tutor's subject focus and topic routing. These are built-in specialist modes, not separately trained AI models.</p></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
-<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">DeepMath 5.5 ready. Local reasoning, symbolic math, matrix tools, and adaptive explanations.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">DeepMath 5.5 is a browser-based reasoning engine with symbolic math, numerical methods, algebra, matrices, and learning context. No generative AI model or API key.</p>
+<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">DeepMath 1M ready. Local reasoning, subject libraries, lesson support, and adaptive explanations.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><div id="mm1mEngineLab" class="mm1m-engine-lab">
+ <div class="mm1m-lab-head"><div><span class="mm1m-kicker">MATHMENTOR 1M · ENGINE HEALTH</span><h3>Learning engine diagnostics</h3><p>Live counts and checks from the features actually loaded in this browser.</p></div><button type="button" class="secondary" id="mm1mRunChecks" onclick="runMathMentorDiagnosticsV1()">Run self-check</button></div>
+ <div class="mm1m-metrics">
+  <div><strong id="mm1mKnowledgeCount">—</strong><span>Knowledge patterns</span></div>
+  <div><strong id="mm1mSubjectCount">—</strong><span>Subject libraries</span></div>
+  <div><strong id="mm1mTopicCount">—</strong><span>Catalog topics</span></div>
+  <div><strong id="mm1mModeCount">—</strong><span>Specialist modes</span></div>
+ </div>
+ <div class="mm1m-test-line"><strong id="mm1mTestSummary">Self-check not run yet</strong><span id="mm1mTestStatus">Ready</span></div>
+ <div id="mm1mTestDetails" class="mm1m-test-details" aria-live="polite">Run the checks to test representative calculations and subject knowledge matching.</div>
+ <p class="mm1m-honesty">This is a local, curated rule-based teaching engine with adaptive preferences. It is not a million-parameter trained model, and a passing self-check does not prove every possible answer is correct.</p>
+</div>
+<p class="tutor-privacy-note">DeepMath 1M runs locally in your browser. It combines curated subject knowledge, supported math solvers, lesson scaffolds, and saved learning preferences. No API key or paid model is required.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">DeepMath 5.5 adapts explanations to your follow-ups and preferred level. It adds natural-language arithmetic, function evaluation, 3×3 linear systems, matrix operations, numerical limits, derivatives at a point, and more. Results are generated by local rules and math libraries, not a generative AI model; check assumptions and verify important work.</p>
+<p class="tutor-footnote">DeepMath adapts explanations to your follow-ups and saved preferences. It adds natural-language arithmetic, function evaluation, 3×3 linear systems, matrix operations, numerical limits, derivatives at a point, and more. Results are generated by local rules and math libraries, not a generative AI model; check assumptions and verify important work.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -4362,6 +4391,19 @@ for(const [subject,entries] of Object.entries(MM_1M_KNOWLEDGE)){
 const subjectCount=Object.keys(KB).length;
 const patternCount=Object.values(KB).reduce((n,rows)=>n+(Array.isArray(rows)?rows.length:0),0);
 window.mmDeepMathLocalEngineV6={version:"6.0",subjects:subjectCount,knowledgePatterns:patternCount,mode:"local-curated-adaptive",apiRequired:false};
+window.mmDeepMathLocalEngineV6.subjectNames=Object.keys(KB);
+window.mmDeepMathLocalEngineV6.hasKnowledge=(subject,question)=>!!bestEntry(subject,question);
+window.mmDeepMathLocalEngineV6.resolveSubject=question=>{
+ let winner=null,score=0;
+ for(const subject of Object.keys(KB)){
+  const entry=bestEntry(subject,question);if(!entry)continue;
+  const re=entry[0];re.lastIndex=0;const match=re.exec(String(question||""));
+  const length=match?String(match[0]).trim().length:0;
+  const candidate=length*5+String(match?.[0]||"").trim().split(/\s+/).length*3;
+  if(candidate>score){score=candidate;winner=subject;}
+ }
+ return winner?{subject:winner,score}:null;
+};
 const status=document.getElementById("deepMathStatusText");
 if(status)status.textContent="DeepMath Local Engine v6.0 ready · "+subjectCount+" subject libraries · "+patternCount+" topic patterns · adaptive explanations on this device.";
 const box=document.getElementById("deepMathStatus");if(box)box.classList.add("ready");
@@ -4370,5 +4412,140 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
 })();
 </script>
 
+
+<script>
+/* MathMentor 1M runtime: working local tutor, subject routing, and measurable checks. */
+(function(){
+ "use strict";
+ const oldDetect=window.detectTutorSubject;
+ if(typeof oldDetect==="function"&&window.mmDeepMathLocalEngineV6?.resolveSubject){
+  window.detectTutorSubject=function(question){
+   const detected=window.mmDeepMathLocalEngineV6.resolveSubject(question);
+   return detected&&detected.score>=18?detected.subject:oldDetect(question);
+  };
+ }
+ let tutorBusyV1=false;
+ function statusV1(message){
+  const node=document.getElementById("deepMathStatusText");
+  if(node)node.textContent=message;
+ }
+ function trimHistoryV1(){
+  if(Array.isArray(window.tutorHistory))window.tutorHistory=window.tutorHistory.slice(-16);
+ }
+ window.sendTutorMessage=async function(){
+  if(tutorBusyV1)return;
+  const input=document.getElementById("tutorInput");
+  const button=document.getElementById("tutorSend");
+  const text=String(input?.value||"").trim();
+  const attached=!!window.tutorImage;
+  if(!text&&!attached){statusV1("Type a question first, or attach a worksheet and describe what you need.");input?.focus();return;}
+  if(!window.currentTutorConversationV32&&typeof window.createTutorConversationV32==="function")window.createTutorConversationV32();
+  if(!window.currentTutorConversationV32){statusV1("The local conversation could not be initialized. Start a new chat and try again.");return;}
+  const question=text||"Please help me understand the attached worksheet.";
+  const imageData=attached?window.tutorImage.dataUrl:null;
+  const imageName=attached?window.tutorImage.name:"";
+  tutorBusyV1=true;
+  if(button){button.disabled=true;button.textContent="Thinking…";}
+  if(input)input.value="";
+  if(typeof window.updateTutorCounterV32==="function")window.updateTutorCounterV32();
+  const conversation=window.currentTutorConversationV32;
+  const createdAt=new Date().toISOString();
+  if(conversation.title==="New conversation"||!conversation.messages.length){
+   conversation.title=question.replace(/\s+/g," ").slice(0,54)+(question.length>54?"…":"");
+  }
+  const userMessage={role:"user",content:question,createdAt,hasImage:attached};
+  conversation.messages.push(userMessage);
+  if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("user",question,imageData,{createdAt,hasImage:attached});
+  const previous=Array.isArray(window.tutorHistory)?window.tutorHistory.slice(-14):[];
+  window.tutorHistory=[...previous,{role:"user",content:question}].slice(-16);
+  if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
+  const chosen=typeof window.selectedTutorSubject==="function"?window.selectedTutorSubject():"auto";
+  const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"Mathematics");
+  statusV1("DeepMath 1M · "+subject+" specialist · working locally…");
+  try{
+   await new Promise(resolve=>setTimeout(resolve,0));
+   let answer="";
+   try{
+    if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
+    if(!answer&&typeof window.explain==="function")answer=window.explain(question);
+   }catch(engineError){
+    answer="I hit a problem while processing that question. Try writing the exact equation or concept in a shorter form.\\n\\nTechnical detail: "+String(engineError?.message||engineError);
+   }
+   answer=String(answer||"").trim();
+   if(!answer)answer="I couldn't generate a reliable local explanation for that wording. Try giving the exact problem, naming the topic, or adding the values and units. The local engine only answers patterns and methods it recognizes.";
+   if(attached)answer+="\\n\\n**Worksheet photo note:** This browser-only tutor cannot visually read the attached image. Please type the question or describe the diagram and its labels so I can work from those details.";
+   const assistantTime=new Date().toISOString();
+   conversation.messages.push({role:"assistant",content:answer,createdAt:assistantTime});
+   conversation.messages=conversation.messages.slice(-60);
+   window.tutorHistory=[...window.tutorHistory,{role:"assistant",content:answer}].slice(-16);
+   const row=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant",answer,null,{createdAt:assistantTime}):null;
+   if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
+   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
+   if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
+   statusV1("DeepMath 1M · "+subject+" specialist · answer generated with the local knowledge and solver libraries.");
+  }catch(error){
+   statusV1("The local tutor encountered an error. Try a shorter question or refresh the page.");
+  }finally{
+   tutorBusyV1=false;
+   if(button){button.disabled=false;button.textContent="Send message ↑";}
+   if(input)input.focus({preventScroll:true});
+  }
+ };
+ const input=document.getElementById("tutorInput");
+ if(input){
+  input.addEventListener("keydown",event=>{
+   if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
+    event.preventDefault();event.stopImmediatePropagation();window.sendTutorMessage();
+   }
+  },true);
+ }
+ window.runMathMentorDiagnosticsV1=function(){
+  const engine=window.mmDeepMathLocalEngineV6||{};
+  const tests=[
+   ["Linear equation solving",()=>/x\s*=\s*5/.test(String(window.explain("solve 3x + 5 = 20")))],
+   ["Percentage calculation",()=>/90/.test(String(window.explain("25% of 360")))],
+   ["Quadratic equation solving",()=>{const a=String(window.explain("solve x^2 - 5x + 6 = 0"));return /\b2\b/.test(a)&&/\b3\b/.test(a)}],
+   ["Fraction simplification",()=>/3\s*\/\s*4/.test(String(window.explain("simplify 18/24")))],
+   ["Physics formula reasoning",()=>/5/.test(String(window.solvePhysicsProblem("Find acceleration when mass is 2 kg and net force is 10 N")))],
+   ["Chemistry knowledge match",()=>!!engine.hasKnowledge?.("Chemistry","Explain chemical equilibrium")],
+   ["Biology knowledge match",()=>!!engine.hasKnowledge?.("Biology","Explain homeostasis")],
+   ["Computer science knowledge match",()=>!!engine.hasKnowledge?.("Computer Science","Explain time complexity")],
+   ["Statistics knowledge match",()=>!!engine.hasKnowledge?.("Statistics and Data Science","Explain Bayes theorem")],
+   ["Environmental science knowledge match",()=>!!engine.hasKnowledge?.("Environmental Science","Explain the carbon cycle")],
+   ["Astronomy knowledge match",()=>!!engine.hasKnowledge?.("Astronomy and Space Science","Explain stellar evolution")],
+   ["Advanced physics knowledge match",()=>!!engine.hasKnowledge?.("Advanced Physics","Explain quantum entanglement")],
+   ["Engineering knowledge match",()=>!!engine.hasKnowledge?.("Engineering","Explain stress and strain")],
+   ["Health science knowledge match",()=>!!engine.hasKnowledge?.("Health and Medical Sciences","Explain innate immunity")]
+  ];
+  const results=tests.map(([name,run])=>{try{return {name,pass:!!run()}}catch(error){return {name,pass:false,error:String(error?.message||error)}}});
+  const passed=results.filter(x=>x.pass).length;
+  const total=results.length;
+  const put=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=String(value)};
+  put("mm1mKnowledgeCount",engine.knowledgePatterns??"—");
+  put("mm1mSubjectCount",engine.subjects??"—");
+  let topics=0;
+  try{topics=window.curriculum.reduce((sum,item)=>sum+(window.topicsFor(item[0])||[]).length,0)}catch(error){}
+  put("mm1mTopicCount",topics||"—");
+  put("mm1mModeCount",window.MM_TUTOR_PROFILES?Object.keys(window.MM_TUTOR_PROFILES).length:13);
+  put("mm1mTestSummary",passed+" / "+total+" checks passed");
+  put("mm1mTestStatus",passed===total?"ALL PASS":passed>=Math.ceil(total*.8)?"CHECK DETAILS":"NEEDS FIXES");
+  const details=document.getElementById("mm1mTestDetails");
+  if(details){
+   details.replaceChildren();
+   results.forEach(result=>{
+    const item=document.createElement("div");
+    item.className="mm1m-test-item "+(result.pass?"pass":"fail");
+    item.textContent=(result.pass?"✓ ":"! ")+result.name;
+    details.append(item);
+   });
+  }
+  const statusNode=document.getElementById("deepMathStatusText");
+  if(statusNode)statusNode.textContent="MathMentor 1M · "+passed+"/"+total+" built-in checks passed · "+(engine.subjects||0)+" subject libraries · "+(engine.knowledgePatterns||0)+" knowledge patterns.";
+  return {passed,total,results,topics,knowledgePatterns:engine.knowledgePatterns,subjects:engine.subjects};
+ };
+ window.addEventListener("DOMContentLoaded",()=>window.runMathMentorDiagnosticsV1(),{once:true});
+ if(document.readyState==="complete"||document.readyState==="interactive")window.runMathMentorDiagnosticsV1();
+})();
+</script>
 </body>
 </html>
