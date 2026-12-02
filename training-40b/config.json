@@ -1,0 +1,20 @@
+{
+  "model_name": "MathMentor Titan 40B",
+  "status": "architecture_and_training_pipeline_only_not_trained",
+  "architecture": "decoder_only_dense_transformer",
+  "vocab_size": 65536,
+  "d_model": 11072,
+  "n_layers": 20,
+  "n_heads": 32,
+  "head_dim": 346,
+  "mlp_ratio": 4,
+  "activation": "SwiGLU",
+  "normalization": "RMSNorm",
+  "positional_encoding": "RoPE",
+  "tie_embeddings": true,
+  "max_sequence_length": 4096,
+  "dtype": "bfloat16",
+  "distributed_strategy": "FSDP_full_shard",
+  "optimizer": "AdamW",
+  "note": "Do not instantiate this full configuration on ordinary hardware. Use --tiny for tests."
+}
