@@ -2230,9 +2230,76 @@ function solveQuadratic(q){
  const r1=(-B+Math.sqrt(D))/(2*A),r2=(-B-Math.sqrt(D))/(2*A);
  return "Use the quadratic formula x = (−b ± √(b²−4ac))/(2a).\nHere a="+fmt(A)+", b="+fmt(B)+", c="+fmt(c)+".\nDiscriminant: D = b²−4ac = "+fmt(D)+".\n\nRoots: x = "+fmt(r1)+" and x = "+fmt(r2)+".";
 }
+function solvePhysicsProblem(input){
+ const q=cleanText(input),num="(-?\\d+(?:\\.\\d+)?)";
+ const read=(labels,unit)=>{
+  let m=q.match(new RegExp("(?:^|\\b)(?:"+labels.join("|")+")(?:\\s+(?:is|of|equals|=|at|to))?\\s*[:=]?\\s*"+num,"i"));
+  if(m)return Number(m[1]);
+  if(unit){m=q.match(new RegExp(num+"\\s*"+unit+"\\b","i"));if(m)return Number(m[1])}
+  return null;
+ };
+ const has=re=>re.test(q);
+ const out=(title,given,formula,sub,value,unit,note)=>title+"\n\nGiven: "+given+"\nFormula: "+formula+"\nSubstitute: "+sub+"\n\nAnswer: "+fmt(value)+" "+unit+".\n"+note;
+ let mass=read(["mass"],"kg"),force=read(["net force","force"],"N"),acc=read(["acceleration"],"m/s²");
+ let speed=read(["speed","velocity"],"m/s"),time=read(["time","duration"],"s");
+ let distance=read(["distance","displacement"],"m"),height=read(["height"],"m");
+ if(has(/force|newton|acceleration|accelerat/)&&mass!==null&&force!==null&&mass!==0)
+  return out("Newton's second law","m = "+mass+" kg; F = "+force+" N","F = ma, so a = F/m","a = "+force+"/"+mass,force/mass,"m/s²","Net force divided by mass gives acceleration.");
+ if(has(/weight|gravitational force/)&&mass!==null){
+  let g=read(["gravitational field strength","gravity","g"],"m/s²")??9.8;
+  return out("Weight","m = "+mass+" kg; g = "+g+" m/s²","W = mg","W = "+mass+" × "+g,mass*g,"N","This uses the usual near-Earth value g = 9.8 m/s².");
+ }
+ let u=read(["initial velocity","initial speed"],"m/s"),v=read(["final velocity","final speed"],"m/s");
+ if(has(/acceleration|accelerat/)&&u!==null&&v!==null&&time!==null&&time!==0)
+  return out("Kinematics: acceleration","u = "+u+" m/s; v = "+v+" m/s; t = "+time+" s","a = (v − u)/t","a = ("+v+" − "+u+")/"+time,(v-u)/time,"m/s²","Acceleration is the change in velocity divided by time.");
+ if(has(/final velocity|final speed/)&&u!==null&&acc!==null&&time!==null)
+  return out("Kinematics: final velocity","u = "+u+" m/s; a = "+acc+" m/s²; t = "+time+" s","v = u + at","v = "+u+" + ("+acc+")("+time+")",u+acc*time,"m/s","Add the velocity change (acceleration × time) to the initial velocity.");
+ if(has(/kinetic energy|\\bke\\b/)&&mass!==null&&speed!==null)
+  return out("Kinetic energy","m = "+mass+" kg; v = "+speed+" m/s","KE = ½mv²","KE = ½("+mass+")("+speed+")²",0.5*mass*speed*speed,"J","Kinetic energy is the energy of motion.");
+ if(has(/potential energy|gravitational energy|\\bgpe\\b/)&&mass!==null&&height!==null){
+  let g=read(["gravitational field strength","gravity","g"],"m/s²")??9.8;
+  return out("Gravitational potential energy","m = "+mass+" kg; g = "+g+" m/s²; h = "+height+" m","GPE = mgh","GPE = "+mass+" × "+g+" × "+height,mass*g*height,"J","This assumes a uniform gravitational field near Earth's surface.");
+ }
+ if(has(/\\bwork\\b|work done/)&&force!==null&&distance!==null){
+  let angle=read(["angle","theta"],"deg")??0,value=force*distance*Math.cos(angle*Math.PI/180);
+  return out("Work done","F = "+force+" N; d = "+distance+" m; θ = "+angle+"°","W = Fd cosθ","W = "+force+" × "+distance+" × cos("+angle+"°)",value,"J","When force and displacement point in the same direction, θ = 0°.");
+ }
+ let energy=read(["energy","work"],"J");
+ if(has(/power|rate of doing work/)&&energy!==null&&time!==null&&time!==0)
+  return out("Power","E or W = "+energy+" J; t = "+time+" s","P = E/t","P = "+energy+"/"+time,energy/time,"W","Power is the rate of energy transfer or work done.");
+ if(has(/momentum/)&&mass!==null&&speed!==null)
+  return out("Momentum","m = "+mass+" kg; v = "+speed+" m/s","p = mv","p = "+mass+" × "+speed,mass*speed,"kg·m/s","Momentum is mass multiplied by velocity.");
+ let volume=read(["volume"],"m³"),density=read(["density"],"kg/m³"),area=read(["area"],"m²");
+ if(has(/density/)&&mass!==null&&volume!==null&&volume!==0)
+  return out("Density","m = "+mass+" kg; V = "+volume+" m³","ρ = m/V","ρ = "+mass+"/"+volume,mass/volume,"kg/m³","Density is mass per unit volume.");
+ if(has(/pressure/)&&force!==null&&area!==null&&area!==0)
+  return out("Pressure","F = "+force+" N; A = "+area+" m²","P = F/A","P = "+force+"/"+area,force/area,"Pa","Pressure is force per unit area.");
+ if(has(/fluid pressure|pressure.*depth|depth.*pressure/)&&density!==null&&height!==null){
+  let g=read(["gravitational field strength","gravity","g"],"m/s²")??9.8;
+  return out("Liquid pressure","ρ = "+density+" kg/m³; h = "+height+" m; g = "+g+" m/s²","P = ρgh","P = "+density+" × "+g+" × "+height,density*g*height,"Pa (gauge)","This is pressure due to the liquid column, excluding atmospheric pressure.");
+ }
+ let wavelength=read(["wavelength"],"m"),frequency=read(["frequency"],"Hz");
+ if(has(/wave speed|wavelength|frequency.*wave/)&&wavelength!==null&&frequency!==null)
+  return out("Wave speed","f = "+frequency+" Hz; λ = "+wavelength+" m","v = fλ","v = "+frequency+" × "+wavelength,frequency*wavelength,"m/s","Wave speed equals frequency multiplied by wavelength.");
+ if(has(/period/)&&frequency!==null&&frequency!==0)
+  return out("Period","f = "+frequency+" Hz","T = 1/f","T = 1/"+frequency,1/frequency,"s","Period is the time for one complete cycle.");
+ let voltage=read(["voltage","potential difference"],"V"),resistance=read(["resistance"],"Ω"),current=read(["current"],"A");
+ if(has(/ohm|current|voltage|resistance|circuit/)&&voltage!==null&&resistance!==null&&resistance!==0)
+  return out("Ohm's law","V = "+voltage+" V; R = "+resistance+" Ω","I = V/R","I = "+voltage+"/"+resistance,voltage/resistance,"A","For an ohmic component, current is voltage divided by resistance.");
+ if(has(/electrical power|power.*circuit/)&&voltage!==null&&current!==null)
+  return out("Electrical power","V = "+voltage+" V; I = "+current+" A","P = VI","P = "+voltage+" × "+current,voltage*current,"W","Electrical power is the rate of electrical energy transfer.");
+ if(has(/charge|current.*time/)&&current!==null&&time!==null)
+  return out("Electric charge","I = "+current+" A; t = "+time+" s","Q = It","Q = "+current+" × "+time,current*time,"C","One ampere is one coulomb per second.");
+ let specificHeat=read(["specific heat capacity"],"J/kg"),deltaTemp=read(["temperature change","change in temperature"],"°C");
+ if(has(/heat energy|thermal energy|specific heat|temperature change/)&&mass!==null&&specificHeat!==null&&deltaTemp!==null)
+  return out("Thermal energy","m = "+mass+" kg; c = "+specificHeat+" J/(kg·°C); ΔT = "+deltaTemp+" °C","Q = mcΔT","Q = "+mass+" × "+specificHeat+" × "+deltaTemp,mass*specificHeat*deltaTemp,"J","Assumes no phase change and constant specific heat capacity.");
+ return null;
+}
+
 function explain(q){
  const raw=String(q||"").trim(),t=cleanText(raw);
- if(!t)return "Ask me a math question. I can explain concepts, show formulas, solve common equations, and calculate expressions.";
+ if(!t)return "Ask me a math or physics question. I can explain concepts, show formulas, and solve supported calculations step by step.";
+ const physicsAnswer=solvePhysicsProblem(raw);if(physicsAnswer)return physicsAnswer;
  const linear=solveLinear(t);if(linear)return linear;
  const quadratic=solveQuadratic(t);if(quadratic)return quadratic;
  const percent=t.match(/([-+]?\d+(?:\.\d+)?)\s*%\s*of\s*([-+]?\d+(?:\.\d+)?)/i);
@@ -2250,7 +2317,7 @@ function explain(q){
  }
  const topic=findTopic(t);
  if(topic){
-  let out=topic.name+"\n\n"+topic.body+"\n\n"+topic.example;
+  let out=topic.name+"\n\nExplanation and subtopics:\n"+topic.body+"\n\nWorked example:\n"+topic.example+"\n\nHow to approach a question:\n1. Identify the quantities given and what you need to find.\n2. Choose the formula or principle that connects them.\n3. Convert values to consistent units.\n4. Substitute and calculate step by step.\n5. Check the unit and whether the result makes physical sense.";
   if(/formula|formulas|cheat sheet/.test(t))out+="\n\nKey idea: identify the quantities you know, choose the matching formula, substitute carefully, and include units where needed.";
   if(/practice|quiz|question/.test(t))out+="\n\nTry this: "+practiceFor(topic.name);
   return out;
