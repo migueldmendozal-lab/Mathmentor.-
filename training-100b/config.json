@@ -1,0 +1,33 @@
+{
+  "model_name": "MathMentor Titan 100B",
+  "status": "architecture_config_and_analytical_validation_only_not_trained",
+  "model": {
+    "vocab_size": 65536,
+    "d_model": 13824,
+    "n_layers": 33,
+    "n_heads": 48,
+    "mlp_ratio": 4,
+    "max_seq_len": 4096,
+    "rope_base": 10000,
+    "dropout": 0,
+    "tie_embeddings": true,
+    "activation_checkpointing": true
+  },
+  "training": {
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 128,
+    "learning_rate": 0.00008,
+    "min_learning_rate": 0.000008,
+    "weight_decay": 0.1,
+    "warmup_steps": 8000,
+    "max_steps": 200000,
+    "sequence_length": 4096,
+    "save_every": 1000,
+    "eval_every": 250,
+    "seed": 42
+  },
+  "precision": "bfloat16",
+  "distributed_strategy": "FSDP_full_shard",
+  "optimizer": "AdamW",
+  "note": "This is a roughly 100B architecture specification only. The generic trainer refuses configurations above 10B because safe sharded initialization and full-scale distributed execution are not implemented."
+}
