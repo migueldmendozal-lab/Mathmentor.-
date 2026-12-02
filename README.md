@@ -24,7 +24,7 @@ The AI tutor uses the Vercel serverless function at `api/tutor.js` so the OpenAI
 
 1. Import this GitHub repository into Vercel and deploy it as a project. The `index.html` file is served as the site, and `api/tutor.js` becomes `/api/tutor`.
 2. In Vercel, open **Settings → Environment Variables**.
-3. Add `OPENAI_API_KEY` as a server-side environment variable. Keep it private; never put it in `index.html`, `supabase-config.js`, or public GitHub code.
+3. Add `OPENAI_API_KEY` as a server-side environment variable. Keep it private; never put it in `index.html` or public GitHub code.
 4. Optionally set `OPENAI_MODEL` to a model available to your project. The default is `gpt-5.4-mini` and supports image input.
 5. Redeploy after setting environment variables.
 
@@ -36,9 +36,9 @@ Cloud accounts are optional. The site saves progress locally until Supabase is c
 
 1. Create a Supabase project.
 2. Open **SQL Editor** and run `supabase/schema.sql`.
-3. Edit the included `supabase-config.js` file with the project URL and **public anon key** from Project Settings → API. The `supabase-config.example.js` file is a reference template.
+3. The Supabase project URL and **public publishable/anon key** are configured in the Supabase section embedded in `index.html`. Only use a public browser key there; never put a service-role or secret key in the website.
 4. The anon key is intended for browser use. Do not use a service-role key in the website. The supplied SQL enables Row Level Security and restricts every progress row to its signed-in owner.
-5. In Supabase, confirm the `student_progress` table is exposed to the Data API. Deploy the site again. Students can create an account, sign in, and use **Sync progress now**.
+5. In Supabase, confirm the `student_progress` table is exposed to the Data API. Redeploy the site after changing the embedded public configuration. Students can create an account, sign in, and use **Sync progress now**.
 
 Do not upload personal details in worksheet photos. Anyone under the required age for an online service should use it with a parent/guardian or school guidance and follow the service's age requirements.
 
