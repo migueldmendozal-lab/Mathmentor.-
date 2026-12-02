@@ -29,7 +29,7 @@ from torch.distributed.fsdp import (
 from torch.distributed.fsdp.wrap import transformer_auto_wrap_policy
 from functools import partial
 
-from model import MathMentorGPT, ModelConfig, TransformerBlock, expected_default_parameter_count
+from model import MathMentorGPT, ModelConfig, TransformerBlock
 
 
 def parse_args():
@@ -55,7 +55,7 @@ def load_config(path: str, smoke_test: bool):
     train_cfg = raw["training"]
     if smoke_test:
         cfg = ModelConfig(
-            vocab_size=512, d_model=128, n_layers=2, n_heads=4,
+            vocab_size=32768, d_model=128, n_layers=2, n_heads=4,
             mlp_ratio=4, max_seq_len=128, dropout=0.0,
         )
         train_cfg = {**train_cfg, "micro_batch_size": 1,
@@ -158,7 +158,7 @@ def main():
             "torchrun across multiple GPUs and FSDP, or use --smoke-test for a tiny pipeline check."
         )
 
-    torch.manual_seed(42 + rank)
+    torch.manual_seed(42)  # identical initial model shards on every FSDP rank
     random.seed(42 + rank)
     np_rng = np.random.default_rng(42 + rank)
     config, train_cfg = load_config(args.config, args.smoke_test)
@@ -192,6 +192,8 @@ def main():
               f"{config.n_heads} heads, context {config.max_seq_len}")
 
     model = MathMentorGPT(config)
+    # Use rank-specific stochastic streams after the identical initialization.
+    torch.manual_seed(42 + rank)
     param_count = model.parameter_count()
     if rank == 0:
         print(f"Trainable parameters: {param_count:,} ({param_count / 1e9:.4f}B)")
