@@ -2583,7 +2583,7 @@ function linearCoefficientsV6(expression){
 function solveLinearEquationV6(raw){
  const q=String(raw||"").replace(/[−–]/g,"-");
  if(!/\b(solve|find\s+x|solve\s+for\s+x)\b/i.test(q)||!q.includes("="))return null;
- const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+x)\b\s*[:：]?\s*/i,"");
+ const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+x)\b\s*[:：]?\s*/i,"").replace(/[?.!]+$/,"").trim();
  const sides=equation.split("=");if(sides.length!==2)return null;
  const L=linearCoefficientsV6(sides[0]),R=linearCoefficientsV6(sides[1]);if(!L||!R)return null;
  const coefficient=L.a-R.a,constant=R.b-L.b;
@@ -2607,7 +2607,7 @@ function polynomialCoefficientsV6(expression){
 function solveQuadraticEquationV6(raw){
  const q=String(raw||"").replace(/[−–]/g,"-");
  if(!/\b(solve|find\s+roots?|factor)\b/i.test(q)||!q.includes("="))return null;
- const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|factor)\b\s*[:：]?\s*/i,"");
+ const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|factor)\b\s*[:：]?\s*/i,"").replace(/[?.!]+$/,"").trim();
  const sides=equation.split("=");if(sides.length!==2)return null;
  const L=polynomialCoefficientsV6(sides[0]),R=polynomialCoefficientsV6(sides[1]);if(!L||!R)return null;
  const c=[L[0]-R[0],L[1]-R[1],L[2]-R[2]];
@@ -2632,7 +2632,7 @@ function solveQuadraticEquationV6(raw){
 function solveInequalityV6(raw){
  const q=String(raw||"").replace(/[−–]/g,"-");
  if(!/\b(solve|solve\s+for\s+x)\b/i.test(q))return null;
- const clean=q.replace(/^.*?\bsolve(?:\s+for\s+x)?\b\s*[:：]?\s*/i,"");
+ const clean=q.replace(/^.*?\bsolve(?:\s+for\s+x)?\b\s*[:：]?\s*/i,"").replace(/[?.!]+$/,"").trim();
  const m=clean.match(/^(.+?)\s*(<=|>=|<|>|≤|≥)\s*(.+?)\s*[?.]*$/);
  if(!m)return null;
  const L=linearCoefficientsV6(m[1]),R=linearCoefficientsV6(m[3]);if(!L||!R)return null;
@@ -2659,8 +2659,9 @@ function definiteIntegralV6(raw){
  if(!m)return null;
  const expression=mathExpressionV6(m[1]),a=evaluateBoundV6(m[2]),b=evaluateBoundV6(m[3]);
  if(a===null||b===null||a===b)return a===b?"The definite integral is 0 because the lower and upper limits are equal.":null;
- const n=1000,h=(b-a)/n;let sum=mathValueV6(expression,{x:a})+mathValueV6(expression,{x:b});
- if(sum===null)return "I couldn't safely evaluate that integrand. Try a standard expression such as x^2, sin(x), cos(x), or exp(x).";
+ const n=1000,h=(b-a)/n,fa=mathValueV6(expression,{x:a}),fb=mathValueV6(expression,{x:b});
+ if(fa===null||fb===null)return "I could not safely evaluate that integrand. Try a standard expression such as x^2, sin(x), cos(x), or exp(x).";
+ let sum=fa+fb;
  for(let i=1;i<n;i++){const y=mathValueV6(expression,{x:a+i*h});if(y===null)return "I couldn't evaluate the integrand over the full interval. Check for undefined points or unsupported functions.";sum+=(i%2?4:2)*y}
  const result=sum*h/3;
  return "Definite integral of "+expression+"\n\nLimits: x = "+m[2]+" to x = "+m[3]+
@@ -2698,7 +2699,7 @@ function symbolicDerivativeV6(raw){
 function numericRootV6(raw){
  const q=String(raw||"").replace(/[−–]/g,"-");
  if(!/\b(solve|find\s+roots?|root\s+of)\b/i.test(q)||!q.includes("="))return null;
- const clean=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|root\s+of)\b\s*[:：]?\s*/i,"");
+ const clean=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|root\s+of)\b\s*[:：]?\s*/i,"").replace(/[?.!]+$/,"").trim();
  const sides=clean.split("=");if(sides.length!==2)return null;
  const expression="("+sides[0]+")-("+sides[1]+")";
  const safe=expression.replace(/(\d)(x\b)/gi,"$1*$2");
@@ -2817,14 +2818,52 @@ function advancedStatisticsV6(raw){
   "\n\n"+(isSd?"Population SD: "+fmt(sd)+(sampleSd===null?"":"; sample SD: "+fmt(sampleSd))+".":"Population variance: "+fmt(pop)+(sample===null?"":"; sample variance: "+fmt(sample))+".")+
   "\n\nUse population formulas when the data are the full population; use sample formulas when estimating spread in a larger population.";
 }
+
+function symbolicSimplifyV6(raw){
+ const q=String(raw||"");
+ if(!/\b(simplify|expand)\b/i.test(q)||!window.math)return null;
+ let expression=q.replace(/^.*?\b(?:simplify|expand)\b\s*/i,"").replace(/[?]+$/,"").trim();
+ expression=expression.replace(/^expression\s*[:=]\s*/i,"");
+ if(!expression||expression.length>160||!/^[0-9A-Za-z_+\-*/^().,%!\s,]+$/.test(expression))return null;
+ const names=expression.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["pi","e","x","y","sqrt","abs","sin","cos","tan","asin","acos","atan","log","log10","ln","exp"]);
+ if(names.some(n=>!allowed.has(n)))return null;
+ try{
+  if(/^\s*expand\b/i.test(q)&&typeof window.math.expand==="function")
+   return "Expanded expression\n\n"+expression+"\n\nAnswer: "+window.math.expand(expression).toString()+".";
+  if(typeof window.math.simplify==="function")
+   return "Simplify the expression\n\nOriginal: "+expression+"\n\nAnswer: "+window.math.simplify(expression).toString()+".";
+ }catch(error){}
+ return null;
+}
+function basicAntiderivativeV6(raw){
+ const q=String(raw||"");
+ if(!/\b(integrate|integration|antiderivative|integral)\b/i.test(q))return null;
+ const expression=mathExpressionV6(q).replace(/[?]+$/,"").replace(/\s+/g,"").toLowerCase();
+ const known={
+  "sin(x)":"−cos(x) + C",
+  "cos(x)":"sin(x) + C",
+  "exp(x)":"exp(x) + C",
+  "e^x":"e^x + C",
+  "1/x":"ln|x| + C",
+  "x^-1":"ln|x| + C",
+  "sec(x)^2":"tan(x) + C",
+  "1/sqrt(1-x^2)":"arcsin(x) + C"
+ };
+ if(known[expression])return "Indefinite integral\n\nIntegrand: "+expression+"\n\nUse the standard antiderivative rule for this function.\n\nAnswer: ∫ "+expression+" dx = "+known[expression]+".\n\nDifferentiate the result to check that it returns the original integrand.";
+ return null;
+}
+
 function deepMathReasonerV6(raw){
  const q=String(raw||"");
+ const simplified=symbolicSimplifyV6(q);if(simplified)return simplified;
  const fraction=fractionArithmeticV6(q);if(fraction)return fraction;
  const conversion=unitConversionV6(q);if(conversion)return conversion;
  const geometry=geometryAnswerV6(q);if(geometry)return geometry;
  const sequence=sequenceAnswerV6(q);if(sequence)return sequence;
  const spread=advancedStatisticsV6(q);if(spread)return spread;
  const integral=definiteIntegralV6(q);if(integral)return integral;
+ const antiderivative=basicAntiderivativeV6(q);if(antiderivative)return antiderivative;
  const derivative=symbolicDerivativeV6(q);if(derivative)return derivative;
  const inequality=solveInequalityV6(q);if(inequality)return inequality;
  const linear=solveLinearEquationV6(q);if(linear)return linear;
