@@ -252,7 +252,7 @@ body.light .tutor-compose textarea{background:#f7faff}
 #lessonAiStatus{color:var(--muted);font-size:13px}
 @media(max-width:600px){.tool-grid{grid-template-columns:1fr}.calc-grid button{padding:13px 3px}#graphCanvas{height:250px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<link rel="manifest" href="/manifest.json">
+
 <meta name="theme-color" content="#0b1f3a">
 
 <style>
@@ -954,6 +954,14 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 @media(prefers-reduced-motion:reduce){.tutor-history-item,.tutor-chip,.tutor-attach-button,.tutor-new-chat{transition:none!important}}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+.deepmath-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);font-size:13px;color:var(--muted)}
+.deepmath-status-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#d49b45;box-shadow:0 0 0 4px #d49b4520}
+.deepmath-status.ready .deepmath-status-dot{background:var(--green);box-shadow:0 0 0 4px #5cddb020}
+.deepmath-status.error .deepmath-status-dot{background:#e18b70;box-shadow:0 0 0 4px #e18b7020}
+.deepmath-status button{margin-left:auto}
+.deepmath-status button:disabled{opacity:.6;cursor:wait}
+</style>
 </head>
 <body>
 <header class="app-header">
@@ -1087,13 +1095,12 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR AI · PERSONAL MATH COACH</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask anything in mathematics. Get clear explanations, worked examples, and help understanding each step.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ AI-powered learning</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · LOCAL MATH MODEL</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. Get explanations and worked examples using a model running on your device.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Runs on your device</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
-<input id="tutorImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp"><div id="tutorImagePreview" class="tutor-image-preview hidden" aria-live="polite"></div><p id="tutorUploadStatus" role="status" aria-live="polite"></p>
-<div class="tutor-attachment-row"><button class="tutor-attach-button" type="button" onclick="document.getElementById('tutorImageInput').click()">＋ Attach worksheet photo</button><span class="tutor-privacy-note">JPG, PNG, or WebP · Avoid photos showing personal details.</span></div>
+<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">DeepMath is not loaded yet. Load the local model to start chatting.</span><button id="loadDeepMath" class="secondary" type="button" onclick="loadDeepMath()">Load DeepMath</button></div><p class="tutor-privacy-note">Runs on this device with WebGPU. The first setup downloads the model (about 400 MB); no API key or backend is used.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">MathMentor can make mistakes. Ask for a clearer explanation whenever a step doesn't make sense.</p>
+<p class="tutor-footnote">DeepMath runs locally and can make mistakes. Check important calculations and ask for a clearer explanation whenever a step does not make sense.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -1175,21 +1182,12 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
  <button class="secondary" onclick="goHome()">← Home</button>
  <div class="panel">
   <div class="pill">STUDENT PROFILE</div><h1>Your account & progress</h1>
-  <p class="lesson-text">Your progress is saved on this device automatically. Connect a Supabase project to create an email account and sync progress between devices.</p>
+  <p class="lesson-text">Your learning progress is saved locally on this device. You can export a backup whenever you need it.</p>
   <div class="hub-card">
    <h3>👤 Local learner profile</h3>
    <div class="account-form"><label for="learnerName">Display name</label><input id="learnerName" maxlength="40" placeholder="Choose a name for your profile"><button class="secondary" type="button" onclick="saveLearnerName()">Save profile name</button></div>
   </div>
-  <div class="hub-card" style="margin-top:14px">
-   <h3>☁️ Account & cloud sync</h3>
-   <p id="cloudStatus" class="account-status" role="status">Checking cloud account setup…</p>
-   <div class="account-form">
-    <label for="accountEmail">Email</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
-    <label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
-    <div class="actions"><button class="primary" type="button" onclick="signInAccount()">Sign in</button><button class="secondary" type="button" onclick="createAccount()">Create account</button><button class="secondary" type="button" onclick="signOutAccount()">Sign out</button></div>
-    <button class="secondary" type="button" onclick="syncCloudNow()">Sync progress now</button>
-   </div>
-  </div>
+  <div class="account-status" role="status">DeepMath runs directly in your browser. Your profile and learning progress stay saved on this device. No account or cloud sync is required.</div>
   <div class="hub-card" style="margin-top:14px">
    <h3>📦 Progress backup</h3><p>Export a backup file or restore one on another device. Keep backup files private.</p>
    <div class="actions"><button class="primary" type="button" onclick="exportProgress()">Export backup</button><button class="secondary" type="button" onclick="document.getElementById('importProgressFile').click()">Import backup</button></div>
@@ -1199,7 +1197,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 </section>
 </main>
 
-<footer><span class="footer-brand">MathMentor <b>3.2</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
+<footer><span class="footer-brand">MathMentor <b>DeepMath</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
 
 <script>
 const curriculum = [
@@ -1512,9 +1510,9 @@ function appendTutorMessage(role,text,imageUrl){
  const body=document.createElement("p");
  row.className="tutor-message "+role;
  avatar.className="tutor-avatar";
- avatar.textContent=role==="assistant"?"∑":"You";
+ avatar.textContent=role==="assistant"?"D":"You";
  bubble.className="tutor-bubble";
- name.textContent=role==="assistant"?"MathMentor":"You";
+ name.textContent=role==="assistant"?"DeepMath":"You";
  bubble.append(name);
  if(imageUrl){
   const image=document.createElement("img");
@@ -1613,47 +1611,9 @@ function clearTutorChat(){
  clearTutorImage();
  const chat=document.getElementById("tutorChat");
  chat.innerHTML="";
- appendTutorMessage("assistant","New conversation started! What math question can I help you understand today?");
+ appendTutorMessage("assistant","New conversation started! What math question can DeepMath help you understand today?");
 }
-async function sendTutorMessage(){
- const input=document.getElementById("tutorInput");
- const button=document.getElementById("tutorSend");
- const typedMessage=input.value.trim();
- const imageToSend=tutorImage;
- if((!typedMessage&&!imageToSend)||button.disabled)return;
- const message=typedMessage||(imageToSend?"Please read the math problem in this photo and guide me through it step by step.":"");
- appendTutorMessage("user",message,imageToSend&&imageToSend.dataUrl);
- input.value="";
- button.disabled=true;
- button.textContent="Thinking…";
- const typing=appendTutorMessage("assistant","Reading the question and working through the steps…");
- typing.querySelector("p").classList.add("tutor-typing");
- const messages=[...tutorHistory,{role:"user",content:message}].slice(-12);
- try{
-  const response=await fetch("/api/tutor",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages,image:imageToSend?imageToSend.dataUrl:null})
-  });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
-  const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
-  typing.remove();
-  appendTutorMessage("assistant",answer);
-  tutorHistory.push({role:"user",content:message},{role:"assistant",content:answer});
-  tutorHistory=tutorHistory.slice(-12);
-  if(imageToSend&&tutorImage===imageToSend)clearTutorImage();
- }catch(error){
-  typing.remove();
-  input.value=typedMessage;
-  appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
- }
- finally{
-  button.disabled=false;
-  button.textContent="Send ↑";
-  input.focus();
- }
-}
+async function sendTutorMessage(){const status=document.getElementById("deepMathStatusText");if(status)status.textContent="Load DeepMath to start a local conversation.";}
 document.getElementById("tutorInput")?.addEventListener("keydown",event=>{
  if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage();}
 });
@@ -1710,13 +1670,11 @@ function mmRecordPracticeAnswer(correct){
 function generateLessonAI(){
  const button=document.getElementById("generateLessonButton"),status=document.getElementById("lessonAiStatus"),output=document.getElementById("lessonAIText");
  if(button.disabled)return;
- const course=curriculum[currentCourse][0],topic=currentTopic;
- button.disabled=true;button.textContent="Building lesson…";status.textContent="Creating a lesson with a worked example and practice check…";output.textContent="";
- const prompt="Create a complete, accurate, step-by-step mathematics lesson for a learner studying the course '"+course+"' and the topic '"+topic+"'. Use these headings: Learning goal; Key idea and definitions; Step-by-step method; Worked example (show every step and explain why); Common mistakes; Try it yourself (one problem); Answer check (put the answer after the problem). Match the difficulty of this course. Use plain text equations. Be precise and never invent a formula. Keep it focused on this exact topic.";
- fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})})
- .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The AI lesson service is not available.");return data})
- .then(data=>{output.textContent=data.answer||"The tutor returned no lesson. Try again.";status.textContent="Lesson ready. Read through the example, then attempt the practice problem."})
- .catch(error=>{status.textContent=(error.message||"Could not create the lesson.")+" You can still use the explanation tabs or open the AI Tutor."})
+ const prompt="Create a complete, accurate, step-by-step mathematics lesson for "+curriculum[currentCourse][0]+", topic "+currentTopic+". Include learning goal, definitions, method, a fully worked example, common mistakes, one practice problem, and its answer. Use clear plain-text equations and verify the mathematics.";
+ if(!window.deepMathComplete){status.textContent="Load DeepMath in the AI Tutor first, then return here to build this lesson.";return}
+ button.disabled=true;button.textContent="Building lesson…";status.textContent="DeepMath is preparing the lesson on this device…";output.textContent="";
+ window.deepMathComplete(prompt).then(answer=>{output.textContent=answer;status.textContent="Lesson ready. Read the example, then try the practice problem."})
+ .catch(error=>{status.textContent=error.message||"DeepMath could not build this lesson."})
  .finally(()=>{button.disabled=false;button.textContent="Build this lesson with AI"});
 }
 function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
@@ -1845,92 +1803,13 @@ updateStats=function(){mmOldUpdateStats();renderLearningPath()};
 renderLearningPath();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.8.1/math.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-/* Public Supabase browser configuration.
- * The anon/publishable key is designed for browser use; protect data with the SQL RLS policies.
- * Never place a service-role key in this file.
- */
-window.MATHMENTOR_SUPABASE_URL = "https://jsofoikmgfyznjndnlin.supabase.co";
-window.MATHMENTOR_SUPABASE_ANON_KEY = "sb_publishable_sGFvPBSpmTzNoSxTE0RCuQ_cr1He61q";
 
-</script>
-<script>
-/* Optional Supabase email accounts + row-level-secured cloud progress. */
-let mmSupabase=null,mmSession=null,mmSyncTimer=null;
-function refreshCloudStatus(message){
- const status=document.getElementById("cloudStatus");if(!status)return;
- if(message){status.textContent=message;return}
- if(!window.MATHMENTOR_SUPABASE_URL||!window.MATHMENTOR_SUPABASE_ANON_KEY){status.textContent="Cloud sync is not configured yet. Local progress and backup export/import already work. The Supabase connection is embedded in this page. Create the SQL table from supabase/schema.sql to enable cloud sync.";return}
- status.textContent=mmSession?"Signed in as "+(mmSession.user.email||"your account")+". Cloud sync is available.":"Cloud service configured. Sign in or create an account to sync progress.";
-}
-function collectCloudProgress(){return {completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)}}
-function mmQueueCloudSync(){if(!mmSession||!mmSupabase)return;clearTimeout(mmSyncTimer);mmSyncTimer=setTimeout(syncCloudNow,1200)}
-async function syncCloudNow(){
- if(!mmSession||!mmSupabase){refreshCloudStatus("Sign in to a configured cloud account before syncing.");return}
- refreshCloudStatus("Syncing your progress…");
- try{
-  const payload={user_id:mmSession.user.id,progress:collectCloudProgress(),updated_at:new Date().toISOString()};
-  const {error}=await mmSupabase.from("student_progress").upsert(payload,{onConflict:"user_id"});
-  if(error)throw error;refreshCloudStatus("✓ Progress synced to your account.")
- }catch(error){refreshCloudStatus("Cloud sync failed: "+(error.message||"Please check the Supabase setup and table policies."))}
-}
-async function mergeCloudProgress(){
- if(!mmSession||!mmSupabase)return;
- const {data,error}=await mmSupabase.from("student_progress").select("progress").eq("user_id",mmSession.user.id).maybeSingle();
- if(error)throw error;
- if(data?.progress){
-  const remote=data.progress,completed=Array.from(new Set(readArray("mm_completed").concat(Array.isArray(remote.completed)?remote.completed:[])));
-  localStorage.setItem("mm_completed",JSON.stringify(completed));
-  localStorage.setItem("mm_xp",String(Math.max(learnerXP(),Number(remote.xp)||0)));
-  localStorage.setItem("mm_practice_score",String(Math.max(Number(localStorage.getItem("mm_practice_score")||0),Number(remote.practiceScore)||0)));
-  const quizzes=readArray("mm_quiz_history"),remoteQuizzes=Array.isArray(remote.quizHistory)?remote.quizHistory:[];
-  localStorage.setItem("mm_quiz_history",JSON.stringify(quizzes.concat(remoteQuizzes).slice(0,30)));
-  if(!localStorage.getItem("mm_learner_name")&&typeof remote.learnerName==="string")localStorage.setItem("mm_learner_name",remote.learnerName);
-  completedTopics.splice(0,completedTopics.length,...completed);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();
- }
- await syncCloudNow()
-}
-function initCloudAccounts(){
- const url=window.MATHMENTOR_SUPABASE_URL,key=window.MATHMENTOR_SUPABASE_ANON_KEY;
- if(!url||!key||!window.supabase?.createClient){refreshCloudStatus();return}
- try{
-  mmSupabase=window.supabase.createClient(url,key);
-  mmSupabase.auth.getSession().then(async({data,error})=>{
-   if(error)throw error;mmSession=data.session;
-   refreshCloudStatus();
-   if(mmSession){try{await mergeCloudProgress()}catch(e){refreshCloudStatus("Account is signed in, but progress couldn't load: "+e.message)}}
-  }).catch(e=>refreshCloudStatus("Could not check account: "+e.message));
-  mmSupabase.auth.onAuthStateChange((_event,session)=>{mmSession=session;refreshCloudStatus();if(session)setTimeout(()=>mergeCloudProgress().catch(e=>refreshCloudStatus("Cloud load failed: "+e.message)),0)});
- }catch(error){refreshCloudStatus("Cloud setup error: "+error.message)}
-}
-async function createAccount(){
- if(!mmSupabase){refreshCloudStatus();return}
- const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
- if(password.length<8){refreshCloudStatus("Use a password with at least 8 characters.");return}
- const {data,error}=await mmSupabase.auth.signUp({email,password});
- if(error){refreshCloudStatus(error.message);return}
- mmSession=data.session;refreshCloudStatus(data.session?"Account created. Syncing your progress…":"Check your email for the confirmation link, then sign in.");
- if(data.session)await mergeCloudProgress().catch(e=>refreshCloudStatus("Account created, but sync failed: "+e.message));
-}
-async function signInAccount(){
- if(!mmSupabase){refreshCloudStatus();return}
- const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
- const {data,error}=await mmSupabase.auth.signInWithPassword({email,password});
- if(error){refreshCloudStatus(error.message);return}
- mmSession=data.session;await mergeCloudProgress().catch(e=>refreshCloudStatus("Signed in, but sync failed: "+e.message));
-}
-async function signOutAccount(){
- if(!mmSupabase){refreshCloudStatus();return}
- const {error}=await mmSupabase.auth.signOut();if(error){refreshCloudStatus(error.message);return}mmSession=null;refreshCloudStatus("Signed out. This device's local progress remains saved.")
-}
-initCloudAccounts();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
-</script>
+
+
 
 <script>
 /* MathMentor 3.2 — AI tutor workspace, browser-local history, and formatted math.
-   The existing /api/tutor endpoint and photo-resize flow remain in index.html. */
+   All tutor inference now runs locally in the browser. */
 const MM_TUTOR_STORAGE_V32="mm_tutor_conversations_v1";
 const MM_TUTOR_LIMIT_V32=18;
 let tutorConversationsV32=loadTutorConversationsV32();
@@ -1987,7 +1866,7 @@ function exportTutorHistoryV32(){
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
  link.href=url;
- link.download="mathmentor-chat-history-"+new Date().toISOString().slice(0,10)+".json";
+ link.download="deepmath-chat-history-"+new Date().toISOString().slice(0,10)+".json";
  document.body.append(link);
  link.click();
  link.remove();
@@ -2060,7 +1939,7 @@ function renderTutorConversationV32(){
  const prompts=document.getElementById("tutorPrompts");
  if(prompts)prompts.classList.toggle("hidden",messages.length>0);
  if(!messages.length){
-  appendTutorMessage("assistant","Hi! I'm your MathMentor. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
+  appendTutorMessage("assistant","Hi! I'm DeepMath. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
  }else{
   messages.forEach(message=>appendTutorMessage(message.role,message.content,null,{
    hasImage:message.hasImage,createdAt:message.createdAt
@@ -2172,7 +2051,7 @@ function appendTutorMessage(role,text,imageUrl,options={}){
   copy.type="button";
   copy.className="tutor-copy-button";
   copy.textContent="Copy answer";
-  copy.setAttribute("aria-label","Copy MathMentor answer");
+  copy.setAttribute("aria-label","Copy DeepMath answer");
   copy.addEventListener("click",async()=>{
    const original=copy.textContent;
    try{
@@ -2222,59 +2101,7 @@ function clearTutorChat(){
  updateTutorCounterV32();
  document.getElementById("tutorInput").focus();
 }
-async function sendTutorMessage(){
- const input=document.getElementById("tutorInput");
- const button=document.getElementById("tutorSend");
- const typed=input.value.trim();
- const image=tutorImage;
- if((!typed&&!image)||button.disabled)return;
- if(!currentTutorConversationV32)createTutorConversationV32();
- const message=typed||(image?"Please read the math problem in this photo and guide me through it step by step.":"");
- currentTutorConversationV32.messages.push({
-  role:"user",content:message,createdAt:new Date().toISOString(),hasImage:!!image
- });
- if(currentTutorConversationV32.title==="New conversation"){
-  const title=(typed||"Math worksheet question").replace(/\s+/g," ").slice(0,46);
-  currentTutorConversationV32.title=title+(typed.length>46?"…":"");
- }
- tutorHistory.push({role:"user",content:message});
- tutorHistory=tutorHistory.slice(-12);
- appendTutorMessage("user",message,image&&image.dataUrl);
- tutorSaveHistoryV32();
- document.getElementById("tutorPrompts").classList.add("hidden");
- input.value="";
- updateTutorCounterV32();
- button.disabled=true;
- button.textContent="Thinking…";
- const typing=appendTutorMessage("assistant","Working through your question and preparing a clear explanation…");
- typing.querySelector(".tutor-rich-content").classList.add("tutor-typing");
- try{
-  const response=await fetch("/api/tutor",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:tutorHistory.slice(-12),image:image?image.dataUrl:null})
-  });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
-  const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
-  typing.remove();
-  const createdAt=new Date().toISOString();
-  currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt,hasImage:false});
-  tutorHistory.push({role:"assistant",content:answer});
-  tutorHistory=tutorHistory.slice(-12);
-  appendTutorMessage("assistant",answer,null,{createdAt});
-  tutorSaveHistoryV32();
-  if(image&&tutorImage===image)clearTutorImage();
- }catch(error){
-  typing.remove();
-  input.value=typed;
-  updateTutorCounterV32();
-  appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
- }finally{
-  button.disabled=false;
-  button.innerHTML='Send message <span aria-hidden="true">↑</span>';
-  input.focus();
- }
-}
+async function sendTutorMessage(){const status=document.getElementById("deepMathStatusText");if(status)status.textContent="Load DeepMath to start a local conversation.";}
 const tutorInputV32=document.getElementById("tutorInput");
 tutorInputV32?.addEventListener("input",updateTutorCounterV32);
 tutorInputV32?.addEventListener("keydown",event=>{
@@ -2286,5 +2113,94 @@ tutorInputV32?.addEventListener("keydown",event=>{
 renderTutorConversationListV32();
 
 </script>
+
+<script type="module">
+/* DeepMath: a real on-device language model. No inference backend or API key. */
+const DEEPMATH_MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+const DEEPMATH_SYSTEM="You are DeepMath, a careful and friendly mathematics tutor for school and university learners. Help with arithmetic, algebra, geometry, trigonometry, precalculus, calculus, statistics, probability, discrete mathematics, linear algebra, number theory, and mathematical proofs. Explain in clear steps. Define symbols. Show the method, not only the answer. Check arithmetic and signs before responding. For equations, preserve equivalence and mention domain restrictions. For word problems, identify known values, unknowns, formula, substitution, and units. For proofs, justify each important step. If a prompt is ambiguous, ask one short clarification instead of inventing missing information. If the learner asks for only the answer, be concise. If they ask to learn, teach gradually. Never pretend to have run a calculator or inspected a photo. If uncertain, say so clearly.";
+let deepMathEngine=null,deepMathLoading=null;
+const deepMathStatus=document.getElementById("deepMathStatus");
+const deepMathStatusText=document.getElementById("deepMathStatusText");
+const deepMathLoadButton=document.getElementById("loadDeepMath");
+function setDeepMathStatus(message,state=""){
+ if(deepMathStatusText)deepMathStatusText.textContent=message;
+ if(deepMathStatus)deepMathStatus.className="deepmath-status "+state;
+}
+async function loadDeepMath(){
+ if(deepMathEngine)return deepMathEngine;
+ if(deepMathLoading)return deepMathLoading;
+ if(!navigator.gpu){
+  setDeepMathStatus("This browser or device does not provide WebGPU. DeepMath needs WebGPU to run the local model.","error");
+  return null;
+ }
+ deepMathLoadButton.disabled=true;deepMathLoadButton.textContent="Loading…";
+ setDeepMathStatus("Preparing the local AI runtime…");
+ deepMathLoading=(async()=>{
+  try{
+   const webllm=await import("https://esm.run/@mlc-ai/web-llm");
+   deepMathEngine=await webllm.CreateMLCEngine(DEEPMATH_MODEL,{
+    initProgressCallback:progress=>{
+     const percent=typeof progress.progress==="number"?Math.round(progress.progress*100):0;
+     setDeepMathStatus((progress.text||"Downloading model…")+" "+percent+"%");
+    },logLevel:"WARN"
+   });
+   setDeepMathStatus("DeepMath is ready. Your questions are processed on this device.","ready");
+   deepMathLoadButton.textContent="DeepMath ready";
+   return deepMathEngine;
+  }catch(error){
+   console.error("DeepMath initialization failed",error);
+   setDeepMathStatus("Could not load the local model: "+(error?.message||"Check WebGPU support and available device memory."),"error");
+   deepMathLoadButton.disabled=false;deepMathLoadButton.textContent="Try loading again";
+   return null;
+  }finally{deepMathLoading=null}
+ })();
+ return deepMathLoading;
+}
+window.loadDeepMath=loadDeepMath;
+window.deepMathComplete=async prompt=>{
+ const engine=await loadDeepMath();
+ if(!engine)throw new Error("DeepMath could not start on this device. Check WebGPU support.");
+ const result=await engine.chat.completions.create({
+  messages:[{role:"system",content:DEEPMATH_SYSTEM},{role:"user",content:String(prompt)}],
+  temperature:0.2,max_tokens:850
+ });
+ const answer=result.choices?.[0]?.message?.content?.trim();
+ if(!answer)throw new Error("DeepMath returned an empty response.");
+ return answer;
+};
+window.sendTutorMessage=async function(){
+ const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend");
+ const typed=input.value.trim();if(!typed||button.disabled)return;
+ if(!deepMathEngine){setDeepMathStatus("Load DeepMath first. The model runs locally and does not use a cloud API.");return}
+ if(!currentTutorConversationV32)createTutorConversationV32();
+ const createdAt=new Date().toISOString();
+ currentTutorConversationV32.messages.push({role:"user",content:typed,createdAt,hasImage:false});
+ if(currentTutorConversationV32.title==="New conversation")currentTutorConversationV32.title=typed.replace(/\s+/g," ").slice(0,46)+(typed.length>46?"…":"");
+ tutorHistory.push({role:"user",content:typed});tutorHistory=tutorHistory.slice(-12);
+ appendTutorMessage("user",typed);tutorSaveHistoryV32();
+ document.getElementById("tutorPrompts")?.classList.add("hidden");
+ input.value="";updateTutorCounterV32();button.disabled=true;button.textContent="Thinking…";
+ const typing=appendTutorMessage("assistant","DeepMath is working through your question…");
+ typing.querySelector(".tutor-rich-content")?.classList.add("tutor-typing");
+ try{
+  const history=currentTutorConversationV32.messages.slice(-10).map(item=>({role:item.role,content:item.content}));
+  const result=await deepMathEngine.chat.completions.create({
+   messages:[{role:"system",content:DEEPMATH_SYSTEM},...history],temperature:0.2,max_tokens:700
+  });
+  const answer=result.choices?.[0]?.message?.content?.trim();
+  if(!answer)throw new Error("The local model returned an empty answer. Please try again.");
+  typing.remove();const replyTime=new Date().toISOString();
+  currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt:replyTime,hasImage:false});
+  tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
+  appendTutorMessage("assistant",answer,null,{createdAt:replyTime});tutorSaveHistoryV32();
+ }catch(error){
+  typing.remove();appendTutorMessage("assistant","DeepMath could not finish that response: "+(error?.message||"Please try a shorter question."));
+  setDeepMathStatus("The local model encountered an error. Your chat history remains on this device.","error");
+ }finally{
+  button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus();
+ }
+};
+</script>
+
 </body>
 </html>
