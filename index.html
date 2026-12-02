@@ -2235,7 +2235,7 @@ function solvePhysicsProblem(input){
  const read=(labels,unit)=>{
   let m=q.match(new RegExp("(?:^|\\b)(?:"+labels.join("|")+")(?:\\s+(?:is|of|equals|=|at|to))?\\s*[:=]?\\s*"+num,"i"));
   if(m)return Number(m[1]);
-  if(unit){m=q.match(new RegExp(num+"\\s*"+unit+"\\b","i"));if(m)return Number(m[1])}
+  if(unit){m=q.match(new RegExp(num+"\\s*"+unit+"(?![A-Za-z])","i"));if(m)return Number(m[1])}
   return null;
  };
  const has=re=>re.test(q);
