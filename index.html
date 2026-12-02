@@ -3652,7 +3652,7 @@ window.sendTutorMessage=async function(){
   const replyTime=new Date().toISOString();
   currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt:replyTime,hasImage:false});
   tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
-  const assistantRow=appendTutorMessage("assistant",answer,null,{createdAt:replyTime});mmAttachTutorFeedbackV1(assistantRow,question,subject);tutorSaveHistoryV32();
+  const assistantRow=appendTutorMessage("assistant",answer,null,{createdAt:replyTime});const feedbackSubject=selectedTutorSubject()==="auto"?detectTutorSubject(question):selectedTutorSubject();mmAttachTutorFeedbackV1(assistantRow,question,feedbackSubject);tutorSaveHistoryV32();
  }catch(error){
   thinking.remove();appendTutorMessage("assistant","I couldn't process that question. Please try writing the equation or topic more clearly.");
  }finally{button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus()}
