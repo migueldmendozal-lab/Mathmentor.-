@@ -1177,7 +1177,7 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
  <p>This is a trainable neural network that learns to recognize 64 specialist topic classes from MathMentor's built-in knowledge. It helps route questions to the right subject and lesson. Detailed explanations still come from the local teaching engine and solvers.</p>
  <div class="mm1m-neural-meta"><span id="mm1mNeuralState">Not trained on this device yet</span><span id="mm1mNeuralAccuracy">Validation: not run</span></div>
  <div class="mm1m-neural-track"><span id="mm1mNeuralProgress"></span></div>
- <div class="mm1m-neural-actions"><button type="button" class="primary" id="mm1mTrainNeural" onclick="window.mmNeural1M&&window.mmNeural1M.train()">Train neural model on this device</button><span id="mm1mNeuralProgressText" role="status" aria-live="polite">Training uses your device and saves the learned weights locally.</span></div>
+ <div class="mm1m-neural-actions"><button type="button" class="primary" id="mm1mTrainNeural" onclick="window.startMathMentorNeuralTraining()">Train neural model on this device</button><span id="mm1mNeuralProgressText" role="status" aria-live="polite">Training uses your device and saves the learned weights locally.</span></div>
  <p class="mm1m-neural-footnote">Architecture: 7,618 × 128 hashed word/subword embeddings, a 128 × 128 hidden layer, and 64 topic outputs. Exactly 1,000,000 trainable weights and biases. This is a topic classifier, not a generative chatbot.</p>
 </div>
 <div class="mm1m-test-line"><strong id="mm1mTestSummary">Self-check not run yet</strong><span id="mm1mTestStatus">Ready</span></div>
@@ -4918,3 +4918,39 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
 
 </body>
 </html>
+
+<script>
+/* Training launcher: report initialization errors instead of silently doing nothing. */
+(function(){
+ "use strict";
+ window.startMathMentorNeuralTraining=function(){
+  const state=document.getElementById("mm1mNeuralState");
+  const detail=document.getElementById("mm1mNeuralProgressText");
+  const button=document.getElementById("mm1mTrainNeural");
+  const progress=document.getElementById("mm1mNeuralProgress");
+  const model=window.mmNeural1M;
+  if(!model||typeof model.train!=="function"){
+   if(state)state.textContent="Neural model did not initialize";
+   if(detail)detail.textContent="Refresh MathMentor. If this message remains, send support your browser and device details.";
+   if(button){button.disabled=false;button.textContent="Retry after refresh";}
+   return;
+  }
+  if(button){button.disabled=true;button.textContent="Preparing training…";}
+  if(state)state.textContent="Starting local training…";
+  if(detail)detail.textContent="Building topic examples and initializing the 1,000,000 model weights.";
+  if(progress)progress.style.width="1%";
+  try{
+   const result=model.train();
+   if(result&&typeof result.catch==="function")result.catch(function(error){
+    if(state)state.textContent="Training failed to start";
+    if(detail)detail.textContent=String(error&&error.message||error);
+    if(button){button.disabled=false;button.textContent="Try training again";}
+   });
+  }catch(error){
+   if(state)state.textContent="Training failed to start";
+   if(detail)detail.textContent=String(error&&error.message||error);
+   if(button){button.disabled=false;button.textContent="Try training again";}
+  }
+ };
+})();
+</script>
