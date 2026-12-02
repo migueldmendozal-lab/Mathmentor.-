@@ -1,20 +1,33 @@
 {
   "model_name": "MathMentor Titan 40B",
-  "status": "architecture_and_training_pipeline_only_not_trained",
-  "architecture": "decoder_only_dense_transformer",
-  "vocab_size": 65536,
-  "d_model": 11072,
-  "n_layers": 20,
-  "n_heads": 32,
-  "head_dim": 346,
-  "mlp_ratio": 4,
-  "activation": "SwiGLU",
-  "normalization": "RMSNorm",
-  "positional_encoding": "RoPE",
-  "tie_embeddings": true,
-  "max_sequence_length": 4096,
-  "dtype": "bfloat16",
+  "status": "architecture_config_and_analytical_validation_only_not_trained",
+  "model": {
+    "vocab_size": 65536,
+    "d_model": 11072,
+    "n_layers": 20,
+    "n_heads": 32,
+    "mlp_ratio": 4,
+    "max_seq_len": 4096,
+    "rope_base": 10000,
+    "dropout": 0,
+    "tie_embeddings": true,
+    "activation_checkpointing": true
+  },
+  "training": {
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 64,
+    "learning_rate": 0.0001,
+    "min_learning_rate": 0.00001,
+    "weight_decay": 0.1,
+    "warmup_steps": 5000,
+    "max_steps": 200000,
+    "sequence_length": 4096,
+    "save_every": 1000,
+    "eval_every": 250,
+    "seed": 42
+  },
+  "precision": "bfloat16",
   "distributed_strategy": "FSDP_full_shard",
   "optimizer": "AdamW",
-  "note": "Do not instantiate this full configuration on ordinary hardware. Use --tiny for tests."
+  "note": "Training is intentionally blocked by the current generic trainer above 10B parameters because it has not yet been upgraded to safe meta-device/sharded initialization."
 }
