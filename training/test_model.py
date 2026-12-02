@@ -3,7 +3,7 @@ import unittest
 
 import torch
 
-from model import MathMentorGPT, ModelConfig
+from model import MathMentorGPT, ModelConfig, expected_default_parameter_count
 
 
 class MathMentorModelTests(unittest.TestCase):
@@ -19,6 +19,9 @@ class MathMentorModelTests(unittest.TestCase):
             + config.vocab_size * config.d_model
         )
         self.assertEqual(model.parameter_count(), expected)
+
+    def test_default_architecture_is_about_one_billion_parameters(self):
+        self.assertEqual(expected_default_parameter_count(), 1_006_696_320)
 
     def test_forward_backward_and_generation(self):
         config = ModelConfig(
