@@ -45,6 +45,47 @@ function createTutorConversationV32(){
  renderTutorConversationV32();
  renderTutorConversationListV32();
 }
+function exportTutorHistoryV32(){
+ const payload={
+  app:"MathMentor",
+  exportedAt:new Date().toISOString(),
+  note:"Conversation history is stored locally in this browser. Worksheet image files are not included.",
+  conversations:tutorConversationsV32
+ };
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="mathmentor-chat-history-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.append(link);
+ link.click();
+ link.remove();
+ window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function deleteTutorConversationV32(id){
+ const conversation=tutorConversationsV32.find(item=>item.id===id);
+ if(!conversation)return;
+ if(!window.confirm("Delete this conversation from this browser? This cannot be undone."))return;
+ tutorConversationsV32=tutorConversationsV32.filter(item=>item.id!==id);
+ try{localStorage.setItem(MM_TUTOR_STORAGE_V32,JSON.stringify(tutorConversationsV32))}
+ catch(error){}
+ if(currentTutorConversationV32?.id===id){
+  currentTutorConversationV32=null;
+  tutorHistory=[];
+  createTutorConversationV32();
+ }else{
+  renderTutorConversationListV32();
+ }
+}
+function clearTutorHistoryV32(){
+ if(!tutorConversationsV32.length)return;
+ if(!window.confirm("Delete all saved MathMentor conversations from this browser? This cannot be undone."))return;
+ tutorConversationsV32=[];
+ try{localStorage.removeItem(MM_TUTOR_STORAGE_V32)}catch(error){}
+ currentTutorConversationV32=null;
+ tutorHistory=[];
+ createTutorConversationV32();
+}
 function renderTutorConversationListV32(){
  const list=document.getElementById("tutorConversationList");
  if(!list)return;
@@ -67,6 +108,17 @@ function renderTutorConversationListV32(){
   date.textContent=new Date(conversation.updatedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"});
   button.append(title,date);
   button.addEventListener("click",()=>loadTutorConversationV32(conversation.id));
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="tutor-history-delete";
+  remove.textContent="×";
+  remove.setAttribute("aria-label","Delete conversation: "+(conversation.title||"Math conversation"));
+  remove.title="Delete conversation";
+  remove.addEventListener("click",event=>{
+   event.stopPropagation();
+   deleteTutorConversationV32(conversation.id);
+  });
+  button.append(remove);
   list.append(button);
  });
 }
