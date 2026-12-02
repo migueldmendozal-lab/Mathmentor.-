@@ -3466,6 +3466,159 @@ document.getElementById("tutorModelSelect")?.addEventListener("change",event=>{
  let saved="auto";try{saved=localStorage.getItem("mm_tutor_specialist_v47")||"auto"}catch(error){}
  if([...select.options].some(option=>option.value===saved))select.value=saved;
 })();
+
+/* MathMentor Local Learning Adaptation v1
+   Stores learner feedback and curated teaching knowledge locally. This is
+   adaptive educational logic, not neural-network training or an online model. */
+const MM_LOCAL_TRAINING_KEY_V1="mm_local_learning_v1";
+function mmReadLocalLearningV1(){
+ try{
+  const p=JSON.parse(localStorage.getItem(MM_LOCAL_TRAINING_KEY_V1)||"{}");
+  return {
+   version:1,signals:p.signals||{helpful:0,simpler:0,detail:0,example:0},
+   style:p.style||"balanced",difficulty:p.difficulty||"standard",
+   examples:p.examples!==false,topics:p.topics||{},lastFeedback:p.lastFeedback||"",
+   subjectStyle:p.subjectStyle||{}
+  };
+ }catch(error){return {version:1,signals:{helpful:0,simpler:0,detail:0,example:0},style:"balanced",difficulty:"standard",examples:true,topics:{},subjectStyle:{}}}
+}
+function mmWriteLocalLearningV1(p){
+ try{localStorage.setItem(MM_LOCAL_TRAINING_KEY_V1,JSON.stringify(p))}catch(error){}
+}
+function mmRecordLearningSignalV1(kind,subject,topic){
+ const p=mmReadLocalLearningV1();
+ if(!p.signals[kind])p.signals[kind]=0;
+ p.signals[kind]++;
+ p.lastFeedback=kind;
+ if(kind==="simpler"){p.style="simple";p.difficulty="beginner";p.subjectStyle[subject]="simple"}
+ if(kind==="detail"){p.style="detailed";p.difficulty="advanced";p.subjectStyle[subject]="detailed"}
+ if(kind==="example")p.examples=true;
+ if(topic)p.topics[subject+"|"+topic]=(p.topics[subject+"|"+topic]||0)+1;
+ const keys=Object.keys(p.topics);
+ if(keys.length>120)delete p.topics[keys[0]];
+ mmWriteLocalLearningV1(p);
+ const status=document.getElementById("deepMathStatusText");
+ if(status)status.textContent=kind==="helpful"?"Thanks — feedback saved on this device.":kind==="simpler"?"Got it. Future explanations will start simpler.":kind==="detail"?"Got it. Future explanations will include more depth.":"Got it. Future explanations will include more worked examples.";
+}
+function mmAttachTutorFeedbackV1(row,question,subject){
+ if(!row||row.querySelector(".mm-learning-feedback"))return;
+ const bubble=row.querySelector(".tutor-bubble");if(!bubble)return;
+ const topic=tutorTopicFor(subject,question)||"";
+ const wrap=document.createElement("div");wrap.className="mm-learning-feedback";
+ const label=document.createElement("span");label.textContent="Teach me better:";wrap.append(label);
+ const choices=[
+  ["helpful","👍 Helpful"],
+  ["simpler","Make it simpler"],
+  ["detail","More detail"],
+  ["example","Another example"]
+ ];
+ choices.forEach(([kind,title])=>{
+  const button=document.createElement("button");button.type="button";button.className="mm-learning-choice";
+  button.textContent=title;button.addEventListener("click",()=>{
+   mmRecordLearningSignalV1(kind,subject,topic);
+   wrap.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("selected",b===button)});
+   label.textContent="Feedback saved";
+  });
+  wrap.append(button);
+ });
+ bubble.append(wrap);
+}
+const MM_LOCAL_TRAINED_KNOWLEDGE_V1={
+ "Physics":[
+  [/\\b(kinematics|displacement|velocity|acceleration)\\b/,"Kinematics","Kinematics describes motion without first asking what caused it. Displacement is the change in position, velocity is the rate of change of displacement, and acceleration is the rate of change of velocity.","For constant acceleration, v = u + at and s = ut + ½at². Choose an equation that contains the known values and the quantity you need.","Do not confuse distance with displacement or speed with velocity. Direction matters for displacement and velocity.","A car changes velocity from 5 m/s to 17 m/s in 4 s. Its average acceleration is (17−5)/4 = 3 m/s²."],
+  [/\\b(newton.?s second law|net force|resultant force|f\\s*=\\s*ma)\\b/,"Newton’s second law","The net force on an object determines its acceleration. Acceleration points in the direction of the net force and is proportional to it for a fixed mass.","Use ΣF = ma. Draw a force diagram, choose positive directions, add force components, then divide the net force by mass.","The force in the equation is the net force, not automatically one individual force.","A 3 kg trolley has a net force of 12 N. Its acceleration is a = 12/3 = 4 m/s²."],
+  [/\\b(ohm.?s law|voltage|current|resistance|electric circuit)\\b/,"Electric circuits and Ohm’s law","Current is the rate of flow of electric charge. Voltage is energy transferred per unit charge, while resistance describes how strongly a component opposes current.","For an ohmic component at constant physical conditions, V = IR. Rearrange the equation to find the unknown, and include volts, amperes, or ohms.","Voltage and current are not interchangeable: voltage is energy per charge; current is charge per time.","If a 6 Ω resistor has 12 V across it, I = V/R = 12/6 = 2 A."],
+  [/\\b(work|kinetic energy|potential energy|conservation of energy)\\b/,"Work and energy","Work transfers energy when a force causes displacement. Kinetic energy is associated with motion; gravitational potential energy depends on height in a chosen field model.","For a constant force parallel to motion, W = Fs. Near Earth's surface, gravitational potential energy change is ΔUg = mgΔh and kinetic energy is K = ½mv².","Energy is transferred or transformed; it is not simply used up. Check whether non-conservative forces transfer energy to the surroundings.","A 2 kg object moving at 3 m/s has K = ½(2)(3²) = 9 J."],
+  [/\\b(wave speed|frequency|wavelength|sound wave)\\b/,"Waves","A wave transfers energy and information through oscillations. Frequency counts cycles per second, wavelength is the spacing between matching points, and wave speed is how quickly the pattern travels.","Use v = fλ. Keep frequency in hertz and wavelength in metres to obtain speed in m/s.","Amplitude is not the same as wavelength: amplitude measures the size of the oscillation.","A wave with f = 5 Hz and λ = 2 m travels at v = 5×2 = 10 m/s."]
+ ],
+ "Chemistry":[
+  [/\\b(periodic table|period|group|atomic number)\\b/,"The periodic table","The periodic table arranges elements by increasing atomic number. A period is a row and a group is a column; elements in a group often share patterns in their outer-electron arrangement and chemical behavior.","Use an element's atomic number to identify its proton count. For a neutral atom, electron count equals proton count. Compare group and period to describe its position.","Atomic mass is not the same as atomic number. Isotopes of one element have the same proton number but different neutron numbers.","Carbon has atomic number 6, so every carbon atom has 6 protons."],
+  [/\\b(balance|balancing|chemical equation|reactant|product)\\b/,"Balancing chemical equations","A balanced chemical equation represents conservation of atoms. The number of atoms of each element must be the same on both sides because a chemical reaction rearranges atoms rather than creating or destroying them.","Adjust coefficients in front of formulas. Count each element on both sides after every change. Never change a formula's subscripts to balance an equation.","Changing a subscript changes the identity of a substance; balancing uses coefficients only.","2H₂ + O₂ → 2H₂O has four H atoms and two O atoms on each side."],
+  [/\\b(mole|molar mass|avogadro)\\b/,"The mole concept","The mole links the microscopic number of particles to measurable amounts in the laboratory. One mole contains approximately 6.022×10²³ specified entities.","Use n = m/M to convert mass to amount, where n is in mol, m is mass in g, and M is molar mass in g/mol. Use balanced-equation ratios for reaction calculations.","Do not use mass ratios directly when a reaction requires mole ratios.","For 10 g of a substance with M = 20 g/mol, n = 10/20 = 0.50 mol."],
+  [/\\b(ionic bond|covalent bond|metallic bond|chemical bonding)\\b/,"Chemical bonding","Ionic bonding is attraction between oppositely charged ions; covalent bonding involves shared electron pairs; metallic bonding involves metal cations attracted to delocalized electrons.","Connect the bonding model to properties. Mobile charged particles or electrons help explain electrical conductivity; strong attractions help explain melting and boiling points.","A bond is not simply an object being 'stuck' together; each model describes an electrostatic interaction and electron arrangement.","Solid sodium chloride does not conduct well because its ions are fixed in a lattice, but molten sodium chloride can conduct because ions can move."]
+ ],
+ "Biology":[
+  [/\\b(photosynthesis|chloroplast|chlorophyll)\\b/,"Photosynthesis","Photosynthesis captures light energy and stores it as chemical energy in organic molecules. In plants, chlorophyll absorbs light; carbon dioxide and water are used to build carbohydrates, and oxygen is released.","The simplified equation is 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂, with light energy. Remember that this is an overall summary of several linked reactions.","Plants also carry out cellular respiration. Photosynthesis does not mean a plant never respires.","A plant in bright light can photosynthesize faster than in dim light, provided another factor such as CO₂ or temperature is not limiting."],
+  [/\\b(cellular respiration|aerobic respiration|atp)\\b/,"Cellular respiration","Cellular respiration transfers energy from nutrient molecules into ATP, which cells use to power many processes. Aerobic respiration uses oxygen as the final electron acceptor in the electron transport chain.","A simplified aerobic equation is glucose + oxygen → carbon dioxide + water + released energy. Glycolysis occurs in the cytoplasm; later aerobic stages are associated with mitochondria in eukaryotic cells.","Breathing and cellular respiration are related but not the same. Breathing moves gases; cellular respiration is a set of chemical reactions inside cells.","Muscle cells use ATP made by cellular respiration to support contraction."],
+  [/\\b(mitosis|meiosis|cell division)\\b/,"Mitosis and meiosis","Mitosis produces genetically similar daughter cells for growth and repair. Meiosis produces cells with half the usual chromosome-set number and contributes to genetic variation in sexual reproduction.","Track chromosome sets and the number of divisions. Mitosis has one division; meiosis has two divisions after one round of DNA replication.","Meiosis does not simply make two identical cells. Its products differ genetically and have reduced chromosome number.","A human body cell usually has 46 chromosomes; a typical human gamete has 23."],
+  [/\\b(dna|gene|genetics|inheritance)\\b/,"DNA and inheritance","DNA stores genetic information in nucleotide sequences. Genes are regions of DNA that contribute to functional products, and alleles are alternative versions of a gene.","Follow the information flow: DNA can be transcribed into RNA, and many RNA molecules are translated into proteins. Inheritance patterns depend on alleles and how they are passed on.","A gene is not the same thing as a whole chromosome; a chromosome contains many DNA regions and associated proteins.","A simple dominant/recessive model can predict offspring probabilities, but many human traits involve multiple genes and environmental effects."]
+ ],
+ "Computer Science":[
+  [/\\b(algorithm|pseudocode|flowchart)\\b/,"Algorithms","An algorithm is a finite, well-defined sequence of steps that transforms inputs into an output. It should handle the relevant cases and stop according to a clear rule.","State the input and output, write the steps, trace a small example by hand, then test edge cases such as empty input, repeated values, and boundary values.","A program that works for one example is not automatically correct for every valid input.","To find the largest number, initialize the current maximum with the first item, then compare each remaining item and update it when larger."],
+  [/\\b(loop|iteration|for loop|while loop)\\b/,"Loops and iteration","A loop repeats instructions. A for loop is useful when iterating over a sequence or known range; a while loop repeats as long as a condition remains true.","Identify the loop's starting state, condition, body, and update. Trace how the state changes each time and prove that the loop eventually terminates.","Forgetting to update a variable used in a while condition can create an infinite loop.","A loop from i = 1 through i = 5 runs five times if its bounds are inclusive."],
+  [/\\b(array|list|index|data structure)\\b/,"Arrays and lists","An array or list stores an ordered collection of values. An index identifies a position, and many languages use zero-based indexing.","Check the valid index range, often 0 through length−1. Use iteration to process elements and choose a structure that fits the operations needed.","The number of elements is not necessarily a valid index. In a zero-based list of length 5, the last index is 4.","For [8, 3, 9], the element at index 1 is 3 in a zero-based language."],
+  [/\\b(binary|bits|bytes|number system)\\b/,"Binary numbers","Binary is a base-2 number system. Each position represents a power of two, just as decimal positions represent powers of ten.","Convert binary to decimal by adding the place values whose bits are 1. For decimal to binary, repeatedly divide by 2 and read remainders in reverse.","A bit stores one binary digit, 0 or 1; a byte is commonly eight bits.","1011₂ = 1×8 + 0×4 + 1×2 + 1×1 = 11₁₀."],
+  [/\\b(time complexity|big o|algorithmic complexity)\\b/,"Time complexity","Time complexity describes how an algorithm's operation count grows with input size. Big-O notation focuses on the growth rate for large inputs.","Count how often the main operation runs as input size n changes. One pass is typically O(n); two nested full loops are typically O(n²).","Big-O is not an exact stopwatch time; hardware and implementation constants still matter.","Doubling n roughly doubles work for an O(n) algorithm, but roughly quadruples work for an O(n²) algorithm."]
+ ],
+ "Information Technology":[
+  [/\\b(dns|domain name system|domain name)\\b/,"DNS","The Domain Name System maps human-readable domain names to records such as IP addresses. It lets people use memorable names while devices route traffic using network addresses.","A device asks a resolver for a DNS record. The answer may be cached for a time determined partly by its TTL. Different record types serve different purposes.","DNS is not the same as web hosting. DNS helps locate a service; hosting provides the service itself.","A browser may look up a site's domain and receive an IP address before opening a connection."],
+  [/\\b(ip address|ipv4|ipv6|subnet)\\b/,"IP addressing","An IP address identifies a network interface for communication at the Internet Protocol layer. Subnetting divides address space into network and host portions.","Read an address together with its prefix length or subnet mask. The prefix indicates how many leading bits identify the network.","An IP address identifies a network endpoint, not necessarily a person's identity or exact physical location.","An IPv4 address contains 32 bits, commonly written as four decimal octets."],
+  [/\\b(database|sql|table|primary key|foreign key)\\b/,"Databases and relational tables","A relational database stores data in tables with rows and columns. Keys help identify records and connect related tables while constraints protect data consistency.","A primary key uniquely identifies a row. A foreign key refers to a key in another table. SQL queries can select, filter, join, and aggregate records.","A database table is not just a spreadsheet: relational constraints and transactions help keep connected data consistent.","A Students table can use student_id as a primary key, while an Enrolments table stores student_id as a foreign key."]
+ ],
+ "Engineering":[
+  [/\\b(statics|equilibrium|free body diagram|moments?)\\b/,"Statics and equilibrium","Statics studies bodies in equilibrium. For an object to remain in static equilibrium, the resultant force and resultant moment must both be zero.","Draw a free-body diagram, resolve forces into components, apply ΣFx = 0 and ΣFy = 0, then choose a pivot and apply ΣM = 0.","A balanced force diagram alone may not guarantee rotational equilibrium; moments must also balance.","A beam can have zero net vertical force but still rotate if clockwise and anticlockwise moments do not balance."],
+  [/\\b(engineering design|design process|constraint|prototype)\\b/,"Engineering design process","Engineering design translates needs into a solution that meets requirements and constraints. Design is iterative: propose, model, build or simulate, test, and improve.","Write measurable requirements, identify constraints, compare alternatives, prototype, test against criteria, and document trade-offs.","The first workable idea is not automatically the best design. Safety, reliability, cost, and maintainability also matter.","A bridge design must meet load requirements while considering materials, cost, construction, and environmental conditions."],
+  [/\\b(electrical circuit|kirchhoff|circuit analysis|ohm.?s law)\\b/,"Circuit analysis","Circuit analysis uses voltage, current, resistance, and conservation laws to determine how a network behaves.","Use Ohm's law for resistive components and Kirchhoff's current law at nodes and voltage law around loops. Keep a consistent sign convention.","Do not assume current is used up as it passes through a component; charge is conserved in a steady circuit.","For two resistors in series, the same current flows through each and the supply voltage is shared."]
+ ],
+ "Statistics and Data Science":[
+  [/\\b(mean|median|mode|average)\\b/,"Measures of centre","Mean, median, and mode describe different aspects of a distribution's centre. The mean uses every value, the median is the middle ordered value, and the mode is the most frequent value.","Sort the data before finding the median. For an even number of observations, average the two middle values. Compare mean and median when the data may be skewed or contain outliers.","The mean is sensitive to extreme values; the median is more resistant.","For 2, 3, 3, 8, the mean is 4, the median is 3, and the mode is 3."],
+  [/\\b(probability|random|independent events|conditional probability)\\b/,"Probability","Probability quantifies uncertainty on a scale from 0 to 1. For equally likely outcomes, probability is favourable outcomes divided by total outcomes.","Define the sample space, identify the event, and check whether outcomes are equally likely. For independent events, P(A and B) = P(A)P(B).","Mutually exclusive and independent are different ideas. Mutually exclusive events cannot happen together; independent events do not change each other's probabilities.","For a fair six-sided die, the probability of rolling an even number is 3/6 = 1/2."],
+  [/\\b(correlation|regression|causation)\\b/,"Correlation and regression","Correlation measures the direction and strength of association between variables. Regression models a relationship to describe or predict an outcome.","Plot the data, inspect the pattern and outliers, fit an appropriate model, and interpret coefficients in context. Consider confounding variables and uncertainty.","Correlation alone does not prove that one variable causes the other.","Ice-cream sales and swimming incidents may rise together in warm weather, but temperature can influence both."]
+ ],
+ "Business and Economics":[
+  [/\\b(supply and demand|demand curve|equilibrium price)\\b/,"Supply and demand","Demand describes how much buyers are willing and able to purchase at different prices; supply describes how much sellers are willing and able to offer. Their interaction helps determine market equilibrium.","A change in the good's own price usually causes movement along a curve. A change in income, tastes, input costs, or technology can shift a curve.","A change in quantity demanded is not the same as a change in demand; one is movement along the curve, the other is a shift.","If demand rises while supply stays fixed, equilibrium price and quantity generally rise in the basic model."],
+  [/\\b(opportunity cost|scarcity|trade.?off)\\b/,"Opportunity cost","Scarcity means resources are limited relative to wants. Opportunity cost is the value of the next-best alternative given up when a choice is made.","List the realistic alternatives, identify the chosen option, and ask which alternative would have been selected otherwise. Consider time and non-money costs too.","Opportunity cost is not the sum of every rejected option; it is the value of the next-best alternative.","Using an afternoon to study may mean giving up the next-best use of that time, such as working or another activity."],
+  [/\\b(revenue|profit|cost|break even)\\b/,"Revenue, costs, and profit","Revenue is money earned from sales. Profit is revenue minus total costs. Fixed costs do not vary with output over a relevant range, while variable costs change with output.","Use revenue = price × quantity and profit = total revenue − total cost. Break-even occurs when total revenue equals total cost.","Revenue and profit are not the same: a business can have high sales but still make a loss.","If revenue is ₱10,000 and total costs are ₱7,500, profit is ₱2,500."]
+ ],
+ "Environmental Science":[
+  [/\\b(greenhouse effect|climate change|global warming)\\b/,"The greenhouse effect and climate","Certain atmospheric gases absorb and re-emit infrared radiation, affecting Earth's energy balance. Human activities have increased concentrations of several greenhouse gases, strengthening this effect and warming the climate.","Distinguish weather from climate, identify the energy flow, and separate the natural greenhouse effect from the additional warming caused by increased greenhouse-gas concentrations.","The greenhouse effect is not the same as the ozone hole; they involve different atmospheric processes.","Carbon dioxide from fossil-fuel combustion adds to atmospheric greenhouse-gas concentrations."],
+  [/\\b(water cycle|hydrologic cycle|evaporation|condensation)\\b/,"The water cycle","Water moves between oceans, land, living things, and the atmosphere through evaporation, transpiration, condensation, precipitation, infiltration, and runoff.","Trace a water molecule through different reservoirs. Solar energy drives evaporation, while gravity contributes to precipitation and flow back toward lower elevations.","The water cycle is not a one-way sequence; processes occur at the same time in different places.","Water can evaporate from the ocean, condense into clouds, fall as precipitation, and return by rivers or groundwater."],
+  [/\\b(biodiversity|ecosystem|food web|food chain)\\b/,"Ecosystems and biodiversity","An ecosystem includes organisms interacting with one another and with their physical environment. Biodiversity includes variation among genes, species, and ecosystems.","Identify producers, consumers, decomposers, and environmental factors. Follow energy transfer and nutrient cycling, and consider how a change to one population affects others.","Energy flows through ecosystems while matter is recycled; these are not the same process.","Removing a predator can change prey abundance and affect several other populations in a food web."]
+ ],
+ "Health and Medical Sciences":[
+  [/\\b(circulatory system|cardiovascular|heart|blood vessels)\\b/,"The circulatory system","The cardiovascular system moves blood through the heart and blood vessels. It transports oxygen, nutrients, hormones, and waste products and helps maintain internal conditions.","Trace blood through the pulmonary circuit (heart to lungs and back) and systemic circuit (heart to body and back). Arteries carry blood away from the heart; veins carry blood toward it.","Arteries are defined by the direction blood travels, not by always carrying oxygen-rich blood.","Pulmonary arteries carry oxygen-poor blood from the heart to the lungs."],
+  [/\\b(immune system|antibod|vaccine|pathogen)\\b/,"The immune system","The immune system detects and responds to pathogens and abnormal cells. Innate defenses act rapidly; adaptive immunity uses specific lymphocytes and can form immunological memory.","Separate barriers and innate responses from antigen-specific B-cell and T-cell responses. Antibodies are proteins made by activated B cells that bind specific targets.","Antibiotics act against bacteria, not viruses; vaccines train immune responses rather than directly treating every infection.","After vaccination, immune memory can help the body respond more effectively to a later encounter with the same pathogen."]
+ ],
+ "Astronomy and Space Science":[
+  [/\\b(solar system|planet|orbit|kepler)\\b/,"The Solar System and orbits","Planets orbit the Sun because of gravity and their motion. In a simple two-body model, gravitational attraction supplies the centripetal acceleration needed for an orbit.","Compare orbital size and period. Kepler's third law for objects orbiting the same central body states that T² is proportional to a³.","An orbit is not caused by gravity alone pulling an object straight inward; sideways motion is essential to the path.","A planet with a larger orbital semi-major axis generally has a longer orbital period around the Sun."],
+  [/\\b(star|stellar evolution|supernova|main sequence)\\b/,"Stars and stellar evolution","A star is a self-gravitating object whose energy is produced mainly by nuclear fusion during much of its life. Its evolution depends strongly on its initial mass.","Follow the broad stages: gas cloud collapse, protostar, stable hydrogen fusion, then later stages determined by mass. Massive stars can end in core-collapse supernovae.","Not every star becomes a supernova. The final path depends on the star's mass and evolution.","The Sun is a main-sequence star and is not massive enough to end as a core-collapse supernova."]
+ ],
+ "Advanced Physics":[
+  [/\\b(special relativity|time dilation|length contraction|lorentz factor)\\b/,"Special relativity","Special relativity applies to inertial frames and is built on the same laws of physics in each such frame and the invariant vacuum speed of light. Measurements of time and length depend on relative motion.","The Lorentz factor is γ = 1/√(1−v²/c²). Time dilation and length contraction become significant when speed is a substantial fraction of c.","Relativistic effects are not simply optical illusions; they are differences in measured spacetime intervals between frames.","As v approaches c, γ increases without bound in the model, so a massive object cannot be accelerated to c."],
+  [/\\b(quantum mechanics|wavefunction|uncertainty principle|superposition)\\b/,"Quantum mechanics","Quantum mechanics describes physical systems using quantum states and probabilities. Superposition means a state can be a combination of possible measurement outcomes, with probabilities determined by the state.","Use the wavefunction or state vector to calculate probabilities for measurement outcomes. The uncertainty principle constrains the spread of certain pairs of observables.","Uncertainty is not just a limitation of imperfect instruments; it is built into the mathematical structure of quantum theory.","For position and momentum, ΔxΔp ≥ ℏ/2."]
+ ]
+};
+const mmOriginalSubjectKnowledgeV1=subjectKnowledgeAnswerV5;
+subjectKnowledgeAnswerV5=function(subject,question){
+ const entries=MM_LOCAL_TRAINED_KNOWLEDGE_V1[subject]||[];
+ for(const [pattern,title,core,method,misconception,example] of entries){
+  if(pattern.test(String(question||""))){
+   const pref=mmReadLocalLearningV1(),style=pref.subjectStyle[subject]||pref.style;
+   let answer=subject+" specialist · "+title+"\\n\\nCore idea\\n"+core+"\\n\\nHow to understand or apply it\\n"+method;
+   if(style!=="simple")answer+="\\n\\nCommon misunderstanding\\n"+misconception;
+   if(pref.examples!==false)answer+="\\n\\nWorked example\\n"+example;
+   answer+="\\n\\nCheck your understanding\\nExplain the main idea in your own words, then change one condition in the example and predict what should happen.";
+   const topicKey=subject+"|"+title;pref.topics[topicKey]=(pref.topics[topicKey]||0)+1;mmWriteLocalLearningV1(pref);
+   return answer;
+  }
+ }
+ return mmOriginalSubjectKnowledgeV1(subject,question);
+};
+const mmOriginalTutorTopicV1=tutorTopicFor;
+tutorTopicFor=function(subject,question){
+ const names=subject==="Physics"?(window.mmPhysicsTopics||[]).map(x=>x.name):(topicTemplates[subject]||[]);
+ const q=cleanText(question),tokens=q.split(/[^a-z0-9]+/).filter(w=>w.length>2&&!["the","and","for","how","what","why","can","you","explain","teach","about","with","from","into"].includes(w));
+ let best="",score=0;
+ for(const name of names){
+  const words=cleanText(name).split(/[^a-z0-9]+/).filter(w=>w.length>2);
+  const hits=words.filter(w=>tokens.includes(w)).length;
+  const exact=q.includes(cleanText(name))?5:0;
+  const candidate=exact+hits/Math.max(1,words.length);
+  if(candidate>score&&hits>0){score=candidate;best=name}
+ }
+ return best||mmOriginalTutorTopicV1(subject,question);
+};
+
 window.sendTutorMessage=async function(){
  const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend");
  const question=input?.value.trim();if(!question||button.disabled)return;
@@ -3484,7 +3637,7 @@ window.sendTutorMessage=async function(){
   const replyTime=new Date().toISOString();
   currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt:replyTime,hasImage:false});
   tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
-  appendTutorMessage("assistant",answer,null,{createdAt:replyTime});tutorSaveHistoryV32();
+  const assistantRow=appendTutorMessage("assistant",answer,null,{createdAt:replyTime});mmAttachTutorFeedbackV1(assistantRow,question,subject);tutorSaveHistoryV32();
  }catch(error){
   thinking.remove();appendTutorMessage("assistant","I couldn't process that question. Please try writing the equation or topic more clearly.");
  }finally{button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus()}
@@ -3841,6 +3994,15 @@ body:not(.light) .tutor-compose-wrap{background:rgba(7,18,37,.3);border-color:rg
  html{scroll-behavior:auto}
  *,*:before,*:after{animation:none!important;transition:none!important}
 }
+</style>
+
+
+<style id="mathmentor-local-learning-v1">
+.mm-learning-feedback{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.mm-learning-feedback span{font-size:11px;color:var(--muted);margin-right:3px}
+.mm-learning-choice{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:20px;padding:6px 9px;font-size:11px;cursor:pointer}
+.mm-learning-choice:hover,.mm-learning-choice.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(70,170,220,.08)}
+.mm-learning-choice:disabled{opacity:.75;cursor:default}
 </style>
 
 </body>
