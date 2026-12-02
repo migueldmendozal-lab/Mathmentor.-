@@ -1001,7 +1001,7 @@ body.light .mm-specialist-picker{background:linear-gradient(120deg,#edf6ff,#f5f9
 body.light .tutor-rich-content pre{background:#f0f5fc}
 @media(max-width:680px){.mm-specialist-picker{padding:13px}.tutor-heading h1{font-size:clamp(26px,7vw,38px)}.tutor-compose-footer{gap:8px;flex-wrap:wrap}.tutor-compose-hint{font-size:10px}}
 </style>
-<style id='mathmentor-deep-study-lessons'>.study-lesson{max-width:900px;margin:0 auto;padding:8px 2px 26px;color:var(--text);font-size:15px;line-height:1.88}.study-lesson h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;line-height:1.2;margin:10px 0 18px}.study-lesson h3{font-size:19px;letter-spacing:-.02em;margin:30px 0 10px;padding-top:8px}.study-lesson p{max-width:78ch;margin:12px 0;color:var(--text);line-height:1.9}.study-lesson li{max-width:78ch;margin:10px 0;line-height:1.8}.study-eyebrow{font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)!important}.study-callout{margin:25px 0;padding:18px 20px;border-left:4px solid var(--cyan);border-radius:0 13px 13px 0;background:var(--panel2);line-height:1.8}body.light .study-lesson p{color:#40536c}body.light .study-callout{background:#eff6fc}</style></head>
+<style id='mathmentor-deep-study-lessons'>.study-lesson{max-width:900px;margin:0 auto;padding:8px 2px 26px;color:var(--text);font-size:15px;line-height:1.88}.study-lesson h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;line-height:1.2;margin:10px 0 18px}.study-lesson h3{font-size:19px;letter-spacing:-.02em;margin:30px 0 10px;padding-top:8px}.study-lesson p{max-width:78ch;margin:12px 0;color:var(--text);line-height:1.9}.study-lesson li{max-width:78ch;margin:10px 0;line-height:1.8}.study-eyebrow{font-size:11px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)!important}.study-callout{margin:25px 0;padding:18px 20px;border-left:4px solid var(--cyan);border-radius:0 13px 13px 0;background:var(--panel2);line-height:1.8}body.light .study-lesson p{color:#40536c}body.light .study-callout{background:#eff6fc}</style><style id='mathmentor-lesson-engine-v2'>.lesson-engine-label{display:block;margin:12px 0 6px;font-weight:700;color:var(--text)}.lesson-engine-select{width:100%;max-width:440px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font:inherit}.lesson-engine-note{font-size:12px;color:var(--muted);line-height:1.6}.study-lesson .study-lead{font-size:16px;font-weight:500;line-height:1.9;padding:16px 18px;border-radius:14px;background:var(--panel2)}.lesson-ai-output{margin-top:18px}</style></head>
 <body>
 <header class="app-header">
  <div class="brand-lockup">
@@ -1112,7 +1112,7 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
   <div id="lessonContent" class="lesson-text" style="margin-top:20px"></div>
   <div class="lesson-ai-box">
    <strong>✨ Complete step-by-step lesson</strong>
-   <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation and worked example using DeepMath's built-in math rules.</p>
+   <p class="lesson-text" style="margin:6px 0 10px">Choose a built-in teaching engine, then generate a full lesson with detailed explanations, examples, practice, and review.</p><label for="lessonEngineSelect" class="lesson-engine-label">Choose lesson engine</label><select id="lessonEngineSelect" class="lesson-engine-select"><option value="teacher">👩‍🏫 Teacher Mode — full explanations</option><option value="deepmath">∑ DeepMath — rigorous reasoning</option><option value="socratic">💭 Socratic Coach — learn through questions</option><option value="exam">🎯 Exam Coach — exam-focused learning</option></select><p class="lesson-engine-note">These are built-in local teaching modes, not separate trained AI models. No API key or paid credits needed.</p>
    <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build lesson with DeepMath</button>
    <p id="lessonAiStatus" role="status"></p>
    <div id="lessonAIText" class="lesson-ai-output"></div>
@@ -1835,13 +1835,84 @@ function mmRecordPracticeAnswer(correct){
 }
 function generateLessonAI(){
  const button=document.getElementById("generateLessonButton"),status=document.getElementById("lessonAiStatus"),output=document.getElementById("lessonAIText");
- if(button.disabled)return;
- const prompt="Create a complete, accurate, step-by-step mathematics lesson for "+curriculum[currentCourse][0]+", topic "+currentTopic+". Include learning goal, definitions, method, a fully worked example, common mistakes, one practice problem, and its answer. Use clear plain-text equations and verify the mathematics.";
- if(!window.deepMathComplete){status.textContent="Load DeepMath in the AI Tutor first, then return here to build this lesson.";return}
- button.disabled=true;button.textContent="Building lesson…";status.textContent="DeepMath is preparing the lesson on this device…";output.textContent="";
- window.deepMathComplete(prompt).then(answer=>{output.textContent=answer;status.textContent="Lesson ready. Read the example, then try the practice problem."})
- .catch(error=>{status.textContent=error.message||"DeepMath could not build this lesson."})
- .finally(()=>{button.disabled=false;button.textContent="Build this lesson with DeepMath"});
+ if(!button||button.disabled)return;
+ const course=curriculum[currentCourse][0],topic=String(currentTopic||"").trim(),mode=document.getElementById("lessonEngineSelect")?.value||"teacher";
+ const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const known=(typeof findTopic==="function"?findTopic(topic):null)||((typeof topics!=="undefined"&&Array.isArray(topics))?topics.find(t=>String(t.name||"").toLowerCase()===topic.toLowerCase()):null);
+ const physics=course==="Physics"?(window.mmPhysicsTopics||[]).find(t=>t.name===topic):null;
+ const body=physics?String(physics.body||""):known?String(known.body||""):"",example=known?String(known.example||""):physics?String(physics.example||""):"";
+ const guides={
+ "Mathematics":"Define variables and restrictions, explain each algebraic transformation, show why the method is valid, and verify results by substitution, estimation, or an independent method.",
+ "Physics":"Define the system, known quantities, unknown quantity, SI units, assumptions, and governing law. Explain the equation before substituting, then check dimensions and physical reasonableness.",
+ "Chemistry":"Connect observable properties with particles, bonding, reactions, symbolic equations, and energy. Explain what happens at the atomic or molecular level.",
+ "Biology":"Connect structure to function and explain mechanisms in sequence. Identify the level of organization, structures involved, regulation, and supporting evidence.",
+ "Computer Science":"Explain the problem, inputs, outputs, algorithm, data representation, and edge cases. Trace a small example and discuss correctness and efficiency.",
+ "Information Technology":"Explain system components, data flow, configuration principles, common failure points, and a safe troubleshooting process.",
+ "Engineering":"Define requirements and constraints, state assumptions, develop a model, explain design choices, test the result, and discuss trade-offs and failure modes.",
+ "Statistics and Data Science":"Explain the population, sample, variables, measurement, assumptions, uncertainty, and interpretation. Distinguish association from causation.",
+ "Business and Economics":"Define the decision, stakeholders, incentives, constraints, assumptions, and trade-offs, then use a grounded example to interpret the result.",
+ "Environmental Science":"Connect physical processes, organisms, human activity, and environmental outcomes. Explain scale, feedback, evidence, and uncertainty.",
+ "Health and Medical Sciences":"Use accurate educational explanations of normal structures and processes, distinguish general science from personal medical advice, and explain mechanisms carefully.",
+ "Astronomy and Space Science":"Explain the object or phenomenon, physical mechanism, observations, scale, and limits of the evidence.",
+ "Advanced Physics":"State the mathematical model and assumptions precisely, connect equations to physical meaning, and explain the model's domain and limitations."
+ };
+ const core=body||("The topic "+topic+" belongs to "+course+". Understand its central question, the objects or quantities it studies, the rules or mechanisms that connect them, and the evidence used to support conclusions.");
+ const worked=example||("Use a representative case involving "+topic+". State the information supplied and the goal. Identify the relevant principle, explain why it applies, work through the reasoning in small steps, and check that the conclusion fits the situation.");
+ const guide=guides[course]||"Define the central idea, explain its mechanism, connect it to related concepts, apply it to a realistic example, and evaluate assumptions.";
+ let sections=[
+ ["Learning outcomes","By the end, you should be able to define the topic accurately, explain the main idea in your own words, identify its important terms or components, connect it to related concepts, apply it to a new example, and check whether your reasoning is sound."],
+ ["1. The big picture",core+" This is the starting point, not the whole lesson. Ask what problem this topic helps solve, what would be difficult to explain without it, and what changes when an important condition changes."],
+ ["2. Essential vocabulary and foundations","Build a vocabulary map before attempting difficult questions. For every key term, write its exact meaning, what it refers to, and one example. Distinguish similar terms rather than treating them as interchangeable. Conditions such as constant, isolated, independent, balanced, or non-zero matter because they tell you when an idea can be used. A formula or rule is a compressed statement of a relationship. Identify what every symbol represents, its units or allowed values, and the assumptions behind it."],
+ ["3. How the idea works","A useful explanation follows a chain of reasoning: identify the starting conditions, describe the mechanism or rule, show how one step leads to the next, and state the outcome. Do not skip the middle of the explanation. When there are several stages, explain the purpose of each. This makes it possible to locate misunderstandings and transfer the method to a problem that looks different."],
+ ["4. Connections to other topics","No topic exists alone. Link it to prerequisite ideas and to topics that build on it. Ask which earlier definitions are reused, which new skill this topic introduces, and what later question becomes easier after learning it. Draw arrows between concepts and label them with phrases such as depends on, is an example of, causes, measures, or can be represented by. This creates a connected mental model rather than disconnected facts."],
+ ["5. Worked example — understand every decision",worked+" Examine the reasoning: identify exactly what is being asked; list the given information and conditions; choose the definition, model, equation, or method that connects the information to the goal; explain why it is suitable; work one step at a time; and interpret the result. A correct-looking number is not enough if it has the wrong unit, meaning, sign, scale, or context."],
+ ["6. Change one condition","Take the example and change one input, assumption, or condition. Predict what should happen and explain why. Repeat the method and compare the result with your prediction. If the outcome changes unexpectedly, check whether the original method depended on a condition that is no longer true. This teaches the limits of a method and prevents blindly applying a memorized procedure."],
+ ["7. Common misconceptions","A common mistake is memorizing a procedure without knowing why it works. Explain the purpose of each step. Another is using a rule outside its conditions; always state assumptions. A third is confusing a representation with reality: a diagram, equation, model, or simplified example highlights certain features but may leave others out. Avoid skipping checks. Re-read the question, check definitions and units, and test the result in the original condition."],
+ ["8. Solving unfamiliar questions","Restate the question in your own words. Identify the target, supplied information, and missing information. Connect the problem to a concept rather than searching only for a familiar-looking formula. Choose a method and justify it. Work in small steps. If stuck, simplify the situation, draw a diagram, make a table, test a small case, or explain the process aloud. Verify the result and state limitations."],
+ ["9. Real-world application","Describe a real situation where the topic is useful. Identify who uses the idea, what information they need, what decision or explanation it supports, and what could go wrong if it is misunderstood. Real applications involve imperfect information and constraints, so explain which parts of a classroom model are idealized and what extra factors matter."],
+ ["10. Practice questions","1. Explain the central idea of "+topic+" without copying the definition.\n2. Identify two important terms and explain how they differ.\n3. Apply the topic to a new example and show your reasoning.\n4. Change one condition. What changes, and why?\n5. Describe one assumption, limitation, or common misconception."],
+ ["11. Mastery check","Without looking, explain the topic in a short paragraph. Define key terms, describe the mechanism or reasoning, give an example, and mention one limitation. Strong answers connect information to a conclusion, explain why the method is valid, and include a sensible check. You are ready to move on when you can teach the main idea and solve a new problem without copying a template."]
+ ];
+ if(mode==="socratic")sections=[
+ ["Your mission","Learn through guided questions. Pause after each one and answer it before reading on. The goal is to build the idea yourself."],
+ ["1. What problem does it solve?","What does "+topic+" help us understand or do? Describe a situation where this knowledge is useful."],
+ ["2. What must you know first?",core+" Identify the key terms and explain each in your own words. Which earlier ideas does this topic depend on?"],
+ ["3. Discover the mechanism","What happens first? What causes the next step? Which rule, structure, or relationship connects them? "+guide],
+ ["4. Apply the idea",worked+" Try to explain every decision in the example. Which step would be hardest to justify?"],
+ ["5. Challenge your assumptions","What happens if one condition changes? Which part of your explanation remains true, and which part needs revision? Explain your prediction."],
+ ["6. Teach it back","Explain "+topic+" to a student who has never encountered it. Include a definition, mechanism, example, and one limitation."],
+ ["Practice and reflection","1. What is the central idea? 2. Why does the method work? 3. What evidence or check supports your answer? 4. What is a common mistake? 5. What question do you still have?"]
+ ];
+ if(mode==="exam")sections=[
+ ["Exam learning targets","Know the formal definition, recognize the topic in unfamiliar wording, select the correct method, show complete working, interpret the result, and check assumptions. Examiners often award marks for method and reasoning, not only the final answer."],
+ ["Core theory and definitions",core+" "+guide],
+ ["Use technical language correctly","Write each important term with its exact definition. If a question says state, give a precise fact; if it says explain, show why or how; if it says compare, discuss similarities and differences using the same criteria."],
+ ["Reliable answer structure","For a calculation: write known values, state the equation or principle, rearrange it, substitute values with units, calculate, and present the answer clearly. For an explanation: define the concept, describe the mechanism in logical order, use evidence or an example, and link the reasoning to the question."],
+ ["Worked exam-style example",worked+" Make the method visible. Define symbols, show intermediate steps, include units where relevant, and write a concluding sentence that answers the question."],
+ ["Common exam traps","Watch for missing units, unbalanced equations, sign errors, incorrect rounding, definitions that omit essential conditions, unsupported claims, and answers that do not address the command word. Check whether the question asks for a value, reason, comparison, proof, or evaluation."],
+ ["Exam practice","1. Define "+topic+". 2. Explain its mechanism. 3. Apply it to a new situation and show all steps. 4. Evaluate one limitation. 5. Explain why a tempting but incorrect approach would fail."],
+ ["Self-marking guide","Award credit for accurate definitions, relevant principles, logical steps, correct calculations or evidence, interpretation, and a final check. Expand lists of terms into connected sentences that explain how and why."]
+ ];
+ if(mode==="deepmath")sections=[
+ ["Lesson objective","Build rigorous understanding of "+topic+" through definitions, models, worked reasoning, and verification. "+guide],
+ ["Conceptual model",core],
+ ["Definitions and assumptions","Identify the objects, variables, parameters, and conditions. Explain the meaning and allowed values of each. State assumptions that simplify the model and describe what would happen if they were removed."],
+ ["Derive or justify the method","Start from the definition or governing relationship. Explain each transformation and why it is valid. Track units, domains, boundary conditions, and exceptional cases. Separate assumptions, logical steps, and conclusions."],
+ ["Worked application",worked+" Verify by substituting the result into the original conditions or comparing it with an independent estimate. A derivation is not complete until the conclusion follows from the stated assumptions."],
+ ["Edge cases and limitations","Test a simple case, a boundary case, and a case where assumptions may fail. Identify whether the method still works. Distinguish exact results from approximations."],
+ ["Independent practice","1. State the formal definition. 2. Reproduce the main reasoning without notes. 3. Solve a changed version of the example. 4. Identify an edge case. 5. Explain the model's limitations."],
+ ["Mastery criteria","You understand the topic when you can justify the method, apply it to an unfamiliar problem, check the result independently, and explain assumptions and limitations."]
+ ];
+ const title=mode==="socratic"?"Socratic Coach":mode==="exam"?"Exam Coach":mode==="deepmath"?"DeepMath Advanced":"Teacher Mode";
+ let html="<article class='study-lesson'><p class='study-eyebrow'>"+esc(course)+" · "+title.toUpperCase()+" · BUILT-IN LESSON ENGINE</p><h2>"+esc(topic)+" — complete lesson</h2><p class='study-lead'>This lesson teaches the idea from its foundations through application. Read the explanations carefully, work through the example, and attempt the practice questions before checking your understanding.</p>";
+ sections.forEach(item=>{html+="<h3>"+esc(item[0])+"</h3>"+String(item[1]).split("\n\n").map(p=>"<p>"+esc(p).replace(/\n/g,"<br>")+"</p>").join("")});
+ if(body)html+="<h3>Course reference notes</h3><p>"+esc(body)+"</p>";
+ if(example)html+="<h3>Quick reference example</h3><p>"+esc(example)+"</p>";
+ html+="<div class='study-callout'><b>Study rule:</b> Measure learning by whether you can explain the idea, use it in a new situation, and justify your reasoning.</div></article>";
+ button.disabled=true;button.textContent="Building lesson…";status.textContent="Creating a detailed "+title+" lesson locally…";output.innerHTML="";
+ try{output.innerHTML=html;if(window.MathJax&&window.MathJax.typesetPromise)window.MathJax.typesetPromise([output]).catch(()=>{});status.textContent="Lesson ready · "+sections.length+" teaching sections · "+html.replace(/<[^>]*>/g," ").split(/\s+/).filter(Boolean).length+" words. Built-in local teaching mode; no external AI model or API key."}
+ catch(error){status.textContent="Couldn't build this lesson: "+(error.message||"unknown error")}
+ finally{button.disabled=false;button.textContent="Build full lesson"}
 }
 function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
 function calcClear(){document.getElementById("calcDisplay").value="";document.getElementById("calcStatus").textContent="Cleared."}
