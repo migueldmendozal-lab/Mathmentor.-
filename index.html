@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor 4.0 — Adaptive Math Learning Studio</title>
+<title>MathMentor v4.7 — Built-in Specialist Tutors</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -774,6 +774,8 @@ main{max-width:1450px;padding-top:38px;padding-bottom:100px}
 .lesson-text{line-height:1.85}
 .lesson-ai-box{border-radius:17px;border-color:rgba(133,180,228,.20)}
 .lesson-ai-output{border-radius:12px}
+.mm-specialist-picker{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:16px 0 8px;padding:14px 16px;border:1px solid rgba(102,221,245,.2);border-radius:15px;background:rgba(16,39,67,.58)}.mm-specialist-picker label{font-size:12px;font-weight:800;color:var(--cyan);letter-spacing:.04em}.mm-specialist-picker select{width:100%;min-height:46px;padding:10px 13px;border-radius:11px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}.mm-specialist-picker p{margin:0;color:var(--muted);font-size:11px;line-height:1.55}.tutor-model-chip{white-space:nowrap}
+body.light .mm-specialist-picker{background:#f2f7fd;border-color:#d5e4f2}body.light .mm-specialist-picker select{background:#fff;color:#15243c;border-color:#d5e0ef}
 .tutor-shell{border-radius:24px}
 .tutor-heading h1{letter-spacing:-.045em}
 .tutor-chat{
@@ -1108,12 +1110,13 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · LOCAL MATH MODEL</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · BUILT-IN SPECIALIST TUTORS</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
+<div class="mm-specialist-picker"><label for="tutorModelSelect">Choose your built-in tutor</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">Each option switches the local tutor's subject focus and topic routing. These are built-in specialist modes, not separately trained AI models.</p></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
 <div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">DeepMath 4.0 adapts explanations to your follow-up questions, preferred detail, and recent math topics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
+<p class="tutor-footnote">MathMentor v4.7 adapts explanations to your follow-up questions, preferred detail, and recent math topics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -2494,6 +2497,79 @@ function practiceFor(name){
  return p[name]||"Create one example using the formula above, then check each step.";
 }
 window.deepMathComplete=async function(prompt){return explain(prompt)};
+const MM_TUTOR_PROFILES={
+ "Mathematics":{icon:"∑",focus:"mathematics",hint:"Use mathematical definitions, formulas, worked calculations, and proof-aware explanations."},
+ "Physics":{icon:"⚛",focus:"physics",hint:"Connect physical concepts to models, quantities, SI units, equations, and dimensional checks."},
+ "Chemistry":{icon:"🧪",focus:"chemistry",hint:"Organize explanations around particles, bonding, reactions, equations, moles, and energy."},
+ "Biology":{icon:"🧬",focus:"biology",hint:"Explain biological systems from molecules and cells through organisms, populations, and ecosystems."},
+ "Computer Science":{icon:"💻",focus:"computer science",hint:"Use algorithms, pseudocode, data structures, complexity, and software concepts."},
+ "Information Technology":{icon:"🖥",focus:"information technology",hint:"Focus on practical computing systems, networks, administration, security, and troubleshooting concepts."},
+ "Engineering":{icon:"⚙",focus:"engineering",hint:"Frame problems with requirements, assumptions, models, units, constraints, and verification."},
+ "Statistics and Data Science":{icon:"📊",focus:"statistics and data science",hint:"Distinguish descriptive and inferential methods, assumptions, uncertainty, and interpretation."},
+ "Business and Economics":{icon:"📈",focus:"business and economics",hint:"Explain business decisions and economic models using definitions, assumptions, examples, and trade-offs."},
+ "Environmental Science":{icon:"🌱",focus:"environmental science",hint:"Connect environmental processes, ecosystems, human impacts, evidence, and sustainability."},
+ "Health and Medical Sciences":{icon:"🩺",focus:"health and medical sciences",hint:"Keep explanations educational and general; distinguish scientific principles from personal medical advice."},
+ "Astronomy and Space Science":{icon:"🔭",focus:"astronomy and space science",hint:"Explain astronomical scales, observations, physical mechanisms, and evidence."},
+ "Advanced Physics":{icon:"🪐",focus:"advanced physics",hint:"Use precise definitions, mathematical models, assumptions, and links to foundational physics."}
+};
+function selectedTutorSubject(){
+ const value=document.getElementById("tutorModelSelect")?.value||localStorage.getItem("mm_tutor_specialist_v47")||"auto";
+ if(value!=="auto"&&MM_TUTOR_PROFILES[value])return value;
+ return "auto";
+}
+function detectTutorSubject(question){
+ const q=cleanText(question);
+ const patterns=[
+  ["Physics",/\b(physics|force|velocity|acceleration|momentum|kinetic|potential energy|newton|gravity|wave|voltage|current|resistance|magnet|optics|thermodynamic)\b/],
+  ["Chemistry",/\b(chemistry|atom|molecule|mole|stoichiometry|bond|reaction|acid|base|ph|periodic table|oxidation|reduction)\b/],
+  ["Biology",/\b(biology|cell|dna|rna|gene|genetics|photosynthesis|respiration|organism|evolution|ecosystem|anatomy|physiology)\b/],
+  ["Computer Science",/\b(programming|algorithm|code|python|javascript|data structure|recursion|compiler|machine learning|computer science)\b/],
+  ["Information Technology",/\b(network|router|server|operating system|hardware|troubleshoot|database admin|cloud|cybersecurity|it support)\b/],
+  ["Engineering",/\b(engineering|circuit design|mechanical|civil|electrical|aerospace|fluid mechanics|control system|materials engineering)\b/],
+  ["Statistics and Data Science",/\b(statistics|probability|regression|standard deviation|variance|hypothesis|data science|sampling|confidence interval)\b/],
+  ["Business and Economics",/\b(business|economics|accounting|finance|marketing|supply and demand|microeconomics|macroeconomics|entrepreneur)\b/],
+  ["Environmental Science",/\b(environment|climate|pollution|biodiversity|conservation|sustainability|ecology|renewable energy)\b/],
+  ["Health and Medical Sciences",/\b(medical|health|anatomy|physiology|pharmacology|epidemiology|immunology|pathology|nutrition)\b/],
+  ["Astronomy and Space Science",/\b(astronomy|space|planet|star|galaxy|cosmology|black hole|orbit|exoplanet|telescope)\b/],
+  ["Advanced Physics",/\b(quantum field|relativity|lagrangian|hamiltonian|plasma physics|quantum mechanics|tensor|particle physics)\b/],
+  ["Mathematics",/\b(math|mathematics|algebra|calculus|derivative|integral|equation|fraction|geometry|trigonometry|matrix|theorem)\b/]
+ ];
+ for(const [subject,re] of patterns)if(re.test(q))return subject;
+ return "Mathematics";
+}
+function tutorTopicFor(subject,question){
+ const q=cleanText(question),names=subject==="Physics"?(window.mmPhysicsTopics||[]).map(x=>x.name):(topicTemplates[subject]||[]);
+ let best="",bestScore=0;
+ names.forEach(name=>{const key=cleanText(name);if(key&&q.includes(key)&&key.length>bestScore){best=name;bestScore=key.length}});
+ if(best)return best;
+ return names.find(name=>q.includes(cleanText(name))||cleanText(name).split(" ").some(word=>word.length>5&&q.includes(word)))||"";
+}
+function explainWithBuiltInTutor(question,history){
+ const chosen=selectedTutorSubject(),subject=chosen==="auto"?detectTutorSubject(question):chosen;
+ const profile=MM_TUTOR_PROFILES[subject]||MM_TUTOR_PROFILES.Mathematics;
+ const topic=tutorTopicFor(subject,question);
+ const base=adaptiveExplain(question,history);
+ const mathSupported=subject==="Mathematics"||subject==="Physics"||subject==="Advanced Physics";
+ if(mathSupported)return base;
+ if(topic){
+  const list=subject==="Physics"?(window.mmPhysicsTopics||[]).map(x=>x.name):(topicTemplates[subject]||[]);
+  const related=list.filter(name=>name!==topic).slice(0,5);
+  return subject+" specialist · "+topic+"\n\nLet's study this topic systematically.\n\n1. Core idea: define "+topic+" and identify the main question it helps answer.\n2. Key concepts: identify the important terms, components, processes, or variables.\n3. Method: state the assumptions, organize the given information, and follow the standard method used in "+profile.focus+".\n4. Check: verify definitions, units or evidence, and explain what the result means.\n\nRelated topics in this built-in course: "+(related.join(", ")||"Foundations and core concepts")+".\n\nSpecialist guidance: "+profile.hint+"\n\nNote: this local version includes the subject's topic catalog and structured study guidance, but it does not yet contain a fully detailed reference lesson for every topic. Ask a narrower question or share the exact exercise for the most useful explanation.";
+ }
+ return subject+" specialist\n\n"+profile.hint+"\n\nI can guide you through the "+subject+" course catalog and help structure a solution. Please name the exact concept or paste the exercise. This built-in tutor uses local topic matching and rules; it is not a separately trained generative model.";
+}
+document.getElementById("tutorModelSelect")?.addEventListener("change",event=>{
+ const value=event.target.value||"auto";
+ try{localStorage.setItem("mm_tutor_specialist_v47",value)}catch(error){}
+ const profile=MM_TUTOR_PROFILES[value];
+ const status=document.getElementById("deepMathStatusText");
+ if(status)status.textContent=value==="auto"?"Auto-detect is on. I'll choose a subject from your question.":(profile.icon+" "+value+" specialist selected — built-in local tutor mode.");
+});
+(function restoreTutorSpecialist(){
+ const select=document.getElementById("tutorModelSelect");if(!select)return;
+ let saved="auto";try{saved=localStorage.getItem("mm_tutor_specialist_v47")||"auto"}catch(error){}
+ if([...select.options].some(option=>option.value===saved))select.value=saved;
+})();
 window.sendTutorMessage=async function(){
  const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend");
  const question=input?.value.trim();if(!question||button.disabled)return;
@@ -2507,7 +2583,7 @@ window.sendTutorMessage=async function(){
  input.value="";updateTutorCounterV32();button.disabled=true;button.textContent="Working…";
  const thinking=appendTutorMessage("assistant","DeepMath is adapting to your question and chat…");
  try{
-  const answer=adaptiveExplain(question,tutorHistory);
+  const answer=explainWithBuiltInTutor(question,tutorHistory);
   thinking.remove();
   const replyTime=new Date().toISOString();
   currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt:replyTime,hasImage:false});
