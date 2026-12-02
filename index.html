@@ -2665,11 +2665,86 @@ function tutorTopicFor(subject,question){
  if(best)return best;
  return names.find(name=>q.includes(cleanText(name))||cleanText(name).split(" ").some(word=>word.length>5&&q.includes(word)))||"";
 }
+
+const MM_SUBJECT_KNOWLEDGE_V5={
+ "Chemistry":[
+  [/\b(atom|atomic structure|proton|neutron|electron)\b/,"Atomic structure","An atom has a small, dense nucleus containing protons and usually neutrons, with electrons occupying regions around it. The proton number defines the element; electrons determine much of its chemical behavior.","A neutral carbon atom has 6 protons and 6 electrons."],
+  [/\b(ionic bond|covalent bond|bonding)\b/,"Chemical bonding","Ionic bonding involves electrostatic attraction between oppositely charged ions. Covalent bonding involves atoms sharing pairs of electrons. The type of bonding helps explain melting point, conductivity, and structure.","Sodium chloride forms an ionic lattice; water contains covalent O–H bonds."],
+  [/\b(mole|molar mass|avogadro)\b/,"The mole","A mole is an amount of substance containing approximately 6.022 × 10²³ specified particles. Convert between mass and amount using n = m/M.","For 18 g of water (molar mass about 18 g/mol), n = 18/18 = 1 mol."],
+  [/\b(acid|base|ph)\b/,"Acids, bases and pH","In the Brønsted–Lowry model, an acid donates a proton and a base accepts one. For dilute aqueous solutions at 25 °C, pH = −log₁₀[H⁺].","A solution with [H⁺] = 1 × 10⁻³ mol/L has pH 3."]
+ ],
+ "Biology":[
+  [/\b(cell|organell|cell membrane|nucleus)\b/,"Cell structure","The cell is the basic structural and functional unit of life. The membrane controls exchange with the environment; the cytoplasm hosts many reactions; eukaryotic cells contain membrane-bound organelles.","Mitochondria are major sites of aerobic respiration in eukaryotic cells."],
+  [/\b(dna|gene|chromosome|genetic)\b/,"DNA and genes","DNA stores hereditary information in a sequence of nucleotides. A gene is a DNA region that contributes to a functional product, often a protein or functional RNA.","During transcription, a cell makes an RNA copy of a gene's information."],
+  [/\b(photosynthesis|chlorophyll)\b/,"Photosynthesis","Photosynthesis converts light energy into chemical energy. In plants, carbon dioxide and water are used to produce carbohydrates, with oxygen released as a by-product.","A simplified equation is 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂, using light energy."],
+  [/\b(natural selection|evolution|adaptation)\b/,"Evolution by natural selection","Natural selection occurs when heritable variations affect survival or reproduction, causing some traits to become more common across generations.","If an inherited trait improves reproduction in a particular environment, it may increase in frequency."]
+ ],
+ "Computer Science":[
+  [/\b(algorithm|pseudocode)\b/,"Algorithms","An algorithm is a finite, ordered set of steps for solving a problem. A good algorithm has clearly defined inputs, outputs, and behavior for relevant cases.","To find the largest item in a list, scan each item while keeping track of the largest seen so far."],
+  [/\b(variable|data type|type system)\b/,"Variables and data types","A variable names a value that a program can use or update. A data type describes what kind of value is stored and which operations are appropriate.","A variable named score might hold an integer, while a name variable holds text."],
+  [/\b(loop|iteration|for loop|while loop)\b/,"Loops and iteration","A loop repeats a block of instructions. A for loop commonly iterates over a known sequence; a while loop repeats while a condition remains true.","To total a list, initialize total to zero and add each item in a loop."],
+  [/\b(time complexity|big o|complexity)\b/,"Algorithmic complexity","Time complexity describes how an algorithm's work grows with input size. Big-O notation expresses an asymptotic upper growth rate, ignoring constant factors.","A single pass through n items is O(n); checking every pair is commonly O(n²)."]
+ ],
+ "Information Technology":[
+  [/\b(network|lan|wan|router|switch)\b/,"Computer networks","A network connects devices so they can exchange data and share resources. Switches commonly connect devices within a local network; routers forward traffic between networks.","A home router typically connects a local Wi-Fi network to an internet service."],
+  [/\b(ip address|ipv4|ipv6|dns)\b/,"IP addressing and DNS","IP addresses identify network interfaces for routing. DNS translates human-readable domain names into records such as IP addresses.","A browser can ask DNS for the address associated with a website's domain."],
+  [/\b(database|sql|relational)\b/,"Databases","A database organizes information for reliable storage and retrieval. Relational databases use tables, rows, keys, and queries to represent connected data.","A students table might use student_id as a primary key."],
+  [/\b(cybersecurity|phishing|encryption|malware)\b/,"Cybersecurity foundations","Cybersecurity protects systems and information through risk reduction, access control, updates, backups, and user awareness. Encryption helps keep data confidential when implemented correctly.","A phishing message may imitate a trusted service to trick someone into revealing credentials."]
+ ],
+ "Engineering":[
+  [/\b(stress|strain|young.?s modulus|elasticity)\b/,"Stress and strain","Normal stress is force per cross-sectional area, while strain is change in length divided by original length. In the linear elastic region, Young's modulus E = stress/strain.","A material with a larger Young's modulus is stiffer under comparable conditions."],
+  [/\b(circuit|ohm|resistor|voltage|current)\b/,"Basic electrical circuits","Current is the rate of charge flow. For an ohmic resistor at constant physical conditions, Ohm's law is V = IR.","A 6 Ω resistor with 12 V across it carries I = 12/6 = 2 A."],
+  [/\b(thermodynamic|heat engine|efficiency)\b/,"Thermodynamic efficiency","A heat engine converts part of the energy transferred from a hot source into useful work, rejecting the remainder to a cooler sink. Efficiency is useful output divided by input.","An engine delivering 200 J of work from 800 J of heat input has efficiency 25%."]
+ ],
+ "Statistics and Data Science":[
+  [/\b(mean|average|median|mode|range)\b/,"Descriptive statistics","The mean is the sum divided by the count; the median is the middle ordered value; the mode is the most frequent value; the range is maximum minus minimum.","For 2, 3, 3, 8 the mean is 4, median is 3, and mode is 3."],
+  [/\b(probability|independent event|conditional probability)\b/,"Probability","Probability measures uncertainty on a scale from 0 to 1. For equally likely outcomes, P(A) = favorable outcomes / total outcomes. Conditional probability uses information that another event occurred.","For a fair six-sided die, P(rolling an even number) = 3/6 = 1/2."],
+  [/\b(standard deviation|variance)\b/,"Variance and standard deviation","Variance measures the average squared spread around the mean; standard deviation is its square root and is expressed in the data's original units.","A larger standard deviation indicates values are more spread out around the mean."]
+ ],
+ "Business and Economics":[
+  [/\b(supply|demand|equilibrium)\b/,"Supply and demand","Demand describes how much buyers are willing and able to purchase at different prices; supply describes how much sellers are willing and able to offer. Their intersection is market equilibrium in the basic model.","If demand rises while supply stays fixed, the model predicts upward pressure on equilibrium price."],
+  [/\b(inflation|consumer price index|cpi)\b/,"Inflation","Inflation is a sustained increase in the general price level, reducing the purchasing power of money. Price indexes track changes in a representative basket over time.","If an index rises from 100 to 105, the measured increase is 5%."],
+  [/\b(opportunity cost|scarcity)\b/,"Opportunity cost","Opportunity cost is the value of the next-best alternative given up when a choice is made. It helps compare trade-offs when resources are limited.","Choosing to spend an hour studying means giving up the next-best use of that hour."]
+ ],
+ "Environmental Science":[
+  [/\b(ecosystem|food web|food chain)\b/,"Ecosystems","An ecosystem includes organisms and the physical environment interacting through energy flow and nutrient cycling. Food webs show connected feeding relationships.","Plants capture energy, herbivores consume plants, and decomposers recycle nutrients."],
+  [/\b(climate change|greenhouse effect|global warming)\b/,"Climate and the greenhouse effect","Greenhouse gases absorb and re-emit infrared radiation, warming the lower atmosphere and surface. Human activities have increased concentrations of several greenhouse gases.","Carbon dioxide from fossil-fuel use is a major contributor to modern human-caused warming."],
+  [/\b(biodiversity|conservation)\b/,"Biodiversity","Biodiversity includes variation within species, between species, and among ecosystems. Habitat protection and sustainable resource management can help conserve it.","A diverse habitat can support many species and ecological interactions."]
+ ],
+ "Health and Medical Sciences":[
+  [/\b(homeostasis|negative feedback)\b/,"Homeostasis","Homeostasis is the regulation of internal conditions within ranges compatible with normal function. Negative feedback counteracts a change from a regulated range.","Body temperature regulation uses responses that help return temperature toward its normal range."],
+  [/\b(immune system|immunity|antibody)\b/,"The immune system","The immune system includes barriers, innate defenses, and adaptive responses. Antibodies are proteins made by certain immune cells that bind specific targets.","Vaccination trains immune memory without requiring a person to experience the disease itself."],
+  [/\b(heart|circulation|blood pressure)\b/,"The circulatory system","The cardiovascular system uses the heart and blood vessels to move blood, delivering oxygen and nutrients and carrying away waste products.","Arteries carry blood away from the heart; veins return blood toward it."]
+ ],
+ "Astronomy and Space Science":[
+  [/\b(star|stellar|nuclear fusion)\b/,"Stars","Stars are self-gravitating objects whose energy is produced mainly by nuclear fusion during much of their lives. Their mass strongly influences their temperature, lifetime, and evolution.","The Sun produces energy mainly by fusing hydrogen into helium in its core."],
+  [/\b(galaxy|milky way)\b/,"Galaxies","A galaxy is a gravitationally bound system of stars, gas, dust, dark matter, and other components. Galaxies vary in size and structure.","The Milky Way is a barred spiral galaxy containing our Solar System."],
+  [/\b(orbit|kepler)\b/,"Orbital motion","An orbit is the path of an object moving under gravity. In a simple two-body model, Kepler's laws describe elliptical orbits and how orbital periods relate to orbital size.","Planets orbit the Sun on paths that are close to ellipses."]
+ ],
+ "Advanced Physics":[
+  [/\b(special relativity|time dilation|length contraction)\b/,"Special relativity","Special relativity is based on the principle that physical laws are the same in inertial frames and that the speed of light in vacuum is invariant. It leads to effects such as time dilation.","The Lorentz factor is γ = 1/√(1 − v²/c²)."],
+  [/\b(quantum mechanics|wavefunction|uncertainty principle)\b/,"Quantum mechanics","Quantum mechanics describes physical systems using states and probabilities. The uncertainty principle limits how precisely certain pairs of observables, such as position and momentum, can be simultaneously specified.","For position and momentum, ΔxΔp ≥ ℏ/2."],
+  [/\b(particle physics|standard model|quark|lepton)\b/,"The Standard Model","The Standard Model describes known elementary particles and three fundamental interactions: electromagnetic, weak, and strong. Gravity is not included in the model.","Quarks combine to form hadrons such as protons and neutrons."]
+ ]
+};
+function subjectKnowledgeAnswerV5(subject,question){
+ const entries=MM_SUBJECT_KNOWLEDGE_V5[subject]||[];
+ const q=cleanText(question);
+ for(const [pattern,title,body,example] of entries){
+  if(pattern.test(q)){
+   return subject+" specialist · "+title+"\n\n"+body+"\n\nExample: "+example+"\n\nCheck your understanding: Can you explain the key idea in your own words and identify one assumption or limitation?";
+  }
+ }
+ return null;
+}
+
 function explainWithBuiltInTutor(question,history){
  const chosen=selectedTutorSubject(),subject=chosen==="auto"?detectTutorSubject(question):chosen;
  const profile=MM_TUTOR_PROFILES[subject]||MM_TUTOR_PROFILES.Mathematics;
  const topic=tutorTopicFor(subject,question);
  const base=adaptiveExplain(question,history);
+ const specialistKnowledge=subjectKnowledgeAnswerV5(subject,question);
+ if(specialistKnowledge)return specialistKnowledge;
  const mathSupported=subject==="Mathematics"||subject==="Physics"||subject==="Advanced Physics";
  if(mathSupported)return base;
  if(topic){
