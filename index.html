@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor v5 — Adaptive Learning Studio</title>
+<title>MathMentor v6 — Adaptive Learning Studio</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -1005,7 +1005,7 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <body>
 <header class="app-header">
  <div class="brand-lockup">
-  <div class="logo">Math<span>Mentor</span><small class="brand-version">5.0</small></div>
+  <div class="logo">Math<span>Mentor</span><small class="brand-version">6.0</small></div>
   <span class="brand-caption">A smarter way to learn</span>
  </div>
  <nav class="main-nav" aria-label="Main navigation">
@@ -1140,7 +1140,7 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
 <div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">MathMentor v5 adapts to your subject, follow-ups, and preferred explanation style. New local tools include polynomial calculus, simultaneous equations, and statistics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
+<p class="tutor-footnote">MathMentor v6 adapts to your subject, follow-ups, and preferred explanation style. Expanded local tools include symbolic derivatives, numerical definite integrals, broader equation solving, unit conversion, geometry, sequences, fractions, and statistics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -2524,9 +2524,318 @@ function statisticsAnswerV5(question){
  return "Data: "+values.join(", ")+"\n\n"+(kind==="mean"||kind==="average"?"Mean = sum ÷ number of values = "+fmt(sum)+" ÷ "+values.length:kind==="median"?"Order the data: "+sorted.join(", ")+". The middle value is "+fmt(median):kind==="range"?"Range = largest − smallest = "+fmt(sorted.at(-1))+" − "+fmt(sorted[0]):"The mode is the value (or values) that appears most often.")+"\n\nAnswer: "+(typeof answer==="number"?fmt(answer):answer)+".";
 }
 
+
+/* MathMentor v6 — expanded deterministic mathematics reasoning engine.
+   Everything runs in this page. No API, backend, model download, or key is used. */
+function mathValueV6(expression,scope){
+ const source=String(expression||"").replace(/[−–]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/√\s*(\d+(?:\.\d+)?)/g,"sqrt($1)").replace(/(\d)(x\b)/gi,"$1*$2").trim();
+ if(!source||source.length>180||!/^[0-9A-Za-z_+\-*/^().,%!\s,]+$/.test(source)||!window.math||typeof window.math.evaluate!=="function")return null;
+ const names=source.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["pi","e","x","y","sqrt","cbrt","abs","sign","sin","cos","tan","asin","acos","atan","atan2","sinh","cosh","tanh","asinh","acosh","atanh","sec","csc","cot","log","log10","ln","exp","round","floor","ceil","trunc","min","max","pow","factorial","combinations","permutations"]);
+ if(names.some(name=>!allowed.has(name)))return null;
+ try{
+  const value=window.math.evaluate(source,scope||{});
+  return typeof value==="number"&&Number.isFinite(value)?value:null;
+ }catch(error){return null}
+}
+function mathExpressionV6(raw){
+ let expression=String(raw||"").trim();
+ expression=expression.replace(/^(?:please\s+)?(?:find\s+the\s+derivative\s+of|differentiate|derive|derivative\s+of|d\/dx|integrate|find\s+the\s+integral\s+of|find\s+the\s+antiderivative\s+of|antiderivative\s+of|integral\s+of|calculate|evaluate|compute)\s*/i,"");
+ expression=expression.replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i,"").replace(/[?]+$/,"").trim();
+ return expression;
+}
+function fractionGcdV6(a,b){
+ a=Math.abs(Math.trunc(a));b=Math.abs(Math.trunc(b));
+ while(b){const r=a%b;a=b;b=r}
+ return a||1;
+}
+function fractionTextV6(n,d){
+ if(d<0){n=-n;d=-d}
+ const g=fractionGcdV6(n,d);return (n/g)+"/"+(d/g);
+}
+function fractionArithmeticV6(q){
+ const m=String(q).match(/(-?\d+)\s*\/\s*(\d+)\s*([+*-]|÷)\s*(-?\d+)\s*\/\s*(\d+)/);
+ if(!m)return null;
+ const a=Number(m[1]),b=Number(m[2]),op=m[3],c=Number(m[4]),d=Number(m[5]);
+ if(!b||!d)return "A fraction's denominator cannot be zero.";
+ let n,den;
+ if(op==="+"){n=a*d+c*b;den=b*d}
+ else if(op==="-"){n=a*d-c*b;den=b*d}
+ else if(op==="*"){n=a*c;den=b*d}
+ else {if(c===0)return "Division by zero is undefined.";n=a*d;den=b*c}
+ return "Fraction calculation\n\n"+fractionTextV6(a,b)+" "+op+" "+fractionTextV6(c,d)+"\n"+
+  (op==="+"||op==="-"?"Use a common denominator, then "+(op==="+"?"add":"subtract")+" the numerators.":op==="*"?"Multiply numerators and denominators.":"Multiply by the reciprocal of the second fraction.")+
+  "\n\nAnswer: "+fractionTextV6(n,den)+" = "+fmt(n/den)+".";
+}
+function linearCoefficientsV6(expression){
+ let source=String(expression||"").replace(/\s+/g,"").replace(/\*/g,"").replace(/−/g,"-").replace(/-/g,"+-").replace(/^\+/,"");
+ if(!source)return null;
+ const parts=source.match(/[+-]?[^+-]+/g);if(!parts)return null;
+ let a=0,b=0;
+ for(const part of parts){
+  const m=part.match(/^([+-]?)(?:(\d+(?:\.\d*)?|\.\d+))?(x)?$/i);
+  if(!m)return null;
+  const sign=m[1]==="-"?-1:1,value=m[2]?Number(m[2]):(m[3]?1:0);
+  if(m[3])a+=sign*value;else b+=sign*value;
+ }
+ return {a,b};
+}
+function solveLinearEquationV6(raw){
+ const q=String(raw||"").replace(/[−–]/g,"-");
+ if(!/\b(solve|find\s+x|solve\s+for\s+x)\b/i.test(q)||!q.includes("="))return null;
+ const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+x)\b\s*[:：]?\s*/i,"");
+ const sides=equation.split("=");if(sides.length!==2)return null;
+ const L=linearCoefficientsV6(sides[0]),R=linearCoefficientsV6(sides[1]);if(!L||!R)return null;
+ const coefficient=L.a-R.a,constant=R.b-L.b;
+ if(Math.abs(coefficient)<1e-12){
+  return Math.abs(constant)<1e-12?"Both sides are equivalent, so every real value of x is a solution.":"There is no solution: the variable terms cancel, leaving a false statement.";
+ }
+ const x=constant/coefficient;
+ return "Linear equation — solve for x\n\nOriginal: "+sides[0].trim()+" = "+sides[1].trim()+
+  "\n1. Collect x-terms on the left: "+fmt(coefficient)+"x = "+fmt(constant)+"."+
+  "\n2. Divide both sides by "+fmt(coefficient)+"."+
+  "\n\nAnswer: x = "+fmt(x)+
+  "\n\nCheck: substitute x = "+fmt(x)+" into the original equation; both sides evaluate to "+fmt(L.a*x+L.b)+".";
+}
+function polynomialCoefficientsV6(expression){
+ const terms=polynomialTermsV5(String(expression||"").replace(/\*/g,""));
+ if(!terms)return null;
+ const coeff=[0,0,0];
+ for(const term of terms){if(term.p>2)return null;coeff[term.p]+=term.c}
+ return coeff;
+}
+function solveQuadraticEquationV6(raw){
+ const q=String(raw||"").replace(/[−–]/g,"-");
+ if(!/\b(solve|find\s+roots?|factor)\b/i.test(q)||!q.includes("="))return null;
+ const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|factor)\b\s*[:：]?\s*/i,"");
+ const sides=equation.split("=");if(sides.length!==2)return null;
+ const L=polynomialCoefficientsV6(sides[0]),R=polynomialCoefficientsV6(sides[1]);if(!L||!R)return null;
+ const c=[L[0]-R[0],L[1]-R[1],L[2]-R[2]];
+ const [C,B,A]=c;
+ if(Math.abs(A)<1e-12)return null;
+ const D=B*B-4*A*C;
+ if(D<0){
+  const real=-B/(2*A),imag=Math.sqrt(-D)/(2*Math.abs(A));
+  return "Quadratic equation\n\nStandard form: "+fmt(A)+"x² + "+fmt(B)+"x + "+fmt(C)+" = 0"+
+   "\nDiscriminant: Δ = b² − 4ac = "+fmt(D)+
+   "\nBecause Δ is negative, there are no real roots."+
+   "\n\nComplex roots: x = "+fmt(real)+" ± "+fmt(imag)+"i.";
+ }
+ const root1=(-B+Math.sqrt(D))/(2*A),root2=(-B-Math.sqrt(D))/(2*A);
+ return "Quadratic equation — quadratic formula\n\nStandard form: "+fmt(A)+"x² + "+fmt(B)+"x + "+fmt(C)+" = 0"+
+  "\nCoefficients: a = "+fmt(A)+", b = "+fmt(B)+", c = "+fmt(C)+
+  "\nDiscriminant: Δ = b² − 4ac = "+fmt(D)+
+  "\nSubstitute: x = (−b ± √Δ)/(2a)"+
+  "\n\nAnswer: x = "+fmt(root1)+(Math.abs(root1-root2)>1e-10?" or x = "+fmt(root2):" (a repeated root)")+
+  "\n\nCheck: each root makes the original equation equal on both sides.";
+}
+function solveInequalityV6(raw){
+ const q=String(raw||"").replace(/[−–]/g,"-");
+ if(!/\b(solve|solve\s+for\s+x)\b/i.test(q))return null;
+ const clean=q.replace(/^.*?\bsolve(?:\s+for\s+x)?\b\s*[:：]?\s*/i,"");
+ const m=clean.match(/^(.+?)\s*(<=|>=|<|>|≤|≥)\s*(.+?)\s*[?.]*$/);
+ if(!m)return null;
+ const L=linearCoefficientsV6(m[1]),R=linearCoefficientsV6(m[3]);if(!L||!R)return null;
+ let a=L.a-R.a,b=R.b-L.b,op=m[2].replace("≤","<=").replace("≥",">=");
+ if(Math.abs(a)<1e-12)return ((op==="<"||op==="<=")?0<b:0>b)?"The inequality is true for every real x.":"The inequality has no solution.";
+ let reverse=false;if(a<0){a=-a;b=-b;reverse=true}
+ const symbol=reverse?({ "<":" >", "<=":" >=", ">":" <", ">=":" <="}[op]||op):op;
+ const boundary=b/a;
+ return "Solve the inequality\n\n"+m[1].trim()+" "+op+" "+m[3].trim()+
+  "\n1. Collect the x-terms on one side and constants on the other."+
+  "\n2. Divide by the coefficient of x. "+(reverse?"Because we divided by a negative number, reverse the inequality sign.":"")+
+  "\n\nAnswer: x "+symbol+" "+fmt(boundary)+".";
+}
+function evaluateBoundV6(value){
+ const v=String(value||"").trim();
+ if(/^[-+]?\d+(?:\.\d+)?$/.test(v))return Number(v);
+ if(/^[-+]?pi$/i.test(v))return (v.startsWith("-")?-1:1)*Math.PI;
+ if(/^[-+]?\d+(?:\.\d+)?\s*\*?\s*pi$/i.test(v))return Number(v.replace(/pi/i,"").replace("*","").replace(/\s/g,"")||"1")*Math.PI;
+ return mathValueV6(v,{});
+}
+function definiteIntegralV6(raw){
+ const q=String(raw||"").trim();
+ const m=q.match(/(?:integrate|definite\s+integral\s+of|evaluate\s+(?:the\s+)?integral\s+of)\s+(.+?)\s+from\s+([+-]?(?:\d+(?:\.\d+)?|pi))\s+to\s+([+-]?(?:\d+(?:\.\d+)?|pi))/i);
+ if(!m)return null;
+ const expression=mathExpressionV6(m[1]),a=evaluateBoundV6(m[2]),b=evaluateBoundV6(m[3]);
+ if(a===null||b===null||a===b)return a===b?"The definite integral is 0 because the lower and upper limits are equal.":null;
+ const n=1000,h=(b-a)/n;let sum=mathValueV6(expression,{x:a})+mathValueV6(expression,{x:b});
+ if(sum===null)return "I couldn't safely evaluate that integrand. Try a standard expression such as x^2, sin(x), cos(x), or exp(x).";
+ for(let i=1;i<n;i++){const y=mathValueV6(expression,{x:a+i*h});if(y===null)return "I couldn't evaluate the integrand over the full interval. Check for undefined points or unsupported functions.";sum+=(i%2?4:2)*y}
+ const result=sum*h/3;
+ return "Definite integral of "+expression+"\n\nLimits: x = "+m[2]+" to x = "+m[3]+
+  "\nMethod: Simpson's rule with 1,000 subintervals."+
+  "\nThis approximates the signed area between the curve and the x-axis over the interval."+
+  "\n\nAnswer: ∫["+m[2]+", "+m[3]+"] "+expression+" dx ≈ "+fmt(result)+
+  "\n\nNote: this is a numerical approximation; the exact value may be simpler when an antiderivative is known.";
+}
+function symbolicDerivativeV6(raw){
+ const q=String(raw||"");
+ if(!/\b(differentiate|derivative|derive|d\/dx)\b/i.test(q))return null;
+ if(!window.math||typeof window.math.derivative!=="function")return null;
+ const expression=mathExpressionV6(q).replace(/\s+at\s+x\s*=.*$/i,"").replace(/^\s*of\s+/i,"").trim();
+ if(!expression||!mathValueV6(expression,{x:1})) {
+  // A valid expression may evaluate to zero at x=1; validate it independently below.
+  if(!expression)return null;
+ }
+ const safe=expression.replace(/(\d)(x\b)/gi,"$1*$2");
+ if(!/^[0-9A-Za-z_+\-*/^().,%!\s,]+$/.test(safe))return null;
+ const names=safe.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["pi","e","x","sqrt","cbrt","abs","sin","cos","tan","asin","acos","atan","sinh","cosh","tanh","log","log10","ln","exp"]);
+ if(names.some(n=>!allowed.has(n)))return null;
+ try{
+  const derivative=window.math.derivative(safe,"x");
+  const simplified=window.math.simplify?window.math.simplify(derivative).toString():derivative.toString();
+  const at=q.match(/\bat\s+x\s*=\s*([+-]?\d+(?:\.\d+)?)/i);
+  let result="Differentiate "+expression+"\n\nUse symbolic differentiation with respect to x.";
+  if(at){
+   const point=Number(at[1]),value=mathValueV6(simplified,{x:point});
+   result+="\nDerivative: f'(x) = "+simplified+"\nAt x = "+fmt(point)+", f'(x) = "+(value===null?"could not be evaluated":fmt(value))+".";
+  }else result+="\n\nAnswer: f'(x) = "+simplified+".";
+  return result+"\n\nCheck the result by reviewing the differentiation rule used for each term or function.";
+ }catch(error){return null}
+}
+function numericRootV6(raw){
+ const q=String(raw||"").replace(/[−–]/g,"-");
+ if(!/\b(solve|find\s+roots?|root\s+of)\b/i.test(q)||!q.includes("="))return null;
+ const clean=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|root\s+of)\b\s*[:：]?\s*/i,"");
+ const sides=clean.split("=");if(sides.length!==2)return null;
+ const expression="("+sides[0]+")-("+sides[1]+")";
+ const safe=expression.replace(/(\d)(x\b)/gi,"$1*$2");
+ if(!/^[0-9A-Za-z_+\-*/^().,%!\s,]+$/.test(safe))return null;
+ const names=safe.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["pi","e","x","sqrt","cbrt","abs","sin","cos","tan","asin","acos","atan","log","log10","ln","exp"]);
+ if(names.some(n=>!allowed.has(n)))return null;
+ const fn=x=>mathValueV6(safe,{x});
+ const roots=[],lo=-100,hi=100,steps=2000,dx=(hi-lo)/steps;
+ let prevX=lo,prevY=fn(prevX);
+ for(let i=1;i<=steps;i++){
+  const x=lo+i*dx,y=fn(x);
+  if(y!==null&&Math.abs(y)<1e-7)roots.push(x);
+  if(prevY!==null&&y!==null&&prevY*y<0){
+   let left=prevX,right=x,fl=prevY;
+   for(let j=0;j<55;j++){const mid=(left+right)/2,fm=fn(mid);if(fm===null)break;if(Math.abs(fm)<1e-12){left=right=mid;break}if(fl*fm<=0)right=mid;else{left=mid;fl=fm}}
+   roots.push((left+right)/2);
+  }
+  prevX=x;prevY=y;
+ }
+ const unique=roots.sort((a,b)=>a-b).filter((v,i,a)=>i===0||Math.abs(v-a[i-1])>1e-4);
+ if(!unique.length)return "I couldn't locate a real root in the search interval −100 to 100. The equation may have no real roots, may have a repeated root, or may need a different numerical method.";
+ return "Numerical equation solver\n\nEquation: "+sides[0].trim()+" = "+sides[1].trim()+
+  "\nI searched x from −100 to 100 and refined sign-change intervals by bisection."+
+  "\n\nApproximate real root"+(unique.length>1?"s":"")+": "+unique.map(x=>fmt(x)).join(", ")+
+  "\n\nNumerical roots are approximations. Substitute each value into the original equation to verify the residual is close to zero.";
+}
+function unitConversionV6(raw){
+ const m=String(raw||"").match(/\bconvert\s+(-?\d+(?:\.\d+)?)\s*([a-z°]+)\s+to\s+([a-z°]+)\b/i);
+ if(!m)return null;
+ const value=Number(m[1]),from=m[2].toLowerCase(),to=m[3].toLowerCase();
+ const groups={
+  length:{mm:.001,cm:.01,m:1,km:1000,in:.0254,ft:.3048,inch:.0254,inches:.0254,feet:.3048},
+  mass:{mg:.000001,g:.001,kg:1,tonne:1000,lb:.45359237,oz:.028349523125},
+  time:{ms:.001,s:1,sec:1,min:60,hr:3600,h:3600,day:86400},
+  volume:{ml:.001,l:1,litre:1,liters:1,cm3:.001,m3:1000,gallon:3.785411784}
+ };
+ for(const [kind,units] of Object.entries(groups)){
+  if(units[from]!==undefined&&units[to]!==undefined){
+   const answer=value*units[from]/units[to];
+   return "Unit conversion ("+kind+")\n\n"+fmt(value)+" "+from+" × ("+from+" to base unit) ÷ ("+to+" to base unit)\n\nAnswer: "+fmt(answer)+" "+to+".";
+  }
+ }
+ const temp=["c","°c","celsius","f","°f","fahrenheit","k","kelvin"];
+ if(temp.includes(from)&&temp.includes(to)){
+  let c=from.includes("f")?(value-32)*5/9:from==="k"||from==="kelvin"?value-273.15:value;
+  let answer=to.includes("f")?c*9/5+32:to==="k"||to==="kelvin"?c+273.15:c;
+  return "Temperature conversion\n\nConvert "+value+" "+from+" to Celsius first, then to the target scale.\n\nAnswer: "+fmt(answer)+" "+to+".";
+ }
+ return "I don't yet have a conversion rule for "+from+" to "+to+". Try common units such as cm to m, km to mi, g to kg, minutes to seconds, or °C to °F.";
+}
+function geometryAnswerV6(raw){
+ const q=String(raw||"").toLowerCase();
+ let m=q.match(/\b(area|circumference)\s+(?:of\s+)?(?:a\s+)?circle\b[\s\S]*?\bradius\s*[:=]?\s*(-?\d+(?:\.\d+)?)/);
+ if(m){
+  const r=Number(m[2]);if(r<0)return "A radius cannot be negative.";
+  const value=m[1]==="area"?Math.PI*r*r:2*Math.PI*r;
+  return "Circle "+m[1]+"\n\nRadius: r = "+r+"\nFormula: "+(m[1]==="area"?"A = πr²":"C = 2πr")+
+   "\nSubstitute: "+(m[1]==="area"?"π × "+r+"²":"2π × "+r)+
+   "\n\nAnswer: "+fmt(value)+" units"+(m[1]==="area"?"².":".");
+ }
+ m=q.match(/\b(area|perimeter)\s+(?:of\s+)?(?:a\s+)?rectangle\b[\s\S]*?\blength\s*[:=]?\s*(-?\d+(?:\.\d+)?)[\s,;]+(?:and\s+)?(?:width|w)\s*[:=]?\s*(-?\d+(?:\.\d+)?)/);
+ if(m){
+  const l=Number(m[2]),w=Number(m[3]);if(l<0||w<0)return "Rectangle dimensions cannot be negative.";
+  const value=m[1]==="area"?l*w:2*(l+w);
+  return "Rectangle "+m[1]+"\n\nFormula: "+(m[1]==="area"?"A = length × width":"P = 2(length + width)")+
+   "\nSubstitute: "+(m[1]==="area"?l+" × "+w:"2("+l+" + "+w+")")+
+   "\n\nAnswer: "+fmt(value)+" units"+(m[1]==="area"?"².":".");
+ }
+ m=q.match(/\b(?:pythagorean|hypotenuse)\b[\s\S]*?\b(?:legs?|a)\s*[:=]?\s*(-?\d+(?:\.\d+)?)[\s,;]+(?:and\s+)?(?:leg|b)\s*[:=]?\s*(-?\d+(?:\.\d+)?)/);
+ if(m){
+  const a=Number(m[1]),b=Number(m[2]);if(a<0||b<0)return "Triangle side lengths cannot be negative.";
+  return "Pythagorean theorem\n\nFor a right triangle, c² = a² + b².\nSubstitute: c = √("+a+"² + "+b+"²).\n\nHypotenuse: c = "+fmt(Math.hypot(a,b))+".";
+ }
+ return null;
+}
+function sequenceAnswerV6(raw){
+ const q=String(raw||"");
+ if(!/\b(sequence|next\s+term|nth\s+term|arithmetic\s+progression|geometric\s+progression)\b/i.test(q))return null;
+ const m=q.match(/(-?\d+(?:\.\d+)?(?:\s*[,;]\s*-?\d+(?:\.\d+)?){2,})/);
+ if(!m)return null;
+ const values=m[1].split(/[,;]/).map(v=>Number(v.trim()));
+ const diffs=values.slice(1).map((v,i)=>v-values[i]);
+ if(diffs.every(v=>Math.abs(v-diffs[0])<1e-9)){
+  const d=diffs[0],next=values[values.length-1]+d,n=values.length+1,a1=values[0];
+  return "Arithmetic sequence\n\nTerms: "+values.join(", ")+
+   "\nCommon difference: d = "+fmt(d)+
+   "\nNth-term formula: aₙ = a₁ + (n − 1)d = "+fmt(a1)+" + (n − 1)("+fmt(d)+")"+
+   "\n\nNext term: "+fmt(next)+".";
+ }
+ const ratios=values.slice(1).map((v,i)=>values[i]===0?NaN:v/values[i]);
+ if(ratios.every(v=>Number.isFinite(v)&&Math.abs(v-ratios[0])<1e-9)){
+  const r=ratios[0],next=values.at(-1)*r;
+  return "Geometric sequence\n\nTerms: "+values.join(", ")+
+   "\nCommon ratio: r = "+fmt(r)+
+   "\nNth-term formula: aₙ = a₁rⁿ⁻¹ = "+fmt(values[0])+"("+fmt(r)+")ⁿ⁻¹"+
+   "\n\nNext term: "+fmt(next)+".";
+ }
+ return "The listed terms do not have a constant difference or a constant ratio, so they are not arithmetic or geometric sequences. There may be another pattern; share more terms or the rule.";
+}
+function advancedStatisticsV6(raw){
+ const q=String(raw||"");
+ const m=q.match(/\b(variance|standard\s+deviation|population\s+variance|population\s+standard\s+deviation)\b[\s\S]*?((?:-?\d+(?:\.\d+)?\s*[,;]\s*)+-?\d+(?:\.\d+)?)/i);
+ if(!m)return null;
+ const values=m[2].split(/[,;]/).map(Number);if(!values.length||values.some(v=>!Number.isFinite(v)))return null;
+ const mean=values.reduce((a,b)=>a+b,0)/values.length;
+ const pop=values.reduce((a,b)=>a+(b-mean)**2,0)/values.length;
+ const sample=values.length>1?pop*values.length/(values.length-1):null;
+ const sd=Math.sqrt(pop),sampleSd=sample===null?null:Math.sqrt(sample);
+ const isSd=/standard\s+deviation/i.test(m[1]);
+ return "Spread of a data set\n\nData: "+values.join(", ")+
+  "\nMean: "+fmt(mean)+
+  "\nPopulation variance: σ² = Σ(x − μ)²/N = "+fmt(pop)+
+  "\nPopulation standard deviation: σ = √σ² = "+fmt(sd)+
+  (values.length>1?"\nSample variance: s² = Σ(x − x̄)²/(n − 1) = "+fmt(sample)+"\nSample standard deviation: s = "+fmt(sampleSd):"")+
+  "\n\n"+(isSd?"Population SD: "+fmt(sd)+(sampleSd===null?"":"; sample SD: "+fmt(sampleSd))+".":"Population variance: "+fmt(pop)+(sample===null?"":"; sample variance: "+fmt(sample))+".")+
+  "\n\nUse population formulas when the data are the full population; use sample formulas when estimating spread in a larger population.";
+}
+function deepMathReasonerV6(raw){
+ const q=String(raw||"");
+ const fraction=fractionArithmeticV6(q);if(fraction)return fraction;
+ const conversion=unitConversionV6(q);if(conversion)return conversion;
+ const geometry=geometryAnswerV6(q);if(geometry)return geometry;
+ const sequence=sequenceAnswerV6(q);if(sequence)return sequence;
+ const spread=advancedStatisticsV6(q);if(spread)return spread;
+ const integral=definiteIntegralV6(q);if(integral)return integral;
+ const derivative=symbolicDerivativeV6(q);if(derivative)return derivative;
+ const inequality=solveInequalityV6(q);if(inequality)return inequality;
+ const linear=solveLinearEquationV6(q);if(linear)return linear;
+ const quadratic=solveQuadraticEquationV6(q);if(quadratic)return quadratic;
+ const root=numericRootV6(q);if(root)return root;
+ return null;
+}
+
 function explain(q){
  const raw=String(q||"").trim(),t=cleanText(raw);
- const advanced=calculusAnswerV5(raw)||solveLinearSystemV5(raw)||statisticsAnswerV5(raw);
+ const advanced=calculusAnswerV5(raw)||deepMathReasonerV6(raw)||solveLinearSystemV5(raw)||statisticsAnswerV5(raw);
  if(advanced)return advanced;
  if(!t)return "Ask me a math or physics question. I can explain concepts, show formulas, and solve supported calculations step by step.";
  const physicsAnswer=solvePhysicsProblem(raw);if(physicsAnswer)return physicsAnswer;
