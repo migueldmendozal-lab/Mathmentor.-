@@ -3,4 +3,4 @@
  * Never place a service-role key in this file.
  */
 window.MATHMENTOR_SUPABASE_URL = "https://jsofoikmgfyznjndnlin.supabase.co";
-window.MATHMENTOR_SUPABASE_ANON_KEY = "";
+window.MATHMENTOR_SUPABASE_ANON_KEY = "sb_publishable_sGFvPBSpmTzNoSxTE0RCuQ_cr1He61q";
