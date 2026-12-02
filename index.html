@@ -126,6 +126,11 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
  .modes{grid-template-columns:1fr}
  header{padding:13px 4%}
 }
+
+.mm1m-specialist-reference{margin:20px 0;padding:17px;border:1px solid #4b9bb566;border-radius:13px;background:linear-gradient(135deg,#102d49aa,#152744aa)}
+.mm1m-specialist-reference h3{margin:5px 0 14px;color:var(--text);font-size:19px}
+.mm1m-specialist-reference h4{margin:15px 0 4px;color:var(--cyan);font-size:13px}
+.mm1m-specialist-reference p:not(.mm1m-kicker){margin:4px 0;color:var(--text);line-height:1.75;max-width:85ch}
 </style>
 
 <style>
@@ -4393,6 +4398,10 @@ const patternCount=Object.values(KB).reduce((n,rows)=>n+(Array.isArray(rows)?row
 window.mmDeepMathLocalEngineV6={version:"6.0",subjects:subjectCount,knowledgePatterns:patternCount,mode:"local-curated-adaptive",apiRequired:false};
 window.mmDeepMathLocalEngineV6.subjectNames=Object.keys(KB);
 window.mmDeepMathLocalEngineV6.hasKnowledge=(subject,question)=>!!bestEntry(subject,question);
+window.mmDeepMathLocalEngineV6.getKnowledge=(subject,question)=>{
+ const entry=bestEntry(subject,question);
+ return entry?{title:entry[1],core:entry[2],method:entry[3],misconception:entry[4],example:entry[5]||""}:null;
+};
 window.mmDeepMathLocalEngineV6.resolveSubject=question=>{
  let winner=null,score=0;
  for(const subject of Object.keys(KB)){
@@ -4414,6 +4423,55 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
 
 
 <script>
+
+ function subjectForCourseV1(course){
+  if(typeof MM_TUTOR_PROFILES!=="undefined"&&MM_TUTOR_PROFILES[course])return course;
+  if(/math|algebra|calculus|geometry|trigonometry|arithmetic|number theory|topology|set theory|discrete|optimization|numerical analysis|proof/i.test(course))return "Mathematics";
+  if(/statistics|probability|data science/i.test(course))return "Statistics and Data Science";
+  if(/business|economics|accounting|finance/i.test(course))return "Business and Economics";
+  return "Mathematics";
+ }
+ function appendSpecialistLessonBlockV1(container,entry){
+  if(!container||!entry)return false;
+  const block=document.createElement("section");block.className="mm1m-specialist-reference";
+  const label=document.createElement("p");label.className="mm1m-kicker";label.textContent="CURATED SUBJECT KNOWLEDGE";
+  const heading=document.createElement("h3");heading.textContent=entry.title;
+  block.append(label,heading);
+  const rows=[["Core concept",entry.core],["How to apply it",entry.method],["Common misunderstanding",entry.misconception],["Worked example",entry.example]];
+  rows.forEach(([title,text])=>{
+   if(!text)return;
+   const sub=document.createElement("h4");sub.textContent=title;
+   const paragraph=document.createElement("p");paragraph.textContent=text;
+   block.append(sub,paragraph);
+  });
+  container.append(block);return true;
+ }
+ const originalRenderLessonV1=window.renderLesson;
+ if(typeof originalRenderLessonV1==="function"){
+  window.renderLesson=function(){
+   originalRenderLessonV1();
+   const subject=subjectForCourseV1(curriculum[currentCourse][0]);
+   const entry=window.mmDeepMathLocalEngineV6?.getKnowledge?.(subject,currentTopic);
+   if(entry)appendSpecialistLessonBlockV1(document.getElementById("lessonContent"),entry);
+  };
+ }
+ const originalGenerateLessonV1=window.generateLessonAI;
+ if(typeof originalGenerateLessonV1==="function"){
+  window.generateLessonAI=function(){
+   const subject=subjectForCourseV1(curriculum[currentCourse][0]);
+   const topic=currentTopic;
+   const entry=window.mmDeepMathLocalEngineV6?.getKnowledge?.(subject,topic);
+   originalGenerateLessonV1();
+   if(entry){
+    const output=document.getElementById("lessonAIText");
+    if(appendSpecialistLessonBlockV1(output,entry)){
+     const status=document.getElementById("lessonAiStatus");
+     if(status)status.textContent+=" · Includes curated "+subject+" reference knowledge.";
+     if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([output]).catch(()=>{});
+    }
+   }
+  };
+ }
 /* MathMentor 1M runtime: working local tutor, subject routing, and measurable checks. */
 (function(){
  "use strict";
