@@ -151,6 +151,22 @@ def save_checkpoint(model, optimizer, step, val_loss, config, output_dir, rank, 
 
 def main():
     args = parse_args()
+    # Read and size-check the model before initializing CUDA/NCCL or allocating weights.
+    config, train_cfg = load_config(args.config, args.smoke_test)
+    estimated_parameters = (
+        (4 + 3 * config.mlp_ratio) * config.n_layers * config.d_model * config.d_model
+        + (2 * config.n_layers + 1) * config.d_model
+        + config.vocab_size * config.d_model
+        + (0 if config.tie_embeddings else config.vocab_size * config.d_model)
+    )
+    if estimated_parameters > 10_000_000_000 and not args.smoke_test:
+        raise RuntimeError(
+            f"Refusing to instantiate {estimated_parameters:,} parameters with this trainer. "
+            "It currently builds the full FP32 model before FSDP wrapping, so it is not safe "
+            "for 10B+ models. A meta-device/sharded initialization and distributed-checkpoint "
+            "implementation is required first. No model weights have been allocated."
+        )
+
     rank, local_rank, world_size, device = init_distributed()
     if world_size == 1 and not args.allow_single_process and not args.smoke_test:
         raise RuntimeError(
@@ -164,7 +180,6 @@ def main():
     torch.manual_seed(42)  # identical initial model shards on every FSDP rank
     random.seed(42 + rank)
     np_rng = np.random.default_rng(42 + rank)
-    config, train_cfg = load_config(args.config, args.smoke_test)
     if args.steps is not None:
         train_cfg["max_steps"] = args.steps
     if args.eval_every is not None:
