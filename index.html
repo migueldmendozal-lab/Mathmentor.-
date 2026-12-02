@@ -4429,9 +4429,6 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   const node=document.getElementById("deepMathStatusText");
   if(node)node.textContent=message;
  }
- function trimHistoryV1(){
-  if(Array.isArray(tutorHistory))tutorHistory=tutorHistory.slice(-16);
- }
  window.sendTutorMessage=async function(){
   if(tutorBusyV1)return;
   const input=document.getElementById("tutorInput");
@@ -4443,7 +4440,6 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   if(!currentTutorConversationV32){statusV1("The local conversation could not be initialized. Start a new chat and try again.");return;}
   const question=text||"Please help me understand the attached worksheet.";
   const imageData=attached?tutorImage.dataUrl:null;
-  const imageName=attached?tutorImage.name:"";
   tutorBusyV1=true;
   if(button){button.disabled=true;button.textContent="Thinking…";}
   if(input)input.value="";
@@ -4453,8 +4449,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   if(conversation.title==="New conversation"||!conversation.messages.length){
    conversation.title=question.replace(/\s+/g," ").slice(0,54)+(question.length>54?"…":"");
   }
-  const userMessage={role:"user",content:question,createdAt,hasImage:attached};
-  conversation.messages.push(userMessage);
+  conversation.messages.push({role:"user",content:question,createdAt,hasImage:attached});
   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("user",question,imageData,{createdAt,hasImage:attached});
   const previous=Array.isArray(tutorHistory)?tutorHistory.slice(-14):[];
   tutorHistory=[...previous,{role:"user",content:question}].slice(-16);
@@ -4469,11 +4464,11 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
     if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
     if(!answer&&typeof window.explain==="function")answer=window.explain(question);
    }catch(engineError){
-    answer="I hit a problem while processing that question. Try writing the exact equation or concept in a shorter form.\\n\\nTechnical detail: "+String(engineError?.message||engineError);
+    answer="I hit a problem while processing that question. Try writing the exact equation or concept in a shorter form.\n\nTechnical detail: "+String(engineError?.message||engineError);
    }
    answer=String(answer||"").trim();
    if(!answer)answer="I couldn't generate a reliable local explanation for that wording. Try giving the exact problem, naming the topic, or adding the values and units. The local engine only answers patterns and methods it recognizes.";
-   if(attached)answer+="\\n\\n**Worksheet photo note:** This browser-only tutor cannot visually read the attached image. Please type the question or describe the diagram and its labels so I can work from those details.";
+   if(attached)answer+="\n\n**Worksheet photo note:** This browser-only tutor cannot visually read the attached image. Please type the question or describe the diagram and its labels so I can work from those details.";
    const assistantTime=new Date().toISOString();
    conversation.messages.push({role:"assistant",content:answer,createdAt:assistantTime});
    conversation.messages=conversation.messages.slice(-60);
@@ -4518,8 +4513,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    ["Health science knowledge match",()=>!!engine.hasKnowledge?.("Health and Medical Sciences","Explain innate immunity")]
   ];
   const results=tests.map(([name,run])=>{try{return {name,pass:!!run()}}catch(error){return {name,pass:false,error:String(error?.message||error)}}});
-  const passed=results.filter(x=>x.pass).length;
-  const total=results.length;
+  const passed=results.filter(x=>x.pass).length,total=results.length;
   const put=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=String(value)};
   put("mm1mKnowledgeCount",engine.knowledgePatterns??"—");
   put("mm1mSubjectCount",engine.subjects??"—");
