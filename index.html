@@ -1073,8 +1073,8 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
   <div id="lessonContent" class="lesson-text" style="margin-top:20px"></div>
   <div class="lesson-ai-box">
    <strong>✨ Complete step-by-step lesson</strong>
-   <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation, worked example, common mistakes, and a short check-for-understanding.</p>
-   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build this lesson with AI</button>
+   <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation and worked example using DeepMath's built-in math rules.</p>
+   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build this lesson with DeepMath</button>
    <p id="lessonAiStatus" role="status"></p>
    <div id="lessonAIText" class="lesson-ai-output"></div>
   </div>
@@ -1098,9 +1098,9 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · LOCAL MATH MODEL</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. Get explanations and worked examples using a model running on your device.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Runs on your device</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
-<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">DeepMath is not loaded yet. Load the local model to start chatting.</span><button id="loadDeepMath" class="secondary" type="button" onclick="loadDeepMath()">Load DeepMath</button></div><p class="tutor-privacy-note">Runs on this device with WebGPU. The first setup downloads the model (about 400 MB); no API key or backend is used.</p>
+<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">DeepMath runs locally and can make mistakes. Check important calculations and ask for a clearer explanation whenever a step does not make sense.</p>
+<p class="tutor-footnote">DeepMath uses built-in mathematical rules, not a generative AI model. Check important calculations and include the exact problem for the clearest help.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -1675,7 +1675,7 @@ function generateLessonAI(){
  button.disabled=true;button.textContent="Building lesson…";status.textContent="DeepMath is preparing the lesson on this device…";output.textContent="";
  window.deepMathComplete(prompt).then(answer=>{output.textContent=answer;status.textContent="Lesson ready. Read the example, then try the practice problem."})
  .catch(error=>{status.textContent=error.message||"DeepMath could not build this lesson."})
- .finally(()=>{button.disabled=false;button.textContent="Build this lesson with AI"});
+ .finally(()=>{button.disabled=false;button.textContent="Build this lesson with DeepMath"});
 }
 function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
 function calcClear(){document.getElementById("calcDisplay").value="";document.getElementById("calcStatus").textContent="Cleared."}
@@ -2114,92 +2114,160 @@ renderTutorConversationListV32();
 
 </script>
 
-<script type="module">
-/* DeepMath: a real on-device language model. No inference backend or API key. */
-const DEEPMATH_MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-const DEEPMATH_SYSTEM="You are DeepMath, a careful and friendly mathematics tutor for school and university learners. Help with arithmetic, algebra, geometry, trigonometry, precalculus, calculus, statistics, probability, discrete mathematics, linear algebra, number theory, and mathematical proofs. Explain in clear steps. Define symbols. Show the method, not only the answer. Check arithmetic and signs before responding. For equations, preserve equivalence and mention domain restrictions. For word problems, identify known values, unknowns, formula, substitution, and units. For proofs, justify each important step. If a prompt is ambiguous, ask one short clarification instead of inventing missing information. If the learner asks for only the answer, be concise. If they ask to learn, teach gradually. Never pretend to have run a calculator or inspected a photo. If uncertain, say so clearly.";
-let deepMathEngine=null,deepMathLoading=null;
-const deepMathStatus=document.getElementById("deepMathStatus");
-const deepMathStatusText=document.getElementById("deepMathStatusText");
-const deepMathLoadButton=document.getElementById("loadDeepMath");
-function setDeepMathStatus(message,state=""){
- if(deepMathStatusText)deepMathStatusText.textContent=message;
- if(deepMathStatus)deepMathStatus.className="deepmath-status "+state;
+<script>
+/* DeepMath deterministic keyword-based mathematics engine.
+   No language model, AI API, inference server, or model download. */
+(function(){
+"use strict";
+const statusBox=document.getElementById("deepMathStatus");
+const statusText=document.getElementById("deepMathStatusText");
+const statusButton=document.getElementById("loadDeepMath");
+if(statusText)statusText.textContent="Ready. DeepMath uses built-in math rules and calculations. No model download needed.";
+if(statusBox)statusBox.classList.add("ready");
+if(statusButton){statusButton.textContent="Ready";statusButton.disabled=true;statusButton.setAttribute("aria-label","DeepMath is ready");}
+
+const topics=[
+{keys:["addition","add","sum","plus"],name:"Addition",body:"Addition combines quantities. Line up place values, add from right to left, and regroup when a column reaches 10.",example:"Example: 268 + 157. Ones: 8 + 7 = 15 (write 5, carry 1). Tens: 6 + 5 + 1 = 12 (write 2, carry 1). Hundreds: 2 + 1 + 1 = 4. Answer: 425."},
+{keys:["subtraction","subtract","minus","difference"],name:"Subtraction",body:"Subtraction finds the difference or the amount left. Align place values and regroup from the next column when needed.",example:"Example: 502 − 178. Regroup to get 4 hundreds, 9 tens, and 12 ones. Then 12−8=4, 9−7=2, 4−1=3. Answer: 324."},
+{keys:["multiplication","multiply","product","times"],name:"Multiplication",body:"Multiplication is repeated addition and scales one quantity by another. Use place value, the distributive property, or an area model.",example:"Example: 23 × 14 = 23 × (10 + 4) = 230 + 92 = 322."},
+{keys:["division","divide","quotient"],name:"Division",body:"Division splits a quantity into equal groups or asks how many groups fit. Check by multiplying quotient by divisor and adding any remainder.",example:"Example: 156 ÷ 12 = 13 because 12 × 13 = 156."},
+{keys:["fraction","fractions","numerator","denominator"],name:"Fractions",body:"A fraction a/b represents a parts of a whole divided into b equal parts (b cannot be zero). For addition and subtraction, use a common denominator. For multiplication, multiply numerators and denominators. For division, multiply by the reciprocal.",example:"Example: 1/3 + 1/4. The least common denominator is 12, so 4/12 + 3/12 = 7/12."},
+{keys:["percent","percentage","discount","increase","decrease"],name:"Percentages",body:"Percent means per hundred. Convert a percentage to a decimal by dividing by 100. Part = rate × whole. Percentage change = (change ÷ original) × 100%.",example:"Example: 15% of 240 = 0.15 × 240 = 36. A 20% discount on 500 is 100, so the sale price is 400."},
+{keys:["ratio","proportion","proportional"],name:"Ratios and proportions",body:"A ratio compares quantities. Equivalent ratios are made by multiplying or dividing every term by the same nonzero number. In a/b = c/d, cross multiplication gives ad = bc.",example:"Example: 3/5 = x/20. Cross multiply: 5x = 60, so x = 12."},
+{keys:["linear equation","solve for x","equation","algebra"],name:"Algebra and linear equations",body:"An equation says two expressions are equal. Keep it balanced by doing the same operation to both sides. Collect variable terms on one side and constants on the other.",example:"Example: 3x + 5 = 20. Subtract 5: 3x = 15. Divide by 3: x = 5."},
+{keys:["quadratic","parabola","polynomial"],name:"Quadratic equations",body:"A quadratic has the form ax² + bx + c = 0, where a ≠ 0. Solve by factoring, completing the square, or the quadratic formula x = (−b ± √(b²−4ac))/(2a). The discriminant D = b²−4ac tells the number of real roots.",example:"Example: x² − 5x + 6 = 0. Factor: (x−2)(x−3)=0, so x=2 or x=3."},
+{keys:["factor","factoring","factorise","factorize"],name:"Factoring",body:"Factoring rewrites a sum or difference as a product. Look first for a greatest common factor, then use patterns such as a²−b²=(a−b)(a+b) or trinomials.",example:"Example: x² + 7x + 12. Find two numbers that multiply to 12 and add to 7: 3 and 4. So x²+7x+12=(x+3)(x+4)."},
+{keys:["exponent","exponents","power","indices","index laws"],name:"Exponents",body:"For the same nonzero base: aᵐ·aⁿ=aᵐ⁺ⁿ; aᵐ/aⁿ=aᵐ⁻ⁿ; (aᵐ)ⁿ=aᵐⁿ; a⁰=1; and a⁻ⁿ=1/aⁿ. A fractional exponent represents a root.",example:"Example: 2³ × 2⁴ = 2⁷ = 128. Also, 16^(1/2)=√16=4."},
+{keys:["radical","square root","cube root","sqrt"],name:"Radicals and roots",body:"A square root √a is the nonnegative number whose square is a (for real numbers, a≥0). Simplify radicals by taking out perfect-square factors.",example:"Example: √72 = √(36×2) = 6√2."},
+{keys:["logarithm","log","ln"],name:"Logarithms",body:"A logarithm answers the question: to what power must the base be raised? log_b(x)=y means bʸ=x, with b>0, b≠1, and x>0. Rules: log(ab)=log(a)+log(b), log(a/b)=log(a)−log(b), log(aʳ)=r log(a).",example:"Example: log₂(32)=5 because 2⁵=32."},
+{keys:["geometry","angle","angles","parallel","triangle"],name:"Geometry",body:"Geometry studies shapes, sizes, angles, and space. Triangle angles add to 180°. Angles on a straight line add to 180°, and angles around a point add to 360°. For parallel lines, corresponding and alternate interior angles are equal.",example:"Example: A triangle has angles 45° and 65°. The third angle is 180°−45°−65°=70°."},
+{keys:["pythagorean","pythagoras","hypotenuse"],name:"Pythagorean theorem",body:"For a right triangle, a²+b²=c², where c is the hypotenuse (the side opposite the right angle). Use it only for right triangles.",example:"Example: If the legs are 6 and 8, c²=36+64=100, so c=10."},
+{keys:["area","perimeter","circumference"],name:"Area and perimeter",body:"Area measures the space inside a 2D shape; perimeter measures the distance around it. Rectangle: A=lw, P=2l+2w. Triangle: A=½bh. Circle: A=πr² and circumference C=2πr.",example:"Example: A rectangle 8 cm by 5 cm has area 40 cm² and perimeter 26 cm."},
+{keys:["volume","surface area","cylinder","sphere","cone"],name:"3D measurement",body:"Volume measures space inside a solid. Rectangular prism: V=lwh. Prism: V=Bh. Cylinder: V=πr²h. Sphere: V=4πr³/3. Cone: V=πr²h/3. Surface area is the total area of the outside faces.",example:"Example: A cylinder with radius 3 and height 5 has volume π(3²)(5)=45π cubic units."},
+{keys:["trigonometry","sine","cosine","tangent","sin","cos","tan"],name:"Trigonometry",body:"In a right triangle, sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse, and tan θ = opposite/adjacent. The identity sin²θ+cos²θ=1. Check whether your calculator uses degrees or radians.",example:"Example: If the hypotenuse is 10 and θ=30°, opposite = 10 sin 30° = 5."},
+{keys:["unit circle","radian","radians","degrees"],name:"Angles and the unit circle",body:"A full turn is 360° or 2π radians. Convert degrees to radians by multiplying by π/180; convert radians to degrees by multiplying by 180/π. On the unit circle, a point at angle θ is (cos θ, sin θ).",example:"Example: 60° × π/180° = π/3 radians."},
+{keys:["derivative","differentiate","differentiation","calculus","slope"],name:"Differentiation",body:"A derivative measures instantaneous rate of change and gives the slope of a tangent. Power rule: d(xⁿ)/dx = n xⁿ⁻¹. Sum rule: differentiate each term. Constant rule: derivative of a constant is zero.",example:"Example: f(x)=3x²+4x−7. Then f′(x)=6x+4. At x=2, the slope is 16."},
+{keys:["integral","integrate","integration","antiderivative"],name:"Integration",body:"An indefinite integral reverses differentiation and includes a constant C. Power rule: ∫xⁿ dx = xⁿ⁺¹/(n+1)+C for n≠−1. A definite integral gives signed area/accumulation over an interval.",example:"Example: ∫(6x+4) dx = 3x²+4x+C."},
+{keys:["limit","limits","continuity"],name:"Limits and continuity",body:"A limit describes the value a function approaches as x approaches a point. Try direct substitution first. If you get 0/0, simplify or factor before substituting. A function is continuous at a point when its value and limit exist and are equal.",example:"Example: lim(x→2) (x²−4)/(x−2). Factor to (x−2)(x+2)/(x−2), then the limit is 4."},
+{keys:["statistics","mean","median","mode","standard deviation"],name:"Statistics",body:"Mean = sum of values ÷ number of values. Median is the middle after sorting. Mode is the most frequent value. Range = maximum−minimum. Standard deviation describes spread around the mean.",example:"Example: For 2, 3, 3, 7, 10: mean=5, median=3, mode=3, and range=8."},
+{keys:["probability","chance","likelihood"],name:"Probability",body:"For equally likely outcomes, P(event)=favourable outcomes ÷ total outcomes. Probability lies between 0 and 1. Complement: P(not A)=1−P(A). For independent events, P(A and B)=P(A)P(B).",example:"Example: The probability of rolling an even number on a fair six-sided die is 3/6=1/2."},
+{keys:["sequence","series","arithmetic sequence","geometric sequence"],name:"Sequences and series",body:"An arithmetic sequence adds a constant difference d: aₙ=a₁+(n−1)d. A geometric sequence multiplies by a constant ratio r: aₙ=a₁rⁿ⁻¹. The sum of an arithmetic sequence is n(first+last)/2.",example:"Example: 4, 7, 10, 13,… has d=3. Its 10th term is 4+9(3)=31."},
+{keys:["matrix","matrices","determinant","linear algebra","vector"],name:"Matrices and vectors",body:"Matrices organize numbers in rows and columns. Matrix addition requires equal dimensions. Matrix multiplication is defined when the first matrix's columns equal the second's rows. A 2×2 determinant is ad−bc. Vectors have magnitude and direction.",example:"Example: det([[2,1],[3,4]]) = 2·4−1·3 = 5."},
+{keys:["set theory","set","union","intersection"],name:"Set theory",body:"A set is a collection of distinct elements. Union A∪B contains elements in either set; intersection A∩B contains elements in both; complement contains elements outside a set within the universal set.",example:"Example: A={1,2,3}, B={3,4}. A∪B={1,2,3,4} and A∩B={3}."},
+{keys:["discrete mathematics","logic","truth table","proposition"],name:"Logic and discrete mathematics",body:"A proposition is a statement that is true or false. AND is true only when both parts are true; OR is true when at least one part is true; NOT reverses truth. An implication p→q is false only when p is true and q is false.",example:"Example: If p is true and q is false, p AND q is false, p OR q is true, and p→q is false."},
+{keys:["number theory","prime","factor","divisibility","gcd","lcm"],name:"Number theory",body:"A prime number has exactly two positive factors: 1 and itself. The greatest common divisor (GCD) is the largest shared factor; the least common multiple (LCM) is the smallest positive shared multiple. Divisibility rules can speed up factorization.",example:"Example: 12=2²×3 and 18=2×3². GCD=2×3=6; LCM=2²×3²=36."},
+{keys:["complex number","imaginary","complex"],name:"Complex numbers",body:"A complex number is a+bi, where i²=−1. Add real and imaginary parts separately. Multiply using distribution and replace i² with −1. The conjugate of a+bi is a−bi.",example:"Example: (2+3i)(1−i)=2−2i+3i−3i²=5+i."}
+];
+
+function cleanText(s){return String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[–—]/g,"-").replace(/\s+/g," ").trim()}
+function findTopic(q){
+ const text=cleanText(q);
+ let best=null,score=0;
+ topics.forEach(t=>t.keys.forEach(k=>{
+  const key=cleanText(k);
+  if(text.includes(key)&&key.length>score){best=t;score=key.length}
+ }));
+ return best;
 }
-async function loadDeepMath(){
- if(deepMathEngine)return deepMathEngine;
- if(deepMathLoading)return deepMathLoading;
- if(!navigator.gpu){
-  setDeepMathStatus("This browser or device does not provide WebGPU. DeepMath needs WebGPU to run the local model.","error");
-  return null;
+function fmt(n){if(!Number.isFinite(n))return String(n);return Number(n.toPrecision(12)).toString()}
+function evaluateExpression(expr){
+ if(!window.math||typeof window.math.evaluate!=="function")return null;
+ const safe=String(expr).replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/√\s*(\d+(?:\.\d+)?)/g,"sqrt($1)").replace(/\s/g,"");
+ if(!safe||safe.length>100||!/^[0-9a-zA-Z_+\-*/^().,%!\s]+$/.test(safe))return null;
+ const names=safe.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["pi","e","sqrt","abs","sin","cos","tan","asin","acos","atan","log","ln","exp","round","floor","ceil"]);
+ if(names.some(n=>!allowed.has(n)))return null;
+ try{const v=window.math.evaluate(safe);return typeof v==="number"&&Number.isFinite(v)?v:null}catch(e){return null}
+}
+function solveLinear(q){
+ const m=q.match(/(?:solve\s*)?(?:for\s*x\s*[:;,]?\s*)?([+-]?\s*\d*\.?\d*)\s*x\s*([+-]\s*\d+(?:\.\d+)?)?\s*=\s*([+-]?\s*\d+(?:\.\d+)?)/i);
+ if(!m)return null;
+ let a=m[1].replace(/\s/g,"");if(a===""||a==="+")a="1";if(a==="-")a="-1";
+ const A=Number(a),B=m[2]?Number(m[2].replace(/\s/g,"")):0,C=Number(m[3]);
+ if(!Number.isFinite(A)||A===0)return null;
+ const x=(C-B)/A;
+ return "Let's solve it step by step:\n\n"+m[0]+"\n1. Move the constant term: "+fmt(A)+"x = "+fmt(C-B)+".\n2. Divide both sides by "+fmt(A)+".\n\nAnswer: x = "+fmt(x)+"\n\nCheck: "+fmt(A*x+B)+" = "+fmt(C)+".";
+}
+function solveQuadratic(q){
+ const m=q.match(/([+-]?\s*\d*\.?\d*)\s*x(?:\^2|²)\s*([+-]\s*\d*\.?\d*)\s*x\s*([+-]\s*\d+(?:\.\d+)?)?\s*=\s*0/i);
+ if(!m)return null;
+ let a=m[1].replace(/\s/g,""),b=m[2].replace(/\s/g,""),c=m[3]?Number(m[3].replace(/\s/g,"")):0;
+ if(a===""||a==="+")a="1";if(a==="-")a="-1";if(b===""||b==="+")b="1";if(b==="-")b="-1";
+ const A=Number(a),B=Number(b),D=B*B-4*A*c;
+ if(!A)return null;
+ if(D<0)return "The discriminant is "+fmt(D)+", which is negative, so this quadratic has no real roots. Its complex roots are ("+fmt(-B)+" ± "+fmt(Math.sqrt(-D))+"i)/"+fmt(2*A)+".";
+ const r1=(-B+Math.sqrt(D))/(2*A),r2=(-B-Math.sqrt(D))/(2*A);
+ return "Use the quadratic formula x = (−b ± √(b²−4ac))/(2a).\nHere a="+fmt(A)+", b="+fmt(B)+", c="+fmt(c)+".\nDiscriminant: D = b²−4ac = "+fmt(D)+".\n\nRoots: x = "+fmt(r1)+" and x = "+fmt(r2)+".";
+}
+function explain(q){
+ const raw=String(q||"").trim(),t=cleanText(raw);
+ if(!t)return "Ask me a math question. I can explain concepts, show formulas, solve common equations, and calculate expressions.";
+ const linear=solveLinear(t);if(linear)return linear;
+ const quadratic=solveQuadratic(t);if(quadratic)return quadratic;
+ const arithmetic=t.match(/(?:what is|calculate|evaluate|solve|simplify)?\s*([-+]?\d+(?:\.\d+)?(?:\s*[+\-*/×÷^]\s*[-+]?\d+(?:\.\d+)?|(?:\s*%\s*of\s*[-+]?\d+(?:\.\d+)?)))(?:\s*[?=].*)?$/i);
+ if(arithmetic){
+  const percent=arithmetic[1].match(/([-+]?\d+(?:\.\d+)?)\s*%\s*of\s*([-+]?\d+(?:\.\d+)?)/i);
+  if(percent)return percent[1]+"% of "+percent[2]+" = ("+percent[1]+"/100) × "+percent[2]+" = "+fmt(Number(percent[1])*Number(percent[2])/100)+".";
+  const v=evaluateExpression(arithmetic[1]);
+  if(v!==null)return "Let's calculate it step by step.\n\nExpression: "+arithmetic[1]+"\nResult: "+fmt(v)+"\n\nRemember to follow the order of operations (parentheses, exponents, multiplication/division, addition/subtraction).";
  }
- deepMathLoadButton.disabled=true;deepMathLoadButton.textContent="Loading…";
- setDeepMathStatus("Preparing the local AI runtime…");
- deepMathLoading=(async()=>{
-  try{
-   const webllm=await import("https://esm.run/@mlc-ai/web-llm");
-   deepMathEngine=await webllm.CreateMLCEngine(DEEPMATH_MODEL,{
-    initProgressCallback:progress=>{
-     const percent=typeof progress.progress==="number"?Math.round(progress.progress*100):0;
-     setDeepMathStatus((progress.text||"Downloading model…")+" "+percent+"%");
-    },logLevel:"WARN"
-   });
-   setDeepMathStatus("DeepMath is ready. Your questions are processed on this device.","ready");
-   deepMathLoadButton.textContent="DeepMath ready";
-   return deepMathEngine;
-  }catch(error){
-   console.error("DeepMath initialization failed",error);
-   setDeepMathStatus("Could not load the local model: "+(error?.message||"Check WebGPU support and available device memory."),"error");
-   deepMathLoadButton.disabled=false;deepMathLoadButton.textContent="Try loading again";
-   return null;
-  }finally{deepMathLoading=null}
- })();
- return deepMathLoading;
+ const frac=t.match(/(?:simplify|reduce)?\s*(\d+)\s*\/\s*(\d+)/);
+ if(frac&&(/fraction|simplify|reduce/.test(t)||t===frac[0])){
+  const a=Number(frac[1]),b=Number(frac[2]);if(b===0)return "A fraction's denominator cannot be zero.";
+  let x=a,y=b;while(y){const r=x%y;x=y;y=r}const g=Math.abs(x);
+  return "To simplify "+a+"/"+b+", divide the numerator and denominator by their greatest common divisor, "+g+".\n\n"+a+"/"+b+" = "+(a/g)+"/"+(b/g)+".";
+ }
+ const topic=findTopic(t);
+ if(topic){
+  let out=topic.name+"\n\n"+topic.body+"\n\n"+topic.example;
+  if(/formula|formulas|cheat sheet/.test(t))out+="\n\nKey idea: identify the quantities you know, choose the matching formula, substitute carefully, and include units where needed.";
+  if(/practice|quiz|question/.test(t))out+="\n\nTry this: "+practiceFor(topic.name);
+  return out;
+ }
+ if(/hello|hi\b|hey\b|good morning|good afternoon/.test(t))return "Hi! I'm DeepMath, your built-in math helper. Ask me about a math topic, formula, or calculation. Try: 'solve 3x + 5 = 20' or 'explain derivatives'.";
+ if(/help|what can you do|topics/.test(t))return "I can help with arithmetic, fractions, percentages, ratios, algebra, equations, quadratics, factoring, exponents, radicals, logarithms, geometry, Pythagorean theorem, area, perimeter, volume, trigonometry, calculus, limits, statistics, probability, sequences, matrices, vectors, logic, sets, number theory, and complex numbers.\n\nYou can also ask me to calculate expressions such as (12+8)*3, solve a linear equation, or request a worked example.";
+ if(/why|how|explain|teach|what is|define|formula/.test(t))return "I want to make sure I explain the right idea. Could you include the exact math topic, formula, or problem? For example: 'Explain the chain rule with an example' or 'What is the Pythagorean theorem?'.\n\nI use a built-in rule and formula library rather than a generative AI model, so I won't invent an answer when I don't recognize a topic.";
+ return "I couldn't confidently match that to a built-in math rule yet. Try writing the exact equation or naming the topic (for example, 'solve 2x+7=19', 'explain probability', or 'differentiate x^3').\n\nDeepMath is keyword-based, not a generative AI model, so it may not understand every wording or advanced proof.";
 }
-window.loadDeepMath=loadDeepMath;
-window.deepMathComplete=async prompt=>{
- const engine=await loadDeepMath();
- if(!engine)throw new Error("DeepMath could not start on this device. Check WebGPU support.");
- const result=await engine.chat.completions.create({
-  messages:[{role:"system",content:DEEPMATH_SYSTEM},{role:"user",content:String(prompt)}],
-  temperature:0.2,max_tokens:850
- });
- const answer=result.choices?.[0]?.message?.content?.trim();
- if(!answer)throw new Error("DeepMath returned an empty response.");
- return answer;
-};
+function practiceFor(name){
+ const p={
+ "Fractions":"Simplify 18/24.",
+ "Percentages":"Find 25% of 360.",
+ "Algebra and linear equations":"Solve 4x − 7 = 21.",
+ "Quadratic equations":"Solve x² − 7x + 12 = 0.",
+ "Pythagorean theorem":"A right triangle has legs 9 and 12. Find its hypotenuse.",
+ "Differentiation":"Differentiate f(x)=5x³−2x.",
+ "Integration":"Find ∫(4x³) dx.",
+ "Statistics":"Find the mean of 4, 6, 8, and 10.",
+ "Probability":"What is the probability of rolling a number greater than 4 on a fair die?"
+ };
+ return p[name]||"Create one example using the formula above, then check each step.";
+}
+window.deepMathComplete=async function(prompt){return explain(prompt)};
 window.sendTutorMessage=async function(){
  const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend");
- const typed=input.value.trim();if(!typed||button.disabled)return;
- if(!deepMathEngine){setDeepMathStatus("Load DeepMath first. The model runs locally and does not use a cloud API.");return}
+ const question=input?.value.trim();if(!question||button.disabled)return;
  if(!currentTutorConversationV32)createTutorConversationV32();
- const createdAt=new Date().toISOString();
- currentTutorConversationV32.messages.push({role:"user",content:typed,createdAt,hasImage:false});
- if(currentTutorConversationV32.title==="New conversation")currentTutorConversationV32.title=typed.replace(/\s+/g," ").slice(0,46)+(typed.length>46?"…":"");
- tutorHistory.push({role:"user",content:typed});tutorHistory=tutorHistory.slice(-12);
- appendTutorMessage("user",typed);tutorSaveHistoryV32();
+ const time=new Date().toISOString();
+ currentTutorConversationV32.messages.push({role:"user",content:question,createdAt:time,hasImage:false});
+ if(currentTutorConversationV32.title==="New conversation")currentTutorConversationV32.title=question.replace(/\s+/g," ").slice(0,46)+(question.length>46?"…":"");
+ tutorHistory.push({role:"user",content:question});tutorHistory=tutorHistory.slice(-12);
+ appendTutorMessage("user",question);tutorSaveHistoryV32();
  document.getElementById("tutorPrompts")?.classList.add("hidden");
- input.value="";updateTutorCounterV32();button.disabled=true;button.textContent="Thinking…";
- const typing=appendTutorMessage("assistant","DeepMath is working through your question…");
- typing.querySelector(".tutor-rich-content")?.classList.add("tutor-typing");
+ input.value="";updateTutorCounterV32();button.disabled=true;button.textContent="Working…";
+ const thinking=appendTutorMessage("assistant","DeepMath is checking its math rules…");
  try{
-  const history=currentTutorConversationV32.messages.slice(-10).map(item=>({role:item.role,content:item.content}));
-  const result=await deepMathEngine.chat.completions.create({
-   messages:[{role:"system",content:DEEPMATH_SYSTEM},...history],temperature:0.2,max_tokens:700
-  });
-  const answer=result.choices?.[0]?.message?.content?.trim();
-  if(!answer)throw new Error("The local model returned an empty answer. Please try again.");
-  typing.remove();const replyTime=new Date().toISOString();
+  const answer=explain(question);
+  thinking.remove();
+  const replyTime=new Date().toISOString();
   currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt:replyTime,hasImage:false});
   tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
   appendTutorMessage("assistant",answer,null,{createdAt:replyTime});tutorSaveHistoryV32();
  }catch(error){
-  typing.remove();appendTutorMessage("assistant","DeepMath could not finish that response: "+(error?.message||"Please try a shorter question."));
-  setDeepMathStatus("The local model encountered an error. Your chat history remains on this device.","error");
- }finally{
-  button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus();
- }
+  thinking.remove();appendTutorMessage("assistant","I couldn't process that question. Please try writing the equation or topic more clearly.");
+ }finally{button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus()}
 };
+})();
 </script>
 
 </body>
