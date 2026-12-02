@@ -1,0 +1,92 @@
+# MathMentor GPT — approximately 1B parameters
+
+This folder is a separate research/training project. It does not change the live, single-file MathMentor website, and it does not include a pretrained checkpoint.
+
+## Model specification
+
+The default decoder-only transformer has **1,006,696,320 trainable parameters** (1.0067B):
+
+| Component | Setting |
+|---|---:|
+| Vocabulary | 32,768 ByteLevel BPE tokens |
+| Transformer blocks | 16 |
+| Hidden width | 1,920 |
+| Attention heads | 32 (head width 60) |
+| MLP | SwiGLU, 4x expansion |
+| Context length | 2,048 tokens |
+| Position encoding | Rotary (RoPE) |
+| Normalization | RMSNorm |
+| Attention | PyTorch scaled dot-product causal attention |
+| Output | Tied input embedding / language-model head |
+
+The parameter total is calculated from the actual model and checked against a formula. It is not a label or a count of inactive placeholder weights.
+
+## Important: the model is not trained yet
+
+Adding architecture and training code does **not** create learned weights. A successful pretraining run needs all of the following:
+
+1. A large, high-quality, legally usable text corpus with substantial mathematics, worked solutions, explanations, science and general language.
+2. A tokenizer trained on the training split and saved with the model.
+3. Multi-GPU compute with enough memory for sharded parameters, gradients, optimizer state and activations.
+4. A long training run, validation monitoring and independent math-reasoning evaluation.
+
+A 1.0067B model stores about 4.03 GB of FP32 weights or 2.01 GB of BF16 weights before gradients, optimizer state, activations and temporary buffers. Standard AdamW training needs substantially more memory than the weights alone. The supplied trainer uses PyTorch FSDP full sharding and BF16 mixed precision; it is designed for a multi-GPU CUDA environment, not an ordinary phone or a typical single laptop.
+
+A small dataset or a two-step smoke test does not meaningfully train a 1B model. For a serious from-scratch run, plan for billions to tens of billions of good tokens and significant GPU time. No accuracy score is promised in advance.
+
+## 1. Set up the environment
+
+Use a Linux machine with a compatible CUDA-enabled PyTorch build and multiple GPUs. Install the PyTorch version appropriate for that machine first, then install the remaining packages:
+
+    pip install -r training/requirements.txt
+
+The training script uses torchrun, NCCL, FSDP and BF16. Check that torch.cuda.is_available() is true and that torch.cuda.is_bf16_supported() is true on the selected hardware.
+
+## 2. Prepare a licensed corpus
+
+Put UTF-8 plain-text .txt files in training/data/raw/. Only use material you have permission to use. Do not include private student data, personal information, passwords, or copyrighted books/textbooks without appropriate rights.
+
+The preparation script trains a 32,768-token ByteLevel BPE tokenizer and writes train.bin, val.bin, tokenizer.json and a dataset summary:
+
+    python training/prepare_data.py
+
+The validation split is deterministic. Inspect training/data/processed/dataset_summary.json and verify the corpus has enough variety and volume before starting expensive training.
+
+## 3. Run a pipeline smoke test
+
+A smoke test swaps in a tiny 2-layer, 128-wide model and checks the data/training/checkpoint path. It is **not** a 1B run and its loss is not a quality result:
+
+    python training/train.py --smoke-test --data-dir training/data/processed --checkpoint-dir training/smoke-checkpoints
+
+The smoke-test data still needs to contain more than 2,049 tokens in both splits. If your raw sample is smaller, add a few lines of harmless sample text.
+
+## 4. Launch real 1B pretraining
+
+Example for an 8-GPU host:
+
+    torchrun --standalone --nproc_per_node=8 training/train.py --data-dir training/data/processed --config training/config.json --checkpoint-dir training/checkpoints
+
+The defaults are intentionally conservative: one sequence per micro-batch, 16 gradient accumulation steps, 2,048 tokens per sequence, BF16 mixed precision and FSDP full sharding. Tune these only after measuring memory use and throughput. Training for the configured 100,000 steps is a long-running job; do not start it until the corpus, GPU budget and checkpoint storage are ready.
+
+The script evaluates held-out token loss and saves the best full model checkpoint. Token loss/perplexity measures language-model fit; it does **not** establish mathematical correctness. Add a separately curated, held-out maths benchmark before making claims about tutor quality.
+
+## 5. Generate a completion from a saved checkpoint
+
+    python training/generate.py --checkpoint training/checkpoints/mathmentor-1b-step-000001000.pt --tokenizer training/checkpoints/tokenizer.json --prompt "Explain why the derivative of x squared is 2x."
+
+The tokenizer and checkpoint must come from the same run. The script loads a full state-dict checkpoint on one device; inference memory and speed still depend on the available GPU/CPU. This is not integrated into the static website.
+
+## Files
+
+- model.py — transformer architecture, parameter accounting and autoregressive generation.
+- prepare_data.py — tokenizer training and corpus tokenization.
+- train.py — FSDP/BF16 pretraining loop, evaluation and checkpointing.
+- generate.py — checkpoint inference.
+- config.json — model/training defaults.
+- data/raw/ — place licensed source text here.
+- data/processed/ — generated token streams and tokenizer.
+- checkpoints/ — generated model weights; excluded from Git.
+
+## Honest status
+
+The code defines a real approximately 1B-parameter model architecture and a from-scratch training pipeline. No full 1B pretraining has been performed by this repository change, and there is currently no trained 1B checkpoint. Do not describe it as trained until a real run completes and held-out tests have been reported.
