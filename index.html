@@ -4635,6 +4635,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    questions generated from the curated KB; no network calls or API key. */
 (function(){
  "use strict";
+ const KB=window.mmKnowledgeBase;
  const V=7618,D=128,H=128,C=64;
  const PARAMS=V*D + D + D*H + H + H*C + C;
  const DB_NAME="mathmentor-neural-1m-v1";
@@ -4732,7 +4733,6 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   return Array.from(set);
  }
  function buildDataset(){
-  const KB=window.mmKnowledgeBase;
   if(!KB||typeof KB!=="object")throw new Error("The built-in subject knowledge registry was not exposed to the neural trainer.");
   const subjects=Object.keys(KB).filter(name=>Array.isArray(KB[name])&&KB[name].length);
   const selected=[],seen=new Set();
