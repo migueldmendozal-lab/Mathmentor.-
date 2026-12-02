@@ -962,6 +962,19 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 .deepmath-status button{margin-left:auto}
 .deepmath-status button:disabled{opacity:.6;cursor:wait}
 </style>
+
+<style>
+.physics-topic-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.physics-topic-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.physics-topic-heading h3{font-size:16px;line-height:1.4;margin:0;flex:1;min-width:180px}
+.physics-study-button{white-space:nowrap;padding:9px 13px}
+.physics-topic-intro{color:var(--muted);font-size:13px;line-height:1.65;margin:13px 0 8px}
+.physics-subtopic-title{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--cyan);margin:14px 0 7px}
+.physics-subtopic-list,.physics-lesson-subtopics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px 22px;margin:0;padding-left:21px;color:var(--text)}
+.physics-subtopic-list li,.physics-lesson-subtopics li{padding:3px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.physics-lesson-subtopics{margin:10px 0 18px}
+@media(max-width:560px){.physics-topic-card{padding:15px}.physics-topic-heading{align-items:stretch}.physics-study-button{width:100%}.physics-subtopic-list{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header class="app-header">
@@ -1271,6 +1284,20 @@ function topicsFor(course){
  if(course==="Physics")return (window.mmPhysicsTopics||[]).map(t=>t.name);
  return topicTemplates[course] || defaultTopics;
 }
+function physicsTopicParts(topic){
+ const entry=(window.mmPhysicsTopics||[]).find(t=>t.name===topic);
+ if(!entry)return null;
+ const body=String(entry.body||"");
+ let marker=body.indexOf("Subtopics:");
+ if(marker>=0){
+  return {intro:body.slice(0,marker).trim(),heading:"Subtopics",subtopics:body.slice(marker+"Subtopics:".length).split(";").map(x=>x.trim()).filter(Boolean)};
+ }
+ marker=body.indexOf("Major branches and subtopics:");
+ if(marker>=0){
+  return {intro:body.slice(0,marker).trim(),heading:"Main branches and subtopics",subtopics:body.slice(marker+"Major branches and subtopics:".length).split(";").map(x=>x.trim()).filter(Boolean)};
+ }
+ return {intro:body,heading:"",subtopics:[]};
+}
 
 function renderCourses(){
  const query=document.getElementById("search").value.toLowerCase();
@@ -1326,12 +1353,42 @@ function openCourse(i){
  renderTopics();hideSections();document.getElementById("coursePage").classList.remove("hidden");
 }
 function renderTopics(){
- const name=curriculum[currentCourse][0],topics=topicsFor(name);
- const done=topics.filter(t=>completedTopics.includes(name+"|"+t)).length;
- document.getElementById("courseProgress").style.width=(done/topics.length*100)+"%";
- document.getElementById("courseProgressText").textContent=done+" of "+topics.length+" completed";
+ const name=curriculum[currentCourse][0],topicNames=topicsFor(name);
+ const done=topicNames.filter(t=>completedTopics.includes(name+"|"+t)).length;
+ document.getElementById("courseProgress").style.width=(topicNames.length?done/topicNames.length*100:0)+"%";
+ document.getElementById("courseProgressText").textContent=done+" of "+topicNames.length+" completed";
  const list=document.getElementById("topics");list.innerHTML="";
- topics.forEach((t,i)=>{
+ if(name==="Physics"){
+  const entries=window.mmPhysicsTopics||[];
+  if(entries.length!==31){
+   const warning=document.createElement("p");
+   warning.textContent="Physics catalog is loading or incomplete. Please refresh the page.";
+   warning.className="lesson-text";list.appendChild(warning);return;
+  }
+  entries.forEach((entry,i)=>{
+   const item=document.createElement("article");item.className="physics-topic-card";
+   const head=document.createElement("div");head.className="physics-topic-heading";
+   const title=document.createElement("h3");
+   title.textContent=(completedTopics.includes(name+"|"+entry.name)?"✓ ":"")+String(i+1).padStart(2,"0")+" · "+entry.name;
+   const btn=document.createElement("button");btn.className="primary physics-study-button";btn.type="button";btn.textContent="Study topic →";
+   btn.setAttribute("aria-label","Study "+entry.name);btn.onclick=()=>openLesson(entry.name);
+   head.append(title,btn);item.appendChild(head);
+   const parts=physicsTopicParts(entry.name);
+   if(parts&&parts.intro){
+    const intro=document.createElement("p");intro.className="physics-topic-intro";intro.textContent=parts.intro;item.appendChild(intro);
+   }
+   if(parts&&parts.subtopics.length){
+    const subHead=document.createElement("h4");subHead.className="physics-subtopic-title";
+    subHead.textContent=parts.heading+" ("+parts.subtopics.length+")";item.appendChild(subHead);
+    const subList=document.createElement("ul");subList.className="physics-subtopic-list";
+    parts.subtopics.forEach(subtopic=>{const li=document.createElement("li");li.textContent=subtopic;subList.appendChild(li)});
+    item.appendChild(subList);
+   }
+   list.appendChild(item);
+  });
+  return;
+ }
+ topicNames.forEach((t,i)=>{
   const item=document.createElement("div");item.className="topic";
   const label=document.createElement("span");
   label.textContent=(completedTopics.includes(name+"|"+t)?"✓ ":"")+String(i+1).padStart(2,"0")+" · "+t;
@@ -1358,7 +1415,7 @@ function setMode(mode,button){
 function renderLesson(){
  const course=curriculum[currentCourse][0],topic=currentTopic;
  const content=document.getElementById("lessonContent");
- const physicsData=course==="Physics"?topics.find(t=>t.name===topic):null;
+ const physicsData=course==="Physics"?(window.mmPhysicsTopics||[]).find(t=>t.name===topic):null;
  const safeHtml=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const data={
  explain:`<h2>Understanding ${topic}</h2>
@@ -1380,11 +1437,14 @@ function renderLesson(){
  <p>Mark this topic complete once you have genuinely understood it.</p>`
  };
  if(physicsData){
-  const body=safeHtml(physicsData.body),example=safeHtml(physicsData.example),name=safeHtml(topic);
-  data.explain=`<h2>${name}</h2><p>${body}</p><h3>Worked example</h3><p>${example}</p><h3>How to solve questions on this topic</h3><ol><li>Read the question and list the known quantities.</li><li>Identify what the question asks you to find.</li><li>Choose a relevant law, principle, or formula.</li><li>Convert values into consistent SI units.</li><li>Substitute carefully, calculate, and include the correct unit.</li><li>Check whether the answer is reasonable.</li></ol>`;
-  data.worked=`<h2>Worked example: ${name}</h2><p>${example}</p><h3>Method</h3><ol><li>Write down the information given in the problem.</li><li>Identify the unknown quantity.</li><li>Choose the formula or physical principle that connects them.</li><li>Substitute the values and show each step.</li><li>Write the final answer with units and check it.</li></ol><p><b>Topic notes:</b> ${body}</p>`;
-  data.practice=`<h2>Practice: ${name}</h2><p>${body}</p><p>Try making a question using one of the subtopics above. Identify the known values, unknown value, and the principle you would use. You can also ask DeepMath a specific question about this topic.</p><button class="primary" onclick="openTutor()">Ask DeepMath</button>`;
-  data.review=`<h2>Review: ${name}</h2><p>${body}</p><ul><li>Can you explain the main idea in your own words?</li><li>Can you identify the relevant formula or principle?</li><li>Can you state the units of the quantities?</li><li>Can you work through the example without looking?</li></ul>`;
+  const parts=physicsTopicParts(topic)||{intro:String(physicsData.body||""),heading:"Subtopics",subtopics:[]};
+  const name=safeHtml(topic),intro=safeHtml(parts.intro),example=safeHtml(physicsData.example);
+  const subtopicsHtml=parts.subtopics.length?`<h3>${safeHtml(parts.heading||"Subtopics")}</h3><ul class="physics-lesson-subtopics">${parts.subtopics.map(x=>"<li>"+safeHtml(x)+"</li>").join("")}</ul>`:"";
+  const notesHtml=(intro?`<p>${intro}</p>`:"")+subtopicsHtml;
+  data.explain=`<h2>${name}</h2>${notesHtml}<h3>How to solve questions on this topic</h3><ol><li>Read the question and list the known quantities.</li><li>Identify what the question asks you to find.</li><li>Choose a relevant law, principle, or formula.</li><li>Convert values into consistent SI units.</li><li>Substitute carefully, calculate, and include the correct unit.</li><li>Check whether the answer is reasonable.</li></ol><h3>Worked example</h3><p>${example}</p>`;
+  data.worked=`<h2>Worked example: ${name}</h2><p>${example}</p><h3>Method</h3><ol><li>Write down the information given in the problem.</li><li>Identify the unknown quantity.</li><li>Choose the formula or physical principle that connects them.</li><li>Substitute the values and show each step.</li><li>Write the final answer with units and check it.</li></ol><h3>Topic notes</h3>${notesHtml}`;
+  data.practice=`<h2>Practice: ${name}</h2>${notesHtml}<p>Try making a question using one of these subtopics. Identify the known values, unknown value, and the principle you would use. You can also ask DeepMath a specific question about this topic.</p><button class="primary" onclick="openTutor()">Ask DeepMath</button>`;
+  data.review=`<h2>Review: ${name}</h2>${notesHtml}<ul><li>Can you explain the main idea in your own words?</li><li>Can you identify the relevant formula or principle?</li><li>Can you state the units of the quantities?</li><li>Can you work through the example without looking?</li></ul>`;
  }
  content.innerHTML=data[currentMode];
 }
@@ -2201,7 +2261,9 @@ const topics=[
 {keys:["astrophysics","astronomy","stars","stellar evolution","black holes","galaxies","cosmology","big bang"],name:"Astrophysics and cosmology",body:"Subtopics: celestial mechanics; telescopes and observation; luminosity and apparent brightness; stellar spectra; star formation and evolution; fusion in stars; white dwarfs; neutron stars; black holes; galaxies; dark matter; expansion of the universe; redshift; cosmic microwave background; Big Bang model; exoplanets.",example:"Hubble's law relates a galaxy's recession speed to distance: v=H₀d, for the simple nearby-universe approximation."},
 {keys:["experimental physics","physics laboratory","lab measurements","graph analysis","error analysis"],name:"Experimental physics and laboratory skills",body:"Subtopics: experimental design; independent, dependent and controlled variables; apparatus and measurement technique; calibration; uncertainty and error propagation; repeat trials; mean and spread; graphing; gradients and intercepts; linearization; significant figures; safety; evaluating limitations; communicating results.",example:"To estimate acceleration from a velocity-time graph, calculate the graph's gradient: a=Δv/Δt."}
 ];
-window.mmPhysicsTopics=topics.filter(t=>t.name==="Physics overview"||t.body&&/^Subtopics:/.test(t.body));
+const physicsTopicNames=["Physics overview","Measurement, units and dimensions","Physics vectors and scalars","Kinematics","Dynamics and Newton's laws","Work, energy and power","Momentum and collisions","Rotational motion and equilibrium","Gravitation and orbital motion","Fluid mechanics","Elasticity and material properties","Oscillations and simple harmonic motion","Wave physics","Sound and acoustics","Thermal physics and heat","Gas laws and kinetic theory","Electrostatics","Electric current and circuits","Magnetism","Electromagnetic induction and AC","Electromagnetic waves and spectrum","Geometrical and physical optics","Relativity","Quantum physics","Atomic physics","Nuclear physics and radioactivity","Particle physics","Condensed matter and solid-state physics","Semiconductors and electronics","Astrophysics and cosmology","Experimental physics and laboratory skills"];
+window.mmPhysicsTopics=topics.filter(t=>physicsTopicNames.includes(t.name));
+if(window.mmPhysicsTopics.length!==31)console.error("Physics catalog expected 31 entries, found",window.mmPhysicsTopics.length);
 if(typeof renderCourses==="function"){renderCourses();updateStats();}
 
 function cleanText(s){return String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[–—]/g,"-").replace(/\s+/g," ").trim()}
