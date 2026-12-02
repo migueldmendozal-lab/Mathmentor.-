@@ -3518,6 +3518,15 @@ function mmAttachTutorFeedbackV1(row,question,subject){
    mmRecordLearningSignalV1(kind,subject,topic);
    wrap.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("selected",b===button)});
    label.textContent="Feedback saved";
+   if(kind!=="helpful"){
+    const input=document.getElementById("tutorInput");
+    if(input){
+     const prompts={simpler:"Please re-explain the previous answer in simpler words, one small step at a time.",detail:"Please expand the previous explanation with deeper reasoning and show why each step works.",example:"Please give me a different worked example for this same topic, then give me one to try."};
+     input.value=prompts[kind]||"Please explain that again.";
+     if(typeof updateTutorCounterV32==="function")updateTutorCounterV32();
+     window.sendTutorMessage?.();
+    }
+   }
   });
   wrap.append(button);
  });
