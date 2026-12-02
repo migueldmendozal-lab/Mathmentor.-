@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor v4.7 — Built-in Specialist Tutors</title>
+<title>MathMentor v5 — Adaptive Learning Studio</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -977,6 +977,30 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 .physics-lesson-subtopics{margin:10px 0 18px}
 @media(max-width:560px){.physics-topic-card{padding:15px}.physics-topic-heading{align-items:stretch}.physics-study-button{width:100%}.physics-subtopic-list{grid-template-columns:1fr}}
 </style>
+<style>
+/* MathMentor v5 — responsive tutor, accessibility and focus polish */
+.mm-specialist-picker{position:relative;overflow:hidden;border-radius:16px;padding:16px 17px;background:linear-gradient(120deg,rgba(32,75,116,.24),rgba(24,50,81,.5));border:1px solid rgba(102,221,245,.25)}
+.mm-specialist-picker:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--cyan),var(--blue))}
+.mm-specialist-picker label{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.mm-specialist-picker select{min-height:48px;font-weight:700;transition:border-color .18s,box-shadow .18s}
+.mm-specialist-picker select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.mm-specialist-picker p{max-width:78ch}
+.tutor-model-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(102,221,245,.2);border-radius:30px;background:rgba(39,105,148,.13);color:var(--cyan);font-size:11px;font-weight:750}
+.tutor-bubble{max-width:100%;overflow-wrap:anywhere}
+.tutor-rich-content{line-height:1.75;overflow-wrap:anywhere}
+.tutor-rich-content h2,.tutor-rich-content h3{font-size:16px;margin:16px 0 7px;color:var(--cyan)}
+.tutor-rich-content p{margin:8px 0}
+.tutor-rich-content li{margin:5px 0}
+.tutor-rich-content pre{max-width:100%;overflow:auto;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border)}
+.tutor-rich-content code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+.tutor-message-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tutor-copy-button{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:8px;padding:6px 9px;font-size:11px}
+.tutor-copy-button:hover{border-color:var(--cyan);color:var(--text)}
+#tutorSend:disabled{opacity:.6;cursor:wait}
+body.light .mm-specialist-picker{background:linear-gradient(120deg,#edf6ff,#f5f9ff);border-color:#c9deef}
+body.light .tutor-rich-content pre{background:#f0f5fc}
+@media(max-width:680px){.mm-specialist-picker{padding:13px}.tutor-heading h1{font-size:clamp(26px,7vw,38px)}.tutor-compose-footer{gap:8px;flex-wrap:wrap}.tutor-compose-hint{font-size:10px}}
+</style>
 </head>
 <body>
 <header class="app-header">
@@ -1001,7 +1025,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <section id="home">
  <div class="hero">
   <div class="hero-copy">
-  <div class="pill hero-label"><span class="live-dot"></span> YOUR PERSONAL MATHEMATICS PLATFORM</div>
+  <div class="pill hero-label"><span class="live-dot"></span> YOUR PERSONAL LEARNING PLATFORM</div>
   <h1>Understand Math.<br><span style="color:var(--cyan)">Master Everything.</span></h1>
   <p>Learn mathematics from foundational arithmetic to advanced university mathematics. Explore concepts, practice problems, and build real understanding at your own pace.</p>
   <div class="actions">
@@ -1110,13 +1134,13 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · BUILT-IN SPECIALIST TUTORS</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · SMART BUILT-IN STUDY ENGINE</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
 <div class="mm-specialist-picker"><label for="tutorModelSelect">Choose your built-in tutor</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">Each option switches the local tutor's subject focus and topic routing. These are built-in specialist modes, not separately trained AI models.</p></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
 <div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">MathMentor v4.7 adapts explanations to your follow-up questions, preferred detail, and recent math topics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
+<p class="tutor-footnote">MathMentor v5 adapts to your subject, follow-ups, and preferred explanation style. New local tools include polynomial calculus, simultaneous equations, and statistics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -1213,7 +1237,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 </section>
 </main>
 
-<footer><span class="footer-brand">MathMentor <b>DeepMath</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
+<footer><span class="footer-brand">MathMentor <b>DeepMath v5</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
 
 <script>
 const curriculum = [
@@ -2405,8 +2429,105 @@ function solvePhysicsProblem(input){
  return null;
 }
 
+
+/* MathMentor v5.0 — expanded local reasoning tools */
+function polynomialTermsV5(expression){
+ const source=String(expression||"").replace(/[−–]/g,"-").replace(/[＋]/g,"+").replace(/\s+/g,"").replace(/\*/g,"");
+ if(!source||source.length>120||!/^[0-9.xX+\-^]+$/.test(source))return null;
+ const parts=source.match(/[+-]?[^+-]+/g);if(!parts)return null;
+ const terms=[];
+ for(const part of parts){
+  if(/[xX]/.test(part)){
+   const m=part.match(/^([+-]?)(?:(\d+(?:\.\d*)?|\.\d+))?[xX](?:\^(\d+))?$/);
+   if(!m)return null;
+   terms.push({c:(m[1]==="-"?-1:1)*(m[2]?Number(m[2]):1),p:m[3]?Number(m[3]):1});
+  }else{
+   if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part))return null;
+   terms.push({c:Number(part),p:0});
+  }
+ }
+ return terms;
+}
+function polynomialTextV5(terms){
+ const clean=terms.filter(t=>Math.abs(t.c)>1e-12);
+ if(!clean.length)return "0";
+ return clean.map((t,i)=>{
+  const sign=t.c<0?"−":(i?" + ":""),a=Math.abs(t.c);
+  const coeff=t.p===0||a!==1?fmt(a):"";
+  const variable=t.p===0?"":("x"+(t.p===1?"":"^"+t.p));
+  return (i?sign:(t.c<0?"−":""))+coeff+variable;
+ }).join("");
+}
+function calculusAnswerV5(question){
+ const q=String(question||"").trim();
+ const derivative=/\b(differentiate|derivative|derive)\b/i.test(q);
+ const integral=/\b(integrate|integration|antiderivative)\b/i.test(q)||/\bintegral\b/i.test(q);
+ if(!derivative&&!integral)return null;
+ let expression=q.replace(/^(?:please\s+)?(?:differentiate|derive|find\s+the\s+derivative\s+of|derivative\s+of|integrate|find\s+the\s+integral\s+of|find\s+the\s+antiderivative\s+of|antiderivative\s+of|integration\s+of|integral\s+of)\s*/i,"");
+ expression=expression.replace(/^f\s*\(\s*x\s*\)\s*=\s*/i,"").replace(/^y\s*=\s*/i,"").replace(/[?=]+$/,"").trim();
+ const terms=polynomialTermsV5(expression);if(!terms)return null;
+ const result=terms.map(t=>derivative?{c:t.c*t.p,p:t.p-1}:{c:t.c/(t.p+1),p:t.p+1});
+ if(!derivative)result.push({c:0,p:0});
+ return (derivative?"Differentiate":"Integrate")+" the polynomial: "+expression+"\n\n"+
+  (derivative?"Power rule: d/dx (axⁿ) = anxⁿ⁻¹.":"Power rule: ∫axⁿ dx = axⁿ⁺¹/(n+1) + C, for n ≠ −1.")+
+  "\n\nApply the rule to each term:\n"+
+  terms.map(t=>derivative?
+   (t.p===0?"The derivative of "+fmt(t.c)+" is 0.":fmt(t.c)+"x^"+t.p+" → "+fmt(t.c*t.p)+"x^"+(t.p-1)):
+   (t.p===0?fmt(t.c)+" → "+fmt(t.c)+"x":fmt(t.c)+"x^"+t.p+" → "+fmt(t.c/(t.p+1))+"x^"+(t.p+1)+"/1")
+  ).join("\n")+
+  "\n\nAnswer: "+polynomialTextV5(result)+(integral?" + C":"")+
+  (integral?"\n\nC is the constant of integration.":"");
+}
+function linearExpressionV5(expression){
+ const src=String(expression).replace(/\s+/g,"").replace(/-/g,"+-").replace(/^\+/,"");
+ const parts=src.split("+").filter(Boolean),out={x:0,y:0,c:0};
+ for(const p of parts){
+  const m=p.match(/^([+-]?)(?:(\d+(?:\.\d*)?|\.\d+))?([xy])?$/i);
+  if(!m)return null;
+  const sign=m[1]==="-"?-1:1,n=m[2]?Number(m[2]):(m[3]?1:0);
+  if(m[3])out[m[3].toLowerCase()]+=sign*n;else out.c+=sign*n;
+ }
+ return out;
+}
+function solveLinearSystemV5(question){
+ const q=String(question||"").replace(/[−–]/g,"-");
+ if(!/\b(solve|system|simultaneous)\b/i.test(q))return null;
+ const matches=[...q.matchAll(/([^,;]+=[^,;]+?)(?:\s+and\s+|\s*&\s*)([^,;]+=[^,;]+)/ig)];
+ if(!matches.length)return null;
+ const m=matches[0],eqs=[m[1],m[2]].map(e=>{
+  const sides=e.split("=");if(sides.length!==2)return null;
+  const left=linearExpressionV5(sides[0]),right=linearExpressionV5(sides[1]);
+  if(!left||!right)return null;
+  return {x:left.x-right.x,y:left.y-right.y,c:right.c-left.c};
+ });
+ if(eqs.some(e=>!e))return null;
+ const [a,b]=eqs,det=a.x*b.y-b.x*a.y;if(Math.abs(det)<1e-12)return "These equations do not have one unique solution (the lines may be parallel or identical).";
+ const x=(a.c*b.y-b.c*a.y)/det,y=(a.x*b.c-b.x*a.c)/det;
+ return "Let's solve the simultaneous equations using elimination or determinants.\n\n"+
+  m[1]+"\n"+m[2]+"\n\nCoefficient form: a₁x + b₁y = c₁ and a₂x + b₂y = c₂.\n"+
+  "Determinant: D = a₁b₂ − a₂b₁ = "+fmt(det)+".\n"+
+  "x = (c₁b₂ − c₂b₁)/D = "+fmt(x)+".\n"+
+  "y = (a₁c₂ − a₂c₁)/D = "+fmt(y)+".\n\nAnswer: x = "+fmt(x)+", y = "+fmt(y)+".";
+}
+function statisticsAnswerV5(question){
+ const q=String(question||"").toLowerCase();
+ const m=q.match(/\b(mean|average|median|mode|range)\b[^0-9-]*((?:-?\d+(?:\.\d+)?\s*[,;]\s*)+-?\d+(?:\.\d+)?)/);
+ if(!m)return null;
+ const values=m[2].split(/[,;]/).map(Number).filter(Number.isFinite);
+ if(!values.length)return null;
+ const sorted=[...values].sort((a,b)=>a-b),sum=values.reduce((a,b)=>a+b,0),freq=new Map();
+ values.forEach(v=>freq.set(v,(freq.get(v)||0)+1));
+ const maxFreq=Math.max(...freq.values()),modes=[...freq].filter(([,n])=>n===maxFreq).map(([v])=>v);
+ const median=sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
+ const kind=m[1];
+ const answer=kind==="mean"||kind==="average"?sum/values.length:kind==="median"?median:kind==="range"?sorted.at(-1)-sorted[0]:maxFreq===1?"There is no mode (all values occur once).":modes.join(", ");
+ return "Data: "+values.join(", ")+"\n\n"+(kind==="mean"||kind==="average"?"Mean = sum ÷ number of values = "+fmt(sum)+" ÷ "+values.length:kind==="median"?"Order the data: "+sorted.join(", ")+". The middle value is "+fmt(median):kind==="range"?"Range = largest − smallest = "+fmt(sorted.at(-1))+" − "+fmt(sorted[0]):"The mode is the value (or values) that appears most often.")+"\n\nAnswer: "+(typeof answer==="number"?fmt(answer):answer)+".";
+}
+
 function explain(q){
  const raw=String(q||"").trim(),t=cleanText(raw);
+ const advanced=calculusAnswerV5(raw)||solveLinearSystemV5(raw)||statisticsAnswerV5(raw);
+ if(advanced)return advanced;
  if(!t)return "Ask me a math or physics question. I can explain concepts, show formulas, and solve supported calculations step by step.";
  const physicsAnswer=solvePhysicsProblem(raw);if(physicsAnswer)return physicsAnswer;
  const linear=solveLinear(t);if(linear)return linear;
