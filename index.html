@@ -1559,7 +1559,7 @@ renderCourses();updateStats();
  let currentProblem=null,answered=false,streak=0,toastTimer;
  function toast(message){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
  const savedTheme=localStorage.getItem("mm_theme");
- if(savedTheme==="light")document.body.classList.add("light");
+ if(savedTheme==="light"||!savedTheme)document.body.classList.add("light");
  function themeLabel(){const b=$("themeToggle");if(b){const light=document.body.classList.contains("light");b.textContent=light?"🌙 Dark":"☀️ Light";b.setAttribute("aria-label",light?"Switch to dark theme":"Switch to light theme")}}
  $("themeToggle")?.addEventListener("click",()=>{document.body.classList.toggle("light");localStorage.setItem("mm_theme",document.body.classList.contains("light")?"light":"dark");themeLabel()});
  themeLabel();
@@ -2904,6 +2904,113 @@ body.light .course:hover,body.light .stat:hover,body.light .hub-card:hover{box-s
 })();
 </script>
 <style id="mathmentor-v5-press">button.mm-press{transform:scale(.975)!important}</style>
+
+
+<style id="mathmentor-apple-ui">
+/* MathMentor v5.1 — calm, native-inspired visual language */
+:root{
+ --mm-radius-xl:26px;--mm-radius-lg:20px;--mm-radius-md:15px;
+ --mm-surface-shadow:0 8px 30px rgba(24,45,78,.055);
+ --mm-surface-shadow-hover:0 18px 42px rgba(30,75,130,.11);
+}
+body.light{
+ --bg:#f5f6f8;--panel:#ffffff;--panel2:#f7f8fa;--text:#1d2433;
+ --muted:#737d8d;--border:#e5e8ee;--blue:#2878e8;--cyan:#1686a8;--green:#168b68;
+ background:#f5f6f8!important;color:var(--text);
+}
+body.light:before{opacity:.18;background-image:radial-gradient(#aeb9ca .65px,transparent .65px);background-size:19px 19px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+body.light .app-header{
+ background:rgba(250,251,253,.82);border-bottom:1px solid rgba(30,48,75,.08);
+ box-shadow:0 5px 24px rgba(30,48,75,.045);backdrop-filter:saturate(180%) blur(24px);
+}
+body.light .app-header:after{opacity:.35}
+body.light .logo:before{background:linear-gradient(145deg,#dcecff,#e8f8fb);color:#286cbb;box-shadow:0 5px 14px rgba(54,121,192,.1)}
+body.light .brand-version{background:#f0f6ff;border-color:#dce8f8;color:#3978bd}
+body.light .brand-caption{color:#8993a2;border-color:#e4e8ee}
+body.light .nav-link{color:#697587}
+body.light .nav-link:hover{background:#edf2f8;border-color:#e7edf5;color:#263b59}
+body.light .nav-link-featured{color:#176b92;background:#eaf6fb;border-color:#d7edf4;box-shadow:none}
+body.light #themeToggle{background:#fff;border-color:#e4e8ef;color:#596579}
+body.light .account-button{background:#2477df;border-color:#2477df;box-shadow:0 4px 12px rgba(36,119,223,.16)}
+body.light main{padding-top:34px}
+body.light .hero{
+ border:1px solid #e2e9f2;border-radius:28px;
+ background:linear-gradient(120deg,#fff 0%,#f7faff 62%,#eef8fb 100%);
+ box-shadow:0 12px 40px rgba(35,69,110,.055);
+}
+body.light .hero:before{background:radial-gradient(circle at 78% 35%,rgba(76,171,204,.09),transparent 30%)}
+body.light .hero h1{color:#19283d;letter-spacing:-.055em}
+body.light .hero h1 span{color:#2778c9!important}
+body.light .hero p{color:#64748a}
+body.light .pill{background:#f0f6fc;border-color:#e0eaf5;color:#54718f}
+body.light .hero-label{background:#eef6fb;color:#43718b}
+body.light .live-dot{box-shadow:0 0 0 4px rgba(48,164,133,.1)}
+body.light .math-emblem{background:linear-gradient(145deg,#e3f1ff,#e8f8fa);color:#2674b7;box-shadow:0 0 0 12px rgba(51,125,184,.035),0 12px 35px rgba(54,110,168,.1)}
+body.light .math-token,.light .visual-caption{background:rgba(255,255,255,.88);border-color:#e4eaf1;color:#4e617a;box-shadow:0 8px 24px rgba(42,70,103,.08)}
+body.light .stat,body.light .hub-card,body.light .course,body.light .panel,body.light .card{
+ background:rgba(255,255,255,.92);border-color:#e7eaf0;box-shadow:var(--mm-surface-shadow)
+}
+body.light .stat:hover,body.light .hub-card:hover,body.light .course:hover,body.light .panel:hover{
+ border-color:#d4e3f4;box-shadow:var(--mm-surface-shadow-hover)
+}
+body.light .stat strong,body.light .xp-number{color:#243b59}
+body.light .stat small,body.light .hub-card p{color:#7b8798}
+body.light .section-title h2,body.light .hub-card h3{color:#25364c;letter-spacing:-.025em}
+body.light .section-kicker,body.light .number{color:#4382b8}
+body.light .search-wrap{background:#fff;border-color:#e3e8ef;box-shadow:0 3px 12px rgba(32,54,84,.035)}
+body.light .search{background:transparent;color:#25364c}
+body.light .search::placeholder{color:#a0a9b6}
+body.light .course{border-radius:19px}
+body.light .course-icon{background:#eff5fc;color:#367bb9;border:1px solid #e6eef7}
+body.light .course h3{color:#273a52}
+body.light .course-description,body.light .course-progress-copy{color:#7a8798}
+body.light .progress,body.light .quiz-progress{background:#edf0f4}
+body.light .progress div,body.light .quiz-progress div{background:linear-gradient(90deg,#438ce8,#52b9ca,#52b99a)}
+body.light .path-next{background:#f7f9fc;border-color:#e9edf3}
+body.light .achievement{background:#f4f7fb;border-color:#e6ebf2;color:#66768b}
+body.light .topic{background:#fff;border-color:#e8ecf2;box-shadow:0 3px 12px rgba(31,53,82,.035)}
+body.light .topic button{color:#2676bd}
+body.light .secondary,body.light .mode{
+ background:#f5f7fa;color:#4c5d73;border-color:#e3e8ef;box-shadow:none
+}
+body.light .secondary:hover,body.light .mode:hover{background:#edf4fb;border-color:#cddfee;color:#245e91}
+body.light .primary{background:linear-gradient(135deg,#3488ed,#2673d5);box-shadow:0 6px 16px rgba(42,119,216,.17)}
+body.light .primary:hover{box-shadow:0 10px 23px rgba(42,119,216,.23)}
+body.light .answer,body.light .lesson-ai-box,body.light #hintBox{background:#f7f9fc;border-color:#e6ebf2;color:#43536a}
+body.light .lesson-text{color:#52647c}
+body.light .lesson-text h2,body.light .lesson-text h3{color:#263a54}
+body.light .tutor-workspace .panel,body.light .tutor-history-panel{background:#fff;border-color:#e7ebf1}
+body.light .tutor-bubble{background:#f6f8fb;border-color:#e8edf3;color:#34445b}
+body.light .tutor-message.user .tutor-bubble{background:#edf5ff;border-color:#dceafa}
+body.light .tutor-compose textarea,body.light .account-form input,body.light .graph-input-row input,body.light .calc-display,body.light #practiceTools select{
+ background:#fff;color:#25364c;border-color:#e2e7ee
+}
+body.light .tutor-chip,body.light .tutor-history-tool{background:#f7f9fc;border-color:#e6ebf2;color:#53647a}
+body.light .tutor-model-chip{background:#eef6fb;color:#39718d;border-color:#deedf4}
+body.light .quiz-option{background:#fff;border-color:#e6ebf1;color:#34465d}
+body.light .quiz-option.correct{background:#e9f7f0;border-color:#a9dec5;color:#236b4d}
+body.light .quiz-option.wrong{background:#fff4ed;border-color:#f0c5a8;color:#94552d}
+body.light #graphCanvas{background:#fff;border-color:#e5eaf1}
+body.light #toast{background:#fff;color:#263b56;border-color:#dfe7f1;box-shadow:0 10px 30px rgba(29,52,82,.14)}
+body.light footer{color:#8a95a4}
+body.light .tutor-history-note,body.light .tutor-footnote{color:#8793a3}
+body.light .tutor-chat{border-color:#edf0f4}
+body.light .tutor-avatar{box-shadow:0 3px 9px rgba(35,112,186,.13)}
+body.light button:focus-visible,body.light input:focus-visible,body.light textarea:focus-visible{outline-color:#3788df}
+body.light .hidden{display:none!important}
+body:not(.light) .course,body:not(.light) .hub-card,body:not(.light) .stat{border-radius:19px}
+@media(min-width:1100px){
+ body.light .courses{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:17px}
+ body.light .hub-grid{gap:17px}
+ body.light .stats{gap:16px}
+}
+@media(max-width:680px){
+ body.light main{padding-top:20px}
+ body.light .hero{border-radius:22px}
+ body.light .section-head{gap:13px}
+ body.light .course{min-height:158px}
+}
+</style>
 
 </body>
 </html>
