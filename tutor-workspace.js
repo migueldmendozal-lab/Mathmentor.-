@@ -183,6 +183,38 @@ function appendTutorMessage(role,text,imageUrl,options={}){
  body.className="tutor-rich-content";
  body.innerHTML=tutorMarkdownHtmlV32(text);
  bubble.append(body);
+ if(role==="assistant"&&String(text||"").trim()){
+  const actions=document.createElement("div");
+  const copy=document.createElement("button");
+  actions.className="tutor-message-actions";
+  copy.type="button";
+  copy.className="tutor-copy-button";
+  copy.textContent="Copy answer";
+  copy.setAttribute("aria-label","Copy MathMentor answer");
+  copy.addEventListener("click",async()=>{
+   const original=copy.textContent;
+   try{
+    if(navigator.clipboard&&window.isSecureContext){
+     await navigator.clipboard.writeText(String(text));
+    }else{
+     const helper=document.createElement("textarea");
+     helper.value=String(text);
+     helper.setAttribute("readonly","");
+     helper.style.position="fixed";
+     helper.style.opacity="0";
+     document.body.append(helper);
+     helper.select();
+     const copied=document.execCommand("copy");
+     helper.remove();
+     if(!copied)throw new Error("Copy unavailable");
+    }
+    copy.textContent="Copied!";
+   }catch(error){copy.textContent="Couldn't copy";}
+   window.setTimeout(()=>{copy.textContent=original},1600);
+  });
+  actions.append(copy);
+  bubble.append(actions);
+ }
  row.append(avatar,bubble);
  chat.append(row);
  typesetTutorMathV32(body);
@@ -261,5 +293,12 @@ async function sendTutorMessage(){
   input.focus();
  }
 }
-document.getElementById("tutorInput")?.addEventListener("input",updateTutorCounterV32);
+const tutorInputV32=document.getElementById("tutorInput");
+tutorInputV32?.addEventListener("input",updateTutorCounterV32);
+tutorInputV32?.addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){
+  event.preventDefault();
+  sendTutorMessage();
+ }
+});
 renderTutorConversationListV32();
