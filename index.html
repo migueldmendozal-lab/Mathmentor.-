@@ -1861,7 +1861,7 @@ let mmSupabase=null,mmSession=null,mmSyncTimer=null;
 function refreshCloudStatus(message){
  const status=document.getElementById("cloudStatus");if(!status)return;
  if(message){status.textContent=message;return}
- if(!window.MATHMENTOR_SUPABASE_URL||!window.MATHMENTOR_SUPABASE_ANON_KEY){status.textContent="Cloud sync is not configured yet. Local progress and backup export/import already work. Add your Supabase project URL and public anon key to supabase-config.js, then create the SQL table from supabase/schema.sql.";return}
+ if(!window.MATHMENTOR_SUPABASE_URL||!window.MATHMENTOR_SUPABASE_ANON_KEY){status.textContent="Cloud sync is not configured yet. Local progress and backup export/import already work. The Supabase connection is embedded in this page. Create the SQL table from supabase/schema.sql to enable cloud sync.";return}
  status.textContent=mmSession?"Signed in as "+(mmSession.user.email||"your account")+". Cloud sync is available.":"Cloud service configured. Sign in or create an account to sync progress.";
 }
 function collectCloudProgress(){return {completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)}}
