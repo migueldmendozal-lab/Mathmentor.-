@@ -4405,6 +4405,7 @@ for(const [subject,entries] of Object.entries(MM_1M_KNOWLEDGE)){
  if(Array.isArray(KB[subject]))KB[subject].push(...entries);
 }
 
+window.mmKnowledgeBase=KB;
 const subjectCount=Object.keys(KB).length;
 const patternCount=Object.values(KB).reduce((n,rows)=>n+(Array.isArray(rows)?rows.length:0),0);
 window.mmDeepMathLocalEngineV6={version:"1M",subjects:subjectCount,knowledgePatterns:patternCount,mode:"local-curated-adaptive",apiRequired:false};
@@ -4731,7 +4732,8 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   return Array.from(set);
  }
  function buildDataset(){
-  if(typeof KB==="undefined"||!KB||typeof KB!=="object")throw new Error("The built-in subject knowledge was not available.");
+  const KB=window.mmKnowledgeBase;
+  if(!KB||typeof KB!=="object")throw new Error("The built-in subject knowledge registry was not exposed to the neural trainer.");
   const subjects=Object.keys(KB).filter(name=>Array.isArray(KB[name])&&KB[name].length);
   const selected=[],seen=new Set();
   for(let round=0;round<100&&selected.length<C;round++){
