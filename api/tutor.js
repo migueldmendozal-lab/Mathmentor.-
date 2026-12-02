@@ -146,6 +146,10 @@ export default async function handler(req, res) {
     if (!upstream.ok) {
       console.error("OpenAI API error:", upstream.status, result?.error?.code || "unknown");
       if (upstream.status === 429) {
+        const code = result?.error?.code;
+        if (code === "credit_balance_exhausted" || code === "insufficient_quota") {
+          return res.status(503).json({ error: "The AI tutor has run out of API credits or reached its billing limit. The site administrator needs to review the OpenAI API billing and usage limits." });
+        }
         return res.status(503).json({ error: "The AI tutor is busy or its usage limit has been reached. Please try again later." });
       }
       if (upstream.status === 401 || upstream.status === 403) {
