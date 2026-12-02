@@ -234,10 +234,11 @@ def expected_default_parameter_count() -> int:
 
 if __name__ == "__main__":
     config = default_config()
-    model = MathMentorGPT(config)
-    actual = model.parameter_count()
     expected = expected_default_parameter_count()
-    print(model.architecture_report())
-    print(f"Formula parameter count: {expected:,}")
-    if actual != expected:
-        raise SystemExit(f"Parameter accounting mismatch: model={actual:,}, formula={expected:,}")
+    print({
+        "architecture": "MathMentorGPT-1B",
+        "config": asdict(config),
+        "trainable_parameters": expected,
+        "approximate_billions": expected / 1_000_000_000,
+        "note": "Analytic count only; this command does not allocate the 1B model weights.",
+    })
