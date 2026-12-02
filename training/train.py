@@ -158,6 +158,9 @@ def main():
             "torchrun across multiple GPUs and FSDP, or use --smoke-test for a tiny pipeline check."
         )
 
+    if world_size > 1 and not torch.cuda.is_bf16_supported():
+        raise RuntimeError("This FSDP configuration requires CUDA GPUs with BF16 support.")
+
     torch.manual_seed(42)  # identical initial model shards on every FSDP rank
     random.seed(42 + rank)
     np_rng = np.random.default_rng(42 + rank)
@@ -184,6 +187,23 @@ def main():
         raise FileNotFoundError(
             f"Missing {train_path} or {val_path}. Run training/prepare_data.py first."
         )
+    summary_path = data_dir / "dataset_summary.json"
+    if summary_path.exists():
+        dataset_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        tokenizer_vocab = int(dataset_summary.get("vocab_size", 0))
+        if tokenizer_vocab > config.vocab_size:
+            raise ValueError(
+                f"Tokenizer has {tokenizer_vocab:,} tokens but model supports "
+                f"{config.vocab_size:,}. Rebuild the tokenizer with the configured vocabulary."
+            )
+        if tokenizer_vocab != config.vocab_size and not args.smoke_test:
+            raise ValueError(
+                f"Full pretraining requires a populated {config.vocab_size:,}-token vocabulary; "
+                f"the current tokenizer has {tokenizer_vocab:,}. Use a larger corpus and retrain it."
+            )
+    elif not args.smoke_test:
+        raise FileNotFoundError("dataset_summary.json is missing; run prepare_data.py first.")
+
     train_data = np.memmap(train_path, dtype=np.uint32, mode="r")
     val_data = np.memmap(val_path, dtype=np.uint32, mode="r")
     if rank == 0:
