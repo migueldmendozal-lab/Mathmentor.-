@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor 3.1 — Your Math Learning Studio</title>
+<title>MathMentor 3.2 — Your Math Learning Studio</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -927,7 +927,1007 @@ body.light .calc-grid button:hover,body.light .quiz-option:hover{background:#eaf
 }
 </style>
 
-</head>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)'],['
+<body>
+<header class="app-header">
+ <div class="brand-lockup">
+  <div class="logo">Math<span>Mentor</span><small class="brand-version">3.2</small></div>
+  <span class="brand-caption">A smarter way to learn</span>
+ </div>
+ <nav class="main-nav" aria-label="Main navigation">
+  <button class="nav-link" type="button" onclick="goHome()">Overview</button>
+  <button class="nav-link" type="button" onclick="showCourses()">Courses</button>
+  <button class="nav-link nav-link-featured" type="button" onclick="openTutor()">✦ AI Tutor</button>
+  <button class="nav-link" type="button" onclick="showPractice()">Practice</button>
+  <button class="nav-link" type="button" onclick="openCalculator()">Tools</button>
+ </nav>
+ <div class="header-tools">
+  <button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button>
+  <button class="account-button" type="button" onclick="openAccount()">Account <span aria-hidden="true">↗</span></button>
+ </div>
+</header>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <div class="hero-copy">
+  <div class="pill hero-label"><span class="live-dot"></span> YOUR PERSONAL MATHEMATICS PLATFORM</div>
+  <h1>Understand Math.<br><span style="color:var(--cyan)">Master Everything.</span></h1>
+  <p>Learn mathematics from foundational arithmetic to advanced university mathematics. Explore concepts, practice problems, and build real understanding at your own pace.</p>
+  <div class="actions">
+   <button class="primary" onclick="showCourses()">Start Learning →</button>
+   <button class="secondary" onclick="showPractice()">Practice Math</button>
+   <button class="secondary" onclick="openTutor()">✦ Ask the AI Tutor</button>
+   <button class="secondary" onclick="openCalculator()">🧮 Calculator</button>
+   <button class="secondary" onclick="openQuiz()">🎯 Take a Quiz</button>
+  </div>
+  </div>
+  <aside class="hero-visual" aria-label="Mathematics learning inspiration">
+   <div class="visual-orbit orbit-a"></div>
+   <div class="visual-orbit orbit-b"></div>
+   <div class="math-emblem">∑</div>
+   <div class="math-token token-one">f(x) = x²</div>
+   <div class="math-token token-two">π ≈ 3.14159</div>
+   <div class="math-token token-three">a² + b² = c²</div>
+   <div class="visual-caption">
+    <span class="visual-caption-icon">✦</span>
+    <div><strong>One step at a time</strong><small>Build understanding that lasts.</small></div>
+   </div>
+  </aside>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><span class="stat-mark">▦</span><div class="stat-copy"><strong id="courseCount">33</strong><small>Courses to explore</small></div></div>
+  <div class="stat"><span class="stat-mark">✓</span><div class="stat-copy"><strong id="completed">0</strong><small>Topics completed</small></div></div>
+  <div class="stat"><span class="stat-mark">↗</span><div class="stat-copy"><strong id="percent">0%</strong><small>Overall progress</small></div></div>
+ </div>
+ <div class="hub-grid">
+  <div class="hub-card">
+   <h3>🚀 Your learning journey</h3>
+   <div class="xp-number"><span id="xpTotal">0</span> XP</div>
+   <p id="pathSummary">Your personalized next step will appear here.</p>
+   <div class="path-next"><span id="nextLessonText">Find your next lesson</span><button class="primary" type="button" onclick="continueLearning()">Continue →</button></div>
+  </div>
+  <div class="hub-card">
+   <h3>🏆 Achievements</h3>
+   <p>Earn learning milestones as you progress.</p>
+   <div class="badge-row" id="achievementStrip"></div>
+  </div>
+  <div class="hub-card">
+   <h3>🧰 Study tools</h3>
+   <p>Practice, take a quiz, calculate, or explore function graphs.</p>
+   <div class="actions"><button class="secondary" type="button" onclick="showPractice()">Practice</button><button class="secondary" type="button" onclick="openQuiz()">Quiz / Exam</button><button class="secondary" type="button" onclick="openCalculator()">Calculator</button></div>
+  </div>
+ </div>
+
+ <div class="section-head" id="catalog">
+  <div class="section-title">
+   <span class="section-kicker">THE COURSE LIBRARY</span>
+   <h2>Explore Mathematics</h2>
+   <p>Find your next topic, from the foundations to advanced mathematics.</p>
+  </div>
+  <label class="search-wrap" for="search"><span aria-hidden="true">⌕</span><input class="search" id="search" placeholder="Search 33 courses..." oninput="renderCourses()"></label>
+ </div>
+ <div class="courses" id="courses"></div>
+</section>
+
+<section id="coursePage" class="hidden">
+ <button class="secondary" onclick="goHome()">← All Courses</button>
+ <div class="panel">
+  <div class="pill" id="courseLabel">COURSE</div>
+  <h1 id="courseTitle"></h1>
+  <p id="courseDescription" class="lesson-text"></p>
+  <div class="progress"><div id="courseProgress" style="width:0%"></div></div>
+  <p id="courseProgressText" style="color:var(--muted)"></p>
+ </div>
+ <h2 style="margin-top:25px">Course Topics</h2>
+ <div id="topics" class="topic-list"></div>
+</section>
+
+<section id="lessonPage" class="hidden">
+ <button class="secondary" onclick="backToCourse()">← Back to Topics</button>
+ <div class="panel">
+  <div class="pill" id="lessonCourse"></div>
+  <h1 id="lessonTitle"></h1>
+  <div class="modes" id="modes">
+   <button class="mode active" onclick="setMode('explain',this)">📘 Explanation</button>
+   <button class="mode" onclick="setMode('worked',this)">🧮 Worked Example</button>
+   <button class="mode" onclick="setMode('practice',this)">✍️ Practice</button>
+   <button class="mode" onclick="setMode('review',this)">🎓 Review</button>
+  </div>
+  <div id="lessonContent" class="lesson-text" style="margin-top:20px"></div>
+  <div class="lesson-ai-box">
+   <strong>✨ Complete step-by-step lesson</strong>
+   <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation, worked example, common mistakes, and a short check-for-understanding.</p>
+   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build this lesson with AI</button>
+   <p id="lessonAiStatus" role="status"></p>
+   <div id="lessonAIText" class="lesson-ai-output"></div>
+  </div>
+  <div class="actions">
+   <button class="primary" onclick="speakLesson()">🔊 Read Aloud</button>
+   <button class="secondary" onclick="stopSpeech()">Stop Voice</button>
+   <button class="secondary" onclick="markComplete()">✓ Complete Topic</button>
+  </div>
+  <p id="lessonStatus" style="color:var(--green)"></p>
+ </div>
+</section>
+
+
+<section id="tutorPage" class="hidden">
+ <div class="tutor-workspace">
+  <aside class="tutor-history-panel" aria-label="Conversation history">
+   <div class="tutor-history-top"><div><span class="tutor-kicker">YOUR STUDY SPACE</span><h2>Conversations</h2></div><button class="tutor-new-chat" type="button" onclick="clearTutorChat()" aria-label="Start a new conversation">＋</button></div>
+   <div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
+   <div class="tutor-history-note"><span aria-hidden="true">🔒</span><span>Chats are saved in this browser only. Worksheet photos are not saved in chat history.</span></div>
+   <button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
+  </aside>
+  <div class="panel tutor-shell tutor-main-panel">
+   <div class="tutor-heading">
+    <div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR AI · PERSONAL MATH COACH</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask anything in mathematics. Get clear explanations, worked examples, and help understanding each step.</p></div>
+    <div class="tutor-heading-actions"><span class="tutor-model-chip">✦ AI-powered learning</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div>
+   </div>
+   <div class="tutor-prompts" id="tutorPrompts">
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button>
+   </div>
+   <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
+   <input id="tutorImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+   <div id="tutorImagePreview" class="tutor-image-preview hidden" aria-live="polite"></div><p id="tutorUploadStatus" role="status" aria-live="polite"></p>
+   <div class="tutor-attachment-row"><button class="tutor-attach-button" type="button" onclick="document.getElementById('tutorImageInput').click()">＋ Attach worksheet photo</button><span class="tutor-privacy-note">JPG, PNG, or WebP · Avoid photos showing personal details.</span></div>
+   <div class="tutor-compose-wrap">
+    <label for="tutorInput" class="sr-only">Your math question</label>
+    <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea>
+    <div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send <span aria-hidden="true">·</span> Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message <span aria-hidden="true">↑</span></button></div>
+   </div>
+   <p class="tutor-footnote">MathMentor can make mistakes. Ask for a clearer explanation whenever a step doesn't make sense.</p>
+  </div>
+ </div>
+</section>
+
+<section id="practicePage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">PRACTICE CENTER</div>
+  <h1>Test Your Skills</h1>
+  <p class="lesson-text">Solve each question and check your answer.</p>
+  <div id="practiceTools"><label for="practiceType" style="align-self:center;color:var(--muted)">Topic</label><select id="practiceType"><option value="mixed">Mixed arithmetic</option><option value="addition">Addition</option><option value="subtraction">Subtraction</option><option value="multiplication">Multiplication</option><option value="division">Division</option><option value="fractions">Fractions</option><option value="percent">Percentages</option><option value="algebra">Basic algebra</option></select><label for="difficulty" style="align-self:center;color:var(--muted)">Level</label><select id="difficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Challenge</option></select></div><div id="question" style="font-size:23px;margin:25px 0"></div>
+  <input id="userAnswer" class="answer-input" placeholder="Enter your answer" autocomplete="off">
+  <div class="actions">
+   <button class="primary" onclick="checkAnswer()">Check Answer</button>
+   <button class="secondary" onclick="newQuestion()">New Question</button><button class="secondary" onclick="showHint()">Show Hint</button>
+  </div>
+  <div id="feedback" class="answer hidden" role="status" aria-live="polite"></div><div id="hintBox" class="hidden"></div>
+  <p id="score" style="color:var(--cyan)">Score: 0</p>
+ </div>
+</section>
+
+<section id="calculatorPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">MATH TOOLS</div><h1>Calculator & Graphing Lab</h1>
+  <p class="lesson-text">Use the scientific calculator for expressions, powers, roots, and trigonometry. Graph a function by entering an expression in x, such as x^2 or sin(x).</p>
+  <div class="tool-grid">
+   <div class="hub-card">
+    <h3>🧮 Scientific calculator</h3>
+    <label class="sr-only" for="calcDisplay">Calculator expression</label>
+    <input id="calcDisplay" class="calc-display" inputmode="decimal" autocomplete="off" placeholder="0">
+    <div class="calc-grid">
+     <button type="button" onclick="calcInsert('sin(')">sin</button><button type="button" onclick="calcInsert('cos(')">cos</button><button type="button" onclick="calcInsert('tan(')">tan</button><button type="button" class="calc-op" onclick="calcInsert('^')">xʸ</button>
+     <button type="button" onclick="calcInsert('sqrt(')">√</button><button type="button" onclick="calcInsert('log(')">log</button><button type="button" onclick="calcInsert('ln(')">ln</button><button type="button" class="calc-op" onclick="calcInsert('(')">(</button>
+     <button type="button" onclick="calcInsert('7')">7</button><button type="button" onclick="calcInsert('8')">8</button><button type="button" onclick="calcInsert('9')">9</button><button type="button" class="calc-op" onclick="calcInsert('/')">÷</button>
+     <button type="button" onclick="calcInsert('4')">4</button><button type="button" onclick="calcInsert('5')">5</button><button type="button" onclick="calcInsert('6')">6</button><button type="button" class="calc-op" onclick="calcInsert('*')">×</button>
+     <button type="button" onclick="calcInsert('1')">1</button><button type="button" onclick="calcInsert('2')">2</button><button type="button" onclick="calcInsert('3')">3</button><button type="button" class="calc-op" onclick="calcInsert('-')">−</button>
+     <button type="button" onclick="calcInsert('0')">0</button><button type="button" onclick="calcInsert('.')">.</button><button type="button" onclick="calcInsert('pi')">π</button><button type="button" class="calc-op" onclick="calcInsert('+')">+</button>
+     <button type="button" onclick="calcInsert('e')">e</button><button type="button" onclick="calcBackspace()">⌫</button><button type="button" onclick="calcClear()">C</button><button type="button" class="primary" onclick="calculateExpression()">=</button>
+    </div>
+    <p id="calcStatus" class="calc-help" role="status">Angles use radians. Press Enter to calculate.</p>
+   </div>
+   <div class="hub-card">
+    <h3>📈 Function graph</h3>
+    <p>Enter a function using x. Examples: x^2, 2*x+1, sin(x), sqrt(x+10).</p>
+    <div class="graph-input-row"><input id="graphExpression" value="x^2" aria-label="Function expression"><button class="primary" type="button" onclick="drawGraph()">Plot graph</button></div>
+    <canvas id="graphCanvas" aria-label="Graph of the entered function"></canvas>
+    <p id="graphStatus" class="calc-help" role="status">x-axis range: −10 to 10.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="quizPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">QUIZ & EXAM CENTER</div><h1>Challenge your understanding</h1>
+  <p class="lesson-text">Choose a topic and difficulty. Quick quizzes contain 5 questions; exams contain 10. You'll get a score and review at the end.</p>
+  <div id="quizSetup" class="hub-card">
+   <div id="quizControls" class="graph-input-row">
+    <label for="quizTopic">Topic</label><select id="quizTopic"><option value="mixed">Mixed mathematics</option><option value="addition">Addition</option><option value="subtraction">Subtraction</option><option value="multiplication">Multiplication</option><option value="division">Division</option><option value="fractions">Fractions</option><option value="percent">Percentages</option><option value="algebra">Algebra</option></select>
+    <label for="quizDifficulty">Level</label><select id="quizDifficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Challenge</option></select>
+   </div>
+   <div class="actions"><button class="primary" type="button" onclick="startQuiz(5)">Start 5-question quiz</button><button class="secondary" type="button" onclick="startQuiz(10)">Start 10-question exam</button></div>
+  </div>
+  <div id="quizRun" class="hidden">
+   <div class="quiz-progress"><div id="quizProgressFill"></div></div>
+   <p id="quizCounter" class="lesson-text"></p><h2 id="quizQuestion" style="margin:16px 0"></h2>
+   <div id="quizOptions"></div><p id="quizFeedback" role="status" class="answer hidden"></p>
+   <div class="actions"><button id="quizNext" class="primary" type="button" onclick="nextQuizQuestion()" disabled>Next question →</button></div>
+  </div>
+  <div id="quizResults" class="hidden">
+   <div class="quiz-result" id="quizScore"></div><h2 id="quizTitle">Quiz complete!</h2><p id="quizSummary" class="lesson-text"></p>
+   <div id="quizReview" class="topic-list"></div>
+   <div class="actions"><button class="primary" type="button" onclick="startQuiz(5)">Try another quiz</button><button class="secondary" type="button" onclick="goHome()">Back home</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="accountPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">STUDENT PROFILE</div><h1>Your account & progress</h1>
+  <p class="lesson-text">Your progress is saved on this device automatically. Connect a Supabase project to create an email account and sync progress between devices.</p>
+  <div class="hub-card">
+   <h3>👤 Local learner profile</h3>
+   <div class="account-form"><label for="learnerName">Display name</label><input id="learnerName" maxlength="40" placeholder="Choose a name for your profile"><button class="secondary" type="button" onclick="saveLearnerName()">Save profile name</button></div>
+  </div>
+  <div class="hub-card" style="margin-top:14px">
+   <h3>☁️ Account & cloud sync</h3>
+   <p id="cloudStatus" class="account-status" role="status">Checking cloud account setup…</p>
+   <div class="account-form">
+    <label for="accountEmail">Email</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+    <div class="actions"><button class="primary" type="button" onclick="signInAccount()">Sign in</button><button class="secondary" type="button" onclick="createAccount()">Create account</button><button class="secondary" type="button" onclick="signOutAccount()">Sign out</button></div>
+    <button class="secondary" type="button" onclick="syncCloudNow()">Sync progress now</button>
+   </div>
+  </div>
+  <div class="hub-card" style="margin-top:14px">
+   <h3>📦 Progress backup</h3><p>Export a backup file or restore one on another device. Keep backup files private.</p>
+   <div class="actions"><button class="primary" type="button" onclick="exportProgress()">Export backup</button><button class="secondary" type="button" onclick="document.getElementById('importProgressFile').click()">Import backup</button></div>
+   <input id="importProgressFile" type="file" accept="application/json,.json" class="sr-only">
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><span class="footer-brand">MathMentor <b>3.2</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
+
+<script>
+const curriculum = [
+["Arithmetic","Numbers, operations, fractions and percentages."],
+["Pre-Algebra","Variables, expressions and foundational equations."],
+["Algebra 1","Linear equations, inequalities and functions."],
+["Geometry","Shapes, angles, proofs and spatial reasoning."],
+["Algebra 2","Polynomials, logarithms and advanced functions."],
+["Trigonometry","Angles, identities and trigonometric functions."],
+["Precalculus","Functions, sequences and preparation for calculus."],
+["Calculus 1","Limits, derivatives and applications."],
+["Calculus 2","Integration, series and advanced techniques."],
+["Calculus 3","Multivariable and vector calculus."],
+["Linear Algebra","Vectors, matrices and linear transformations."],
+["Ordinary Differential Equations","Differential equations and their solutions."],
+["Partial Differential Equations","Functions and equations involving partial derivatives."],
+["Discrete Mathematics","Logic, sets, relations and combinatorics."],
+["Number Theory","Divisibility, primes and modular arithmetic."],
+["Probability","Events, probability rules and distributions."],
+["Statistics","Data analysis, estimation and inference."],
+["Complex Analysis","Complex numbers and analytic functions."],
+["Real Analysis","Limits, continuity, sequences and rigorous proofs."],
+["Abstract Algebra","Groups, rings and fields."],
+["Introduction to Proof","Logic, proof techniques and mathematical reasoning."],
+["Set Theory","Sets, cardinality and foundational mathematics."],
+["Topology","Continuity, spaces and topological properties."],
+["Numerical Analysis","Approximation and numerical methods."],
+["Optimization","Maxima, minima and constrained optimization."],
+["Mathematical Modeling","Representing real-world systems mathematically."],
+["Graph Theory","Graphs, networks and paths."],
+["Combinatorics","Counting, arrangements and combinations."],
+["Mathematical Logic","Formal logic and mathematical structures."],
+["Vector Calculus","Vector fields, divergence and curl."],
+["Tensor Calculus","Tensors and coordinate transformations."],
+["Functional Analysis","Function spaces and linear operators."],
+["Advanced Mathematics","Connections between higher mathematical subjects."]
+];
+
+const topicTemplates = {
+"Arithmetic":["Number systems","Whole numbers","Integers","Fractions","Decimals","Percentages","Ratios and proportions","Order of operations"],
+"Pre-Algebra":["Variables","Expressions","Equations","Inequalities","Exponents","Ratios","Coordinate plane","Patterns"],
+"Algebra 1":["Linear equations","Linear inequalities","Systems of equations","Polynomials","Factoring","Quadratic equations","Functions","Exponents"],
+"Geometry":["Points and lines","Angles","Triangles","Congruence","Similarity","Quadrilaterals","Circles","Area and volume","Geometric proofs"],
+"Algebra 2":["Polynomial functions","Complex numbers","Rational expressions","Radicals","Exponential functions","Logarithms","Sequences","Conic sections"],
+"Trigonometry":["Angle measurement","Unit circle","Sine and cosine","Tangent","Graphs","Identities","Trigonometric equations","Inverse functions"],
+"Precalculus":["Functions","Transformations","Polynomial functions","Rational functions","Exponential functions","Logarithms","Sequences and series","Limits introduction"],
+"Calculus 1":["Limits","Continuity","Definition of derivative","Differentiation rules","Chain rule","Implicit differentiation","Applications of derivatives","Antiderivatives"],
+"Calculus 2":["Definite integrals","Integration techniques","Improper integrals","Applications of integration","Sequences","Infinite series","Power series","Taylor series"],
+"Calculus 3":["Vectors","Lines and planes","Partial derivatives","Multiple integrals","Vector fields","Line integrals","Surface integrals","Divergence and curl"],
+"Linear Algebra":["Vectors","Matrices","Systems of linear equations","Matrix operations","Determinants","Vector spaces","Eigenvalues","Linear transformations"],
+"Ordinary Differential Equations":["First-order equations","Separable equations","Linear equations","Second-order equations","Laplace transforms","Systems of ODEs","Numerical solutions"],
+"Partial Differential Equations":["PDE classification","Boundary conditions","Heat equation","Wave equation","Laplace equation","Separation of variables"],
+"Introduction to Proof":["Propositional logic","Quantifiers","Direct proof","Contradiction","Contrapositive","Induction","Set proofs","Equivalence relations"],
+"Real Analysis":["Real number system","Sequences","Limits","Continuity","Differentiability","Riemann integration","Series","Metric spaces"],
+"Abstract Algebra":["Binary operations","Groups","Subgroups","Cyclic groups","Cosets","Normal subgroups","Rings","Fields"]
+};
+
+const defaultTopics = [
+"Foundations and definitions","Core concepts","Important properties",
+"Operations and techniques","Theorems and formulas",
+"Worked applications","Advanced problems","Review and practice"
+];
+
+const completedTopics = JSON.parse(localStorage.getItem("mm_completed")||"[]");
+let currentCourse=0,currentTopic="",currentMode="explain";
+let score=0,expected=0;
+
+function topicsFor(course){
+ return topicTemplates[course] || defaultTopics;
+}
+
+function renderCourses(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const target=document.getElementById("courses");
+ target.innerHTML="";
+ curriculum.forEach(([name,desc],i)=>{
+  if(!name.toLowerCase().includes(query))return;
+  const topics=topicsFor(name);
+  const done=topics.filter(t=>completedTopics.includes(name+"|"+t)).length;
+  const card=document.createElement("button");
+  const courseIcons=["∑","⌘","△","π","ƒ","∞","√","∫","θ","⊕","∂","λ"];
+  card.className="course";
+  card.setAttribute("aria-label", "Open " + name + " course. " + done + " of " + topics.length + " topics completed.");
+  card.innerHTML=`<div class="course-top">
+    <span class="course-icon" aria-hidden="true">${courseIcons[i%courseIcons.length]}</span>
+    <span class="number">COURSE ${String(i+1).padStart(2,"0")}</span>
+    <span class="course-arrow" aria-hidden="true">↗</span>
+   </div>
+   <h3>${name}</h3><p class="course-description">${desc}</p>
+   <div class="course-footer">
+    <div class="progress"><div style="width:${done/topics.length*100}%"></div></div>
+    <span class="course-progress-copy">${done}/${topics.length} topics completed</span>
+   </div>`;
+  card.onclick=()=>openCourse(i);
+  target.appendChild(card);
+ });
+}
+
+function updateStats(){
+ let total=0;
+ curriculum.forEach(([name])=>total+=topicsFor(name).length);
+ document.getElementById("completed").textContent=completedTopics.length;
+ document.getElementById("percent").textContent=Math.round(completedTopics.length/total*100)+"%";
+}
+
+function hideSections(){
+ ["home","coursePage","lessonPage","practicePage","tutorPage","calculatorPage","quizPage","accountPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+
+function showCourses(){
+ hideSections();document.getElementById("home").classList.remove("hidden");
+ document.getElementById("catalog").scrollIntoView({behavior:"smooth"});
+}
+function goHome(){
+ stopSpeech();hideSections();document.getElementById("home").classList.remove("hidden");
+}
+function openCourse(i){
+ currentCourse=i;
+ const [name,desc]=curriculum[i];
+ document.getElementById("courseTitle").textContent=name;
+ document.getElementById("courseDescription").textContent=desc;
+ document.getElementById("courseLabel").textContent="COURSE "+(i+1);
+ renderTopics();hideSections();document.getElementById("coursePage").classList.remove("hidden");
+}
+function renderTopics(){
+ const name=curriculum[currentCourse][0],topics=topicsFor(name);
+ const done=topics.filter(t=>completedTopics.includes(name+"|"+t)).length;
+ document.getElementById("courseProgress").style.width=(done/topics.length*100)+"%";
+ document.getElementById("courseProgressText").textContent=done+" of "+topics.length+" completed";
+ const list=document.getElementById("topics");list.innerHTML="";
+ topics.forEach((t,i)=>{
+  const item=document.createElement("div");item.className="topic";
+  const label=document.createElement("span");
+  label.textContent=(completedTopics.includes(name+"|"+t)?"✓ ":"")+String(i+1).padStart(2,"0")+" · "+t;
+  const btn=document.createElement("button");btn.textContent="Study →";
+  btn.onclick=()=>openLesson(t);
+  item.append(label,btn);list.appendChild(item);
+ });
+}
+function backToCourse(){
+ stopSpeech();hideSections();document.getElementById("coursePage").classList.remove("hidden");renderTopics();
+}
+function openLesson(topic){
+ currentTopic=topic;currentMode="explain";
+ document.getElementById("lessonTitle").textContent=topic;
+ document.getElementById("lessonCourse").textContent=curriculum[currentCourse][0];
+ document.querySelectorAll(".mode").forEach((b,i)=>b.classList.toggle("active",i===0));
+ renderLesson();hideSections();document.getElementById("lessonPage").classList.remove("hidden");
+}
+function setMode(mode,button){
+ currentMode=mode;
+ document.querySelectorAll(".mode").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");renderLesson();
+}
+function renderLesson(){
+ const course=curriculum[currentCourse][0],topic=currentTopic;
+ const content=document.getElementById("lessonContent");
+ const data={
+ explain:`<h2>Understanding ${topic}</h2>
+ <p>${topic} is an important part of ${course}. Begin by understanding its definitions, properties, and how it connects to other mathematical ideas.</p>
+ <h3>How to learn this topic</h3>
+ <ol><li>Understand the key definitions.</li><li>Study the relevant mathematical rules.</li><li>Follow a worked example.</li><li>Practice applying the idea independently.</li></ol>
+ <p><b>Learning tip:</b> Always identify what is given, what is required, and which mathematical principle connects them.</p>`,
+ worked:`<h2>Worked-example approach</h2>
+ <p>For a problem involving ${topic}, follow this structured approach:</p>
+ <ol><li>Write down the given information.</li><li>Identify the unknown quantity.</li><li>Select an appropriate definition, formula, or theorem.</li><li>Substitute the known values.</li><li>Show each algebraic step.</li><li>Check the result and its units when applicable.</li></ol>
+ <p>Choose a specific exercise to practice the actual calculations for this topic.</p>`,
+ practice:`<h2>Practice your understanding</h2>
+ <p>Try explaining ${topic} in your own words.</p>
+ <p>What are its main definitions? What conditions must be satisfied? What is a common mistake?</p>
+ <p>Use the Practice Center for automatically generated arithmetic exercises.</p>
+ <button class="primary" onclick="showPractice()">Open Practice Center</button>`,
+ review:`<h2>Topic review</h2>
+ <ul><li>Can you define ${topic}?</li><li>Can you identify when it applies?</li><li>Can you explain the underlying mathematical reasoning?</li><li>Can you solve an unfamiliar problem using it?</li></ul>
+ <p>Mark this topic complete once you have genuinely understood it.</p>`
+ };
+ content.innerHTML=data[currentMode];
+}
+function markComplete(){
+ const key=curriculum[currentCourse][0]+"|"+currentTopic;
+ if(!completedTopics.includes(key)){
+  completedTopics.push(key);
+  localStorage.setItem("mm_completed",JSON.stringify(completedTopics));
+ }
+ document.getElementById("lessonStatus").textContent="✓ Topic marked complete!";
+ updateStats();
+}
+function speakLesson(){
+ if(!("speechSynthesis" in window)){alert("Speech is not supported in this browser.");return}
+ stopSpeech();
+ const textContent=document.getElementById("lessonContent").innerText;
+ const utterance=new SpeechSynthesisUtterance(textContent);
+ utterance.rate=0.95;utterance.pitch=1;
+ speechSynthesis.speak(utterance);
+}
+function stopSpeech(){
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+function showPractice(){
+ hideSections();document.getElementById("practicePage").classList.remove("hidden");newQuestion();
+}
+function newQuestion(){
+ const a=Math.floor(Math.random()*30)+1;
+ const b=Math.floor(Math.random()*20)+1;
+ const op=["+","-","×"][Math.floor(Math.random()*3)];
+ expected=op==="+"?a+b:op==="-"?a-b:a*b;
+ document.getElementById("question").textContent=`${a} ${op} ${b} = ?`;
+ document.getElementById("userAnswer").value="";
+ document.getElementById("feedback").classList.add("hidden");
+}
+function checkAnswer(){
+ const raw=document.getElementById("userAnswer").value.trim();
+ const feedback=document.getElementById("feedback");
+ if(raw===""){feedback.textContent="Enter an answer first.";feedback.classList.remove("hidden");return}
+ const answer=Number(raw);
+ if(!Number.isFinite(answer)){feedback.textContent="Please enter a valid number.";feedback.classList.remove("hidden");return}
+ if(answer===expected){score++;feedback.textContent="Correct! Excellent work. Keep going."}
+ else{feedback.textContent="Not quite. Review the operation and try another problem. The correct answer is "+expected+"."}
+ feedback.classList.remove("hidden");
+ document.getElementById("score").textContent="Score: "+score;
+}
+document.getElementById("userAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});
+renderCourses();updateStats();
+</script>
+
+<script>
+/* MathMentor 2.1 enhancements */
+(function(){
+ const $=id=>document.getElementById(id);
+ let currentProblem=null,answered=false,streak=0,toastTimer;
+ function toast(message){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
+ const savedTheme=localStorage.getItem("mm_theme");
+ if(savedTheme==="light")document.body.classList.add("light");
+ function themeLabel(){const b=$("themeToggle");if(b){const light=document.body.classList.contains("light");b.textContent=light?"🌙 Dark":"☀️ Light";b.setAttribute("aria-label",light?"Switch to dark theme":"Switch to light theme")}}
+ $("themeToggle")?.addEventListener("click",()=>{document.body.classList.toggle("light");localStorage.setItem("mm_theme",document.body.classList.contains("light")?"light":"dark");themeLabel()});
+ themeLabel();
+ // Keep completion storage resilient if browser storage is unavailable or corrupted.
+ try{const v=JSON.parse(localStorage.getItem("mm_completed")||"[]");if(Array.isArray(v)){completedTopics.splice(0,completedTopics.length,...v.filter(x=>typeof x==="string"))}}catch(e){completedTopics.splice(0)}
+ const oldUpdateStats=updateStats;
+ updateStats=function(){oldUpdateStats();const total=curriculum.reduce((n,[name])=>n+topicsFor(name).length,0);$("courseCount").textContent=curriculum.length;$("completed").textContent=completedTopics.length;$("percent").textContent=Math.round(completedTopics.length/total*100)+"%"};
+ const oldMarkComplete=markComplete;
+ markComplete=function(){const before=completedTopics.length;oldMarkComplete();if(completedTopics.length>before){toast("Progress saved — topic completed!");window.mmAwardXP&&window.mmAwardXP(10,"topic");window.mmQueueCloudSync&&window.mmQueueCloudSync()}else toast("This topic is already completed.")};
+ const oldOpenLesson=openLesson;
+ openLesson=function(topic){oldOpenLesson(topic);$("lessonStatus").textContent=completedTopics.includes(curriculum[currentCourse][0]+"|"+topic)?"✓ Previously completed":""};
+ const oldRenderCourses=renderCourses;
+ renderCourses=function(){oldRenderCourses();if(!$("courses").children.length){const empty=document.createElement("p");empty.className="panel";empty.textContent="No courses match that search. Try another keyword."; $("courses").appendChild(empty)}};
+ function int(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+ function makeProblem(){
+  const type=$("practiceType")?.value||"mixed",level=$("difficulty")?.value||"easy";
+  const ranges={easy:[2,12],medium:[8,35],hard:[15,100]},[lo,hi]=ranges[level]||ranges.easy;
+  const a=int(lo,hi),b=int(lo,hi);
+  const chosen=type==="mixed"?["addition","subtraction","multiplication","division","fractions","percent","algebra"][int(0,6)]:type;
+  if(chosen==="addition")return {q:a+" + "+b+" = ?",answer:a+b,hint:"Add the two numbers.",work:a+" + "+b+" = "+(a+b)};
+  if(chosen==="subtraction"){const x=Math.max(a,b),y=Math.min(a,b);return {q:x+" − "+y+" = ?",answer:x-y,hint:"Subtract the smaller number from the larger number.",work:x+" − "+y+" = "+(x-y)}}
+  if(chosen==="multiplication")return {q:a+" × "+b+" = ?",answer:a*b,hint:"Think of multiplication as repeated addition.",work:a+" × "+b+" = "+(a*b)};
+  if(chosen==="division"){const divisor=int(2,Math.max(3,Math.min(12,hi)));const quotient=int(2,Math.max(3,Math.min(15,hi)));return {q:(divisor*quotient)+" ÷ "+divisor+" = ?",answer:quotient,hint:"Ask: what number multiplied by the divisor gives the dividend?",work:(divisor*quotient)+" ÷ "+divisor+" = "+quotient}}
+  if(chosen==="fractions"){const d=int(2,10),n=int(1,d-1),k=int(2,8);return {q:n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = ? (simplify)",answer:(2*n/d),accept:v=>Math.abs(v-(2*n/d))<0.0001,hint:"Convert to a common denominator, add the numerators, then simplify.",work:n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = "+(2*n)+"/"+d+" = "+(2*n/d)}}
+  if(chosen==="percent"){const p=[10,20,25,50,75][int(0,4)],v=int(2,20)*10;return {q:"What is "+p+"% of "+v+"?",answer:p/100*v,hint:"Convert the percentage to a decimal, then multiply by the number.",work:(p/100)+" × "+v+" = "+(p/100*v)}}
+  const x=int(2,12),m=int(2,8),c=int(1,15),rhs=m*x+c;return {q:"Solve for x: "+m+"x + "+c+" = "+rhs,answer:x,hint:"Subtract "+c+" from both sides, then divide by "+m+".",work:m+"x + "+c+" = "+rhs+" → "+m+"x = "+(rhs-c)+" → x = "+x}
+ }
+ newQuestion=function(){
+  currentProblem=makeProblem();answered=false;
+  $("question").textContent=currentProblem.q;$("userAnswer").value="";
+  $("feedback").classList.add("hidden");$("hintBox").classList.add("hidden");
+  $("hintBox").textContent="";$("userAnswer").focus({preventScroll:true});
+ };
+ showHint=function(){if(!currentProblem)return;$("hintBox").textContent="Hint: "+currentProblem.hint;$("hintBox").classList.remove("hidden")};
+ checkAnswer=function(){
+  if(!currentProblem)return;
+  const raw=$("userAnswer").value.trim(),box=$("feedback");
+  if(!raw){box.textContent="Enter an answer first.";box.classList.remove("hidden");return}
+  const value=Number(raw);if(!Number.isFinite(value)){box.textContent="Please enter a valid number.";box.classList.remove("hidden");return}
+  if(answered){box.textContent="You've already answered this one. Choose New Question to continue.";box.classList.remove("hidden");return}
+  answered=true;
+  const correct=currentProblem.accept?currentProblem.accept(value):value===currentProblem.answer;
+  if(correct){score++;streak++;box.textContent="Correct! "+currentProblem.work+" · Great work!";box.style.borderLeftColor="var(--green)"}
+  else{streak=0;box.textContent="Not quite. "+currentProblem.work+" · Review the steps and try another question.";box.style.borderLeftColor="#f0a34a"}
+  if(window.mmRecordPracticeAnswer)window.mmRecordPracticeAnswer(correct);
+  box.classList.remove("hidden");$("score").textContent="Score: "+score+" · Current streak: "+streak;
+ };
+ $("practiceType")?.addEventListener("change",newQuestion);
+ $("difficulty")?.addEventListener("change",newQuestion);
+ // Better keyboard support and a clear route back to the top.
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopSpeech()}});
+ // Add a visible learning tip without disrupting the existing page.
+ const tip=document.createElement("p");tip.className="lesson-text";tip.style.color="var(--muted)";tip.style.fontSize="13px";tip.textContent="Tip: Choose a topic and level. Use hints when needed, then check your answer to see the worked solution.";
+ $("practiceTools")?.after(tip);
+ updateStats();
+})();
+</script>
+
+
+<script>
+/* MathMentor 3.2 — AI tutor workspace, local chat history, and math-aware rendering. */
+const TUTOR_STORAGE_KEY="mm_tutor_conversations_v1";
+const TUTOR_MAX_CONVERSATIONS=18;
+let tutorHistory=[];
+let tutorImage=null;
+let tutorConversations=loadTutorConversations();
+let currentTutorConversation=null;
+
+function loadTutorConversations(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(TUTOR_STORAGE_KEY)||"[]");
+  if(!Array.isArray(saved))return [];
+  return saved.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.messages))
+   .map(item=>({id:item.id,title:typeof item.title==="string"?item.title:"Math conversation",updatedAt:typeof item.updatedAt==="string"?item.updatedAt:new Date().toISOString(),messages:item.messages.filter(message=>message&&["user","assistant"].includes(message.role)&&typeof message.content==="string").slice(-60).map(message=>({role:message.role,content:message.content.slice(0,9000),createdAt:message.createdAt||"",hasImage:!!message.hasImage}))}))
+   .sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,TUTOR_MAX_CONVERSATIONS);
+ }catch(error){return []}
+}
+function tutorSaveHistory(){
+ if(!currentTutorConversation||!currentTutorConversation.messages.length)return;
+ currentTutorConversation.updatedAt=new Date().toISOString();
+ const existing=tutorConversations.filter(item=>item.id!==currentTutorConversation.id);
+ tutorConversations=[currentTutorConversation,...existing].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,TUTOR_MAX_CONVERSATIONS);
+ try{localStorage.setItem(TUTOR_STORAGE_KEY,JSON.stringify(tutorConversations))}
+ catch(error){const status=document.getElementById("tutorUploadStatus");if(status)status.textContent="Browser storage is full. Your current chat still works, but older history may not save."}
+ renderTutorConversationList();
+}
+function newTutorId(){return "chat-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
+function createTutorConversation(){
+ currentTutorConversation={id:newTutorId(),title:"New conversation",updatedAt:new Date().toISOString(),messages:[]};
+ tutorHistory=[];renderTutorConversation();renderTutorConversationList();
+}
+function renderTutorConversationList(){
+ const list=document.getElementById("tutorConversationList");if(!list)return;
+ list.replaceChildren();
+ if(!tutorConversations.length){
+  const empty=document.createElement("div");empty.className="tutor-history-empty";
+  empty.innerHTML='<span aria-hidden="true">✧</span><strong>Your chats will appear here</strong><small>Start a conversation to build your study history.</small>';
+  list.append(empty);return;
+ }
+ tutorConversations.forEach(conversation=>{
+  const button=document.createElement("button");button.type="button";
+  button.className="tutor-history-item"+(currentTutorConversation?.id===conversation.id?" active":"");
+  button.setAttribute("aria-current",currentTutorConversation?.id===conversation.id?"page":"false");
+  const title=document.createElement("span");title.className="tutor-history-title";title.textContent=conversation.title||"Math conversation";
+  const meta=document.createElement("small");meta.textContent=new Date(conversation.updatedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  button.append(title,meta);button.addEventListener("click",()=>loadTutorConversation(conversation.id));list.append(button);
+ });
+}
+function renderTutorConversation(){
+ const chat=document.getElementById("tutorChat");if(!chat)return;chat.replaceChildren();
+ const messages=currentTutorConversation?.messages||[],prompts=document.getElementById("tutorPrompts");
+ if(prompts)prompts.classList.toggle("hidden",messages.length>0);
+ if(!messages.length)appendTutorMessage("assistant","Hi! I'm your MathMentor. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
+ else messages.forEach(message=>appendTutorMessage(message.role,message.content,null,{hasImage:message.hasImage,createdAt:message.createdAt}));
+ chat.scrollTop=chat.scrollHeight;renderTutorConversationList();
+}
+function loadTutorConversation(id){
+ const conversation=tutorConversations.find(item=>item.id===id);if(!conversation)return;
+ currentTutorConversation=conversation;tutorHistory=conversation.messages.map(message=>({role:message.role,content:message.content})).slice(-12);
+ clearTutorImage();renderTutorConversation();document.getElementById("tutorInput").focus();
+}
+function openTutor(){
+ hideSections();document.getElementById("tutorPage").classList.remove("hidden");
+ if(!currentTutorConversation)createTutorConversation();
+ else{renderTutorConversationList();document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight}
+ document.getElementById("tutorInput").focus();
+}
+function tutorEscapeHtml(value){
+ return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function tutorInlineHtml(value){
+ const codeParts=[];
+ let html=tutorEscapeHtml(value).replace(/\x60([^\x60]+)\x60/g,(_,code)=>{const index=codeParts.push("<code>"+code+"</code>")-1;return "%%TUTORCODE"+index+"%%"});
+ html=html.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+ return html.replace(/%%TUTORCODE(\d+)%%/g,(_,index)=>codeParts[Number(index)]||"");
+}
+function tutorMarkdownHtml(text){
+ const normalized=String(text||"").replace(/\r\n?/g,"\n").trim();if(!normalized)return "<p></p>";
+ return normalized.split(/\n{2,}/).map(block=>{
+  const trimmed=block.trim();
+  if(/^\x60{3}/.test(trimmed)){
+   const code=trimmed.replace(/^\x60{3}[^\n]*\n?/,"").replace(/\n?\x60{3}$/,"");
+   return "<pre><code>"+tutorEscapeHtml(code)+"</code></pre>";
+  }
+  const heading=trimmed.match(/^(#{1,3})\s+([\s\S]+)$/);
+  if(heading){const level=Math.min(4,Number(heading[1].length)+1);return "<h"+level+">"+tutorInlineHtml(heading[2])+"</h"+level+">"}
+  const lines=trimmed.split("\n");
+  if(lines.every(line=>/^\s*[-*]\s+/.test(line)))return "<ul>"+lines.map(line=>"<li>"+tutorInlineHtml(line.replace(/^\s*[-*]\s+/,""))+"</li>").join("")+"</ul>";
+  if(lines.every(line=>/^\s*\d+[.)]\s+/.test(line)))return "<ol>"+lines.map(line=>"<li>"+tutorInlineHtml(line.replace(/^\s*\d+[.)]\s+/,""))+"</li>").join("")+"</ol>";
+  return "<p>"+lines.map(tutorInlineHtml).join("<br>")+"</p>";
+ }).join("");
+}
+function typesetTutorMath(element){
+ if(window.MathJax&&typeof window.MathJax.typesetPromise==="function")window.MathJax.typesetPromise([element]).catch(()=>{});
+}
+function appendTutorMessage(role,text,imageUrl,options={}){
+ const chat=document.getElementById("tutorChat"),row=document.createElement("div"),avatar=document.createElement("div"),bubble=document.createElement("div"),header=document.createElement("div"),name=document.createElement("strong"),time=document.createElement("time"),body=document.createElement("div");
+ row.className="tutor-message "+role;avatar.className="tutor-avatar";avatar.textContent=role==="assistant"?"∑":"You";bubble.className="tutor-bubble";
+ header.className="tutor-message-header";name.textContent=role==="assistant"?"MathMentor":"You";
+ const created=options.createdAt?new Date(options.createdAt):new Date();time.className="tutor-message-time";time.dateTime=created.toISOString();time.textContent=options.createdAt?created.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Now";
+ header.append(name,time);bubble.append(header);
+ if(imageUrl){const image=document.createElement("img");image.className="tutor-chat-image";image.src=imageUrl;image.alt="Photo attached with this math question";bubble.append(image)}
+ else if(options.hasImage){const attachment=document.createElement("div");attachment.className="tutor-history-attachment";attachment.textContent="📎 A worksheet photo was attached in this conversation. Photo files are not kept in chat history.";bubble.append(attachment)}
+ body.className="tutor-rich-content";body.innerHTML=tutorMarkdownHtml(text);bubble.append(body);row.append(avatar,bubble);chat.appendChild(row);typesetTutorMath(body);chat.scrollTop=chat.scrollHeight;return row;
+}
+function useTutorPrompt(text){
+ const input=document.getElementById("tutorInput");input.value=text;updateTutorCounter();input.focus();
+ if(!text.endsWith(": ")&&!text.endsWith(" "))sendTutorMessage();
+}
+function updateTutorCounter(){
+ const input=document.getElementById("tutorInput"),counter=document.getElementById("tutorMessageCounter");if(counter&&input)counter.textContent=input.value.length+" / 3000";
+}
+function clearTutorImage(){
+ tutorImage=null;const preview=document.getElementById("tutorImagePreview");preview.replaceChildren();preview.classList.add("hidden");
+ document.getElementById("tutorImageInput").value="";document.getElementById("tutorUploadStatus").textContent="";
+}
+function showTutorImagePreview(){
+ const preview=document.getElementById("tutorImagePreview");preview.replaceChildren();
+ if(!tutorImage){preview.classList.add("hidden");return}
+ const image=document.createElement("img");image.src=tutorImage.dataUrl;image.alt="Preview of the selected math worksheet";
+ const filename=document.createElement("span");filename.textContent=tutorImage.name+" · Ready to send";
+ const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.setAttribute("aria-label","Remove attached photo");remove.addEventListener("click",clearTutorImage);
+ preview.append(image,filename,remove);preview.classList.remove("hidden");
+}
+async function resizeTutorImage(file){
+ if(!file.type||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Please choose a JPG, PNG, or WebP image.");
+ if(file.size>10*1024*1024)throw new Error("That photo is larger than 10 MB. Choose a smaller image.");
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("The selected image could not be opened."));image.src=objectUrl});
+  const maxSide=1400,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("This browser could not prepare the photo. Try another image.");
+  context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL("image/jpeg",0.78);if(dataUrl.length>3200000)throw new Error("This photo is still too large after resizing. Try a smaller or clearer crop.");
+  return dataUrl;
+ }finally{URL.revokeObjectURL(objectUrl)}
+}
+document.getElementById("tutorImageInput")?.addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const status=document.getElementById("tutorUploadStatus");status.textContent="Preparing photo…";
+ try{const dataUrl=await resizeTutorImage(file);tutorImage={dataUrl,name:file.name||"math-problem.jpg"};showTutorImagePreview();status.textContent=""}
+ catch(error){tutorImage=null;showTutorImagePreview();status.textContent=error.message||"The photo could not be added.";event.target.value=""}
+});
+function clearTutorChat(){
+ createTutorConversation();clearTutorImage();document.getElementById("tutorInput").value="";updateTutorCounter();document.getElementById("tutorInput").focus();
+}
+async function sendTutorMessage(){
+ const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend"),typedMessage=input.value.trim(),imageToSend=tutorImage;
+ if((!typedMessage&&!imageToSend)||button.disabled)return;
+ if(!currentTutorConversation)createTutorConversation();
+ const message=typedMessage||(imageToSend?"Please read the math problem in this photo and guide me through it step by step.":"");
+ const userRecord={role:"user",content:message,createdAt:new Date().toISOString(),hasImage:!!imageToSend};
+ currentTutorConversation.messages.push(userRecord);
+ if(currentTutorConversation.title==="New conversation")currentTutorConversation.title=(typedMessage||"Math worksheet question").replace(/\s+/g," ").slice(0,46)+(typedMessage.length>46?"…":"");
+ tutorHistory.push({role:"user",content:message});tutorHistory=tutorHistory.slice(-12);
+ appendTutorMessage("user",message,imageToSend&&imageToSend.dataUrl);tutorSaveHistory();
+ const prompts=document.getElementById("tutorPrompts");if(prompts)prompts.classList.add("hidden");
+ input.value="";updateTutorCounter();button.disabled=true;button.textContent="Thinking…";
+ const typing=appendTutorMessage("assistant","Working through your question and preparing a clear explanation…");typing.querySelector(".tutor-rich-content").classList.add("tutor-typing");
+ try{
+  const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:tutorHistory.slice(-12),image:imageToSend?imageToSend.dataUrl:null})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
+  const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
+  typing.remove();const createdAt=new Date().toISOString();
+  currentTutorConversation.messages.push({role:"assistant",content:answer,createdAt,hasImage:false});
+  tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
+  appendTutorMessage("assistant",answer,null,{createdAt});tutorSaveHistory();
+  if(imageToSend&&tutorImage===imageToSend)clearTutorImage();
+ }catch(error){
+  typing.remove();input.value=typedMessage;updateTutorCounter();appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
+ }finally{
+  button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus();
+ }
+}
+document.getElementById("tutorInput")?.addEventListener("input",updateTutorCounter);
+document.getElementById("tutorInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage()}});
+renderTutorConversationList();
+</script>
+
+<script>
+/* MathMentor 2.7: lessons, learning paths, quizzes, calculators and account tools. */
+function openCalculator(){hideSections();document.getElementById("calculatorPage").classList.remove("hidden");setTimeout(drawGraph,80)}
+function openQuiz(){hideSections();document.getElementById("quizPage").classList.remove("hidden");document.getElementById("quizSetup").classList.remove("hidden");document.getElementById("quizRun").classList.add("hidden");document.getElementById("quizResults").classList.add("hidden")}
+function openAccount(){hideSections();document.getElementById("accountPage").classList.remove("hidden");loadLearnerProfile();refreshCloudStatus()}
+function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(e){return []}}
+function learnerXP(){return Math.max(0,Number(localStorage.getItem("mm_xp")||0)||0)}
+function renderLearningPath(){
+ const xp=learnerXP();const completed=readArray("mm_completed");
+ const xpEl=document.getElementById("xpTotal");if(xpEl)xpEl.textContent=xp;
+ let choice=null,courseIndex=0;
+ for(let i=0;i<curriculum.length&&!choice;i++){
+  const name=curriculum[i][0],topics=topicsFor(name);
+  const topic=topics.find(t=>!completed.includes(name+"|"+t));
+  if(topic){choice={name,topic};courseIndex=i}
+ }
+ const next=document.getElementById("nextLessonText"),summary=document.getElementById("pathSummary");
+ if(next)next.textContent=choice?choice.name+" · "+choice.topic:"All course topics completed — incredible progress!";
+ if(summary)summary.textContent=choice?"Your next suggested step is based on the first unfinished topic in your course path.":"You've completed every listed topic. Revisit a course or challenge yourself with an exam.";
+ const badges=[
+  ["🌱 First steps",completed.length>=1],["📚 10 topics",completed.length>=10],["🏅 25 topics",completed.length>=25],
+  ["🎓 Course explorer",completed.length>=50],["⚡ 100 XP",xp>=100],["🔥 500 XP",xp>=500],
+  ["🧠 Quiz learner",readArray("mm_quiz_history").length>=1],["🏆 Exam ready",readArray("mm_quiz_history").some(x=>x.total>=10&&x.percent>=80)]
+ ];
+ const strip=document.getElementById("achievementStrip");
+ if(strip)strip.innerHTML=badges.map(b=>'<span class="achievement '+(b[1]?"":"locked")+'">'+b[0]+'</span>').join("");
+}
+function continueLearning(){
+ for(let i=0;i<curriculum.length;i++){
+  const name=curriculum[i][0],topic=topicsFor(name).find(t=>!readArray("mm_completed").includes(name+"|"+t));
+  if(topic){openCourse(i);openLesson(topic);return}
+ }
+ openQuiz();
+}
+function mmAwardXP(points,reason){
+ const total=learnerXP()+Math.max(0,Number(points)||0);
+ localStorage.setItem("mm_xp",String(total));
+ renderLearningPath();
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function mmRecordPracticeAnswer(correct){
+ const key="mm_practice_score",current=Number(localStorage.getItem(key)||0)||0;
+ if(correct){localStorage.setItem(key,String(current+1));mmAwardXP(5,"practice")}
+ const today=new Date().toISOString().slice(0,10),last=localStorage.getItem("mm_last_practice_day"),dayCount=Number(localStorage.getItem("mm_day_streak")||0)||0;
+ if(last!==today){const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);localStorage.setItem("mm_day_streak",String(last===yesterday?dayCount+1:1));localStorage.setItem("mm_last_practice_day",today)}
+ renderLearningPath();
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function generateLessonAI(){
+ const button=document.getElementById("generateLessonButton"),status=document.getElementById("lessonAiStatus"),output=document.getElementById("lessonAIText");
+ if(button.disabled)return;
+ const course=curriculum[currentCourse][0],topic=currentTopic;
+ button.disabled=true;button.textContent="Building lesson…";status.textContent="Creating a lesson with a worked example and practice check…";output.textContent="";
+ const prompt="Create a complete, accurate, step-by-step mathematics lesson for a learner studying the course '"+course+"' and the topic '"+topic+"'. Use these headings: Learning goal; Key idea and definitions; Step-by-step method; Worked example (show every step and explain why); Common mistakes; Try it yourself (one problem); Answer check (put the answer after the problem). Match the difficulty of this course. Use plain text equations. Be precise and never invent a formula. Keep it focused on this exact topic.";
+ fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})})
+ .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The AI lesson service is not available.");return data})
+ .then(data=>{output.textContent=data.answer||"The tutor returned no lesson. Try again.";status.textContent="Lesson ready. Read through the example, then attempt the practice problem."})
+ .catch(error=>{status.textContent=(error.message||"Could not create the lesson.")+" You can still use the explanation tabs or open the AI Tutor."})
+ .finally(()=>{button.disabled=false;button.textContent="Build this lesson with AI"});
+}
+function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
+function calcClear(){document.getElementById("calcDisplay").value="";document.getElementById("calcStatus").textContent="Cleared."}
+function calcBackspace(){const input=document.getElementById("calcDisplay"),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;if(start!==end)input.setRangeText("",start,end,"end");else if(start>0)input.setRangeText("",start-1,start,"end");input.focus()}
+function isSafeMathExpression(expression,allowX){
+ const names=expression.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["sin","cos","tan","asin","acos","atan","sqrt","abs","log","ln","exp","round","floor","ceil","pi","e"]);
+ if(allowX)allowed.add("x");
+ return /^[0-9A-Za-z_+\-*/^().,%!\s]+$/.test(expression)&&names.every(name=>allowed.has(name));
+}
+function calculateExpression(){
+ const input=document.getElementById("calcDisplay"),status=document.getElementById("calcStatus");
+ try{
+  if(!window.math||typeof math.evaluate!=="function")throw new Error("Calculator engine didn't load. Check your internet connection and reload.");
+  if(!input.value.trim())throw new Error("Enter a math expression first.");
+  if(!isSafeMathExpression(input.value,false))throw new Error("Use numbers, operators, pi, e, and standard functions such as sin(), sqrt(), or log().");
+  const result=math.evaluate(input.value);
+  if(typeof result!=="number"||!Number.isFinite(result))throw new Error("This expression does not have a finite numeric result.");
+  input.value=String(Number(result.toPrecision(12)));status.textContent="Calculated successfully.";
+ }catch(error){status.textContent=error.message||"Check the expression and try again."}
+}
+document.getElementById("calcDisplay")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();calculateExpression()}});
+function drawGraph(){
+ const canvas=document.getElementById("graphCanvas"),status=document.getElementById("graphStatus"),expr=document.getElementById("graphExpression")?.value||"";
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1),width=Math.max(320,Math.floor(rect.width)),height=Math.max(220,Math.floor(rect.height));
+ canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+ const xmin=-10,xmax=10,ymin=-10,ymax=10,xp=x=>((x-xmin)/(xmax-xmin))*width,yp=y=>height-((y-ymin)/(ymax-ymin))*height;
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--border").trim()||"#263b60";ctx.lineWidth=1;
+ for(let n=-10;n<=10;n+=1){ctx.beginPath();ctx.moveTo(xp(n),0);ctx.lineTo(xp(n),height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,yp(n));ctx.lineTo(width,yp(n));ctx.stroke()}
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--muted").trim()||"#9aacc9";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xp(0),0);ctx.lineTo(xp(0),height);ctx.moveTo(0,yp(0));ctx.lineTo(width,yp(0));ctx.stroke();
+ if(!window.math||typeof math.evaluate!=="function"){status.textContent="Graphing needs the math engine. Check your internet connection and reload.";return}
+ if(!isSafeMathExpression(expr,true)){status.textContent="Use x, numbers, operators, and standard functions such as sin(x) or sqrt(x+10).";return}
+ let started=false;ctx.strokeStyle="#48c8f5";ctx.lineWidth=2.5;ctx.beginPath();
+ try{
+  for(let px=0;px<=width;px++){
+   const x=xmin+(px/width)*(xmax-xmin),y=math.evaluate(expr,{x});
+   if(typeof y!=="number"||!Number.isFinite(y)||Math.abs(y)>100){started=false;continue}
+   const py=yp(y);if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)
+  }
+  ctx.stroke();status.textContent="Graph plotted: y = "+expr+" · x from −10 to 10.";
+ }catch(error){ctx.clearRect(0,0,width,height);status.textContent="Couldn't plot that expression. Try an expression such as x^2, 2*x+1, or sin(x)."}
+}
+window.addEventListener("resize",()=>{if(!document.getElementById("calculatorPage").classList.contains("hidden"))drawGraph()});
+const quizState={items:[],index:0,correct:0,answers:[],locked:false};
+function quizInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function buildQuizProblem(){
+ const level=document.getElementById("quizDifficulty").value,ranges={easy:[2,12],medium:[8,35],hard:[15,100]},range=ranges[level]||ranges.easy,lo=range[0],hi=range[1];
+ const requested=document.getElementById("quizTopic").value,kind=requested==="mixed"?["addition","subtraction","multiplication","division","fractions","percent","algebra"][quizInt(0,6)]:requested;
+ const a=quizInt(lo,hi),b=quizInt(lo,hi);let q="",answer=0,steps="";
+ if(kind==="addition"){q=a+" + "+b;answer=a+b;steps=q+" = "+answer}
+ else if(kind==="subtraction"){const x=Math.max(a,b),y=Math.min(a,b);q=x+" − "+y;answer=x-y;steps=q+" = "+answer}
+ else if(kind==="multiplication"){q=a+" × "+b;answer=a*b;steps=q+" = "+answer}
+ else if(kind==="division"){const d=quizInt(2,12),v=quizInt(2,15);q=(d*v)+" ÷ "+d;answer=v;steps=q+" = "+v}
+ else if(kind==="fractions"){const d=quizInt(2,9),n=quizInt(1,d-1),k=quizInt(2,7);q=n+"/"+d+" + "+(n*k)+"/"+(d*k)+" (simplify)";answer=2*n/d;steps="Convert to a common denominator: "+n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = "+(2*n)+"/"+d+" = "+answer}
+ else if(kind==="percent"){const p=[10,20,25,50,75][quizInt(0,4)],v=quizInt(2,20)*10;q=p+"% of "+v;answer=p/100*v;steps=(p/100)+" × "+v+" = "+answer}
+ else{const x=quizInt(2,12),m=quizInt(2,8),c=quizInt(1,15),rhs=m*x+c;q="Solve for x: "+m+"x + "+c+" = "+rhs;answer=x;steps=m+"x = "+(rhs-c)+", so x = "+x}
+ return {q,answer,steps}
+}
+function startQuiz(total){
+ quizState.items=Array.from({length:total},()=>buildQuizProblem());quizState.index=0;quizState.correct=0;quizState.answers=[];quizState.locked=false;
+ document.getElementById("quizSetup").classList.add("hidden");document.getElementById("quizResults").classList.add("hidden");document.getElementById("quizRun").classList.remove("hidden");showQuizQuestion()
+}
+function showQuizQuestion(){
+ const item=quizState.items[quizState.index],counter=quizState.index+1,total=quizState.items.length;
+ quizState.locked=false;document.getElementById("quizCounter").textContent="Question "+counter+" of "+total;
+ document.getElementById("quizProgressFill").style.width=((counter-1)/total*100)+"%";document.getElementById("quizQuestion").textContent=item.q+" = ?";
+ document.getElementById("quizFeedback").classList.add("hidden");document.getElementById("quizNext").disabled=true;document.getElementById("quizNext").textContent=counter===total?"View results →":"Next question →";
+ const choices=new Set([item.answer]);while(choices.size<4){const offset=quizInt(-Math.max(5,Math.ceil(Math.abs(item.answer)*0.35)),Math.max(5,Math.ceil(Math.abs(item.answer)*0.35)));choices.add(Number((item.answer+offset).toFixed(4)))}
+ const options=Array.from(choices).sort(()=>Math.random()-0.5),target=document.getElementById("quizOptions");target.replaceChildren();
+ options.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=String(value);b.addEventListener("click",()=>answerQuiz(value,b));target.appendChild(b)})
+}
+function answerQuiz(value,button){
+ if(quizState.locked)return;quizState.locked=true;
+ const item=quizState.items[quizState.index],correct=Math.abs(value-item.answer)<0.00001;
+ if(correct)quizState.correct++;
+ quizState.answers.push({question:item.q,chosen:value,answer:item.answer,steps:item.steps,correct});
+ document.querySelectorAll(".quiz-option").forEach(b=>{b.disabled=true;if(Math.abs(Number(b.textContent)-item.answer)<0.00001)b.classList.add("correct")});
+ if(!correct)button.classList.add("wrong");
+ const feedback=document.getElementById("quizFeedback");feedback.textContent=(correct?"Correct! ":"Not quite. ")+"Solution: "+item.steps;feedback.classList.remove("hidden");
+ document.getElementById("quizNext").disabled=false;document.getElementById("quizProgressFill").style.width=((quizState.index+1)/quizState.items.length*100)+"%";
+}
+function nextQuizQuestion(){
+ if(!quizState.locked)return;
+ if(quizState.index<quizState.items.length-1){quizState.index++;showQuizQuestion();return}
+ finishQuiz()
+}
+function finishQuiz(){
+ const total=quizState.items.length,percent=Math.round(quizState.correct/total*100),history=readArray("mm_quiz_history");
+ const record={date:new Date().toISOString(),total,correct:quizState.correct,percent,topic:document.getElementById("quizTopic").value,difficulty:document.getElementById("quizDifficulty").value};
+ history.unshift(record);localStorage.setItem("mm_quiz_history",JSON.stringify(history.slice(0,30)));
+ mmAwardXP(quizState.correct*3,"quiz");
+ document.getElementById("quizRun").classList.add("hidden");document.getElementById("quizResults").classList.remove("hidden");
+ document.getElementById("quizScore").textContent=quizState.correct+" / "+total+" · "+percent+"%";
+ document.getElementById("quizTitle").textContent=percent>=80?"Excellent work!":percent>=60?"Good effort — keep practicing!":"Keep learning and try again!";
+ document.getElementById("quizSummary").textContent="You earned "+(quizState.correct*3)+" XP. Review the worked solutions below to learn from each question.";
+ const review=document.getElementById("quizReview");review.replaceChildren();
+ quizState.answers.forEach((item,i)=>{const row=document.createElement("div");row.className="topic";const text=document.createElement("span");text.textContent=(item.correct?"✓ ":"✗ ")+"Q"+(i+1)+": "+item.question+" · "+item.steps;row.appendChild(text);review.appendChild(row)});
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function loadLearnerProfile(){const input=document.getElementById("learnerName");if(input)input.value=localStorage.getItem("mm_learner_name")||""}
+function saveLearnerName(){const value=document.getElementById("learnerName").value.trim();if(!value){alert("Enter a display name first.");return}localStorage.setItem("mm_learner_name",value);if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Profile name saved on this device.")}
+function exportProgress(){
+ const data={app:"MathMentor",version:1,exportedAt:new Date().toISOString(),completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mathmentor-progress-backup.json";a.click();URL.revokeObjectURL(url)
+}
+document.getElementById("importProgressFile")?.addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>1_000_000)throw new Error("Backup file is too large.");
+  const data=JSON.parse(await file.text());if(data.app!=="MathMentor"||!Array.isArray(data.completed))throw new Error("That file is not a valid MathMentor backup.");
+  const valid=data.completed.filter(x=>typeof x==="string"&&x.length<200);
+  localStorage.setItem("mm_completed",JSON.stringify(valid));localStorage.setItem("mm_xp",String(Math.max(0,Number(data.xp)||0)));
+  localStorage.setItem("mm_practice_score",String(Math.max(0,Number(data.practiceScore)||0)));
+  localStorage.setItem("mm_quiz_history",JSON.stringify(Array.isArray(data.quizHistory)?data.quizHistory.slice(0,30):[]));
+  if(typeof data.learnerName==="string")localStorage.setItem("mm_learner_name",data.learnerName.slice(0,40));
+  if(typeof data.lastPracticeDay==="string")localStorage.setItem("mm_last_practice_day",data.lastPracticeDay.slice(0,10));
+  localStorage.setItem("mm_day_streak",String(Math.max(0,Number(data.dayStreak)||0)));
+  completedTopics.splice(0,completedTopics.length,...valid);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Progress restored successfully.")
+ }catch(error){alert(error.message||"Could not import that backup.")}finally{event.target.value=""}
+});
+const mmOldUpdateStats=updateStats;
+updateStats=function(){mmOldUpdateStats();renderLearningPath()};
+renderLearningPath();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.8.1/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* Optional Supabase email accounts + row-level-secured cloud progress. */
+let mmSupabase=null,mmSession=null,mmSyncTimer=null;
+function refreshCloudStatus(message){
+ const status=document.getElementById("cloudStatus");if(!status)return;
+ if(message){status.textContent=message;return}
+ if(!window.MATHMENTOR_SUPABASE_URL||!window.MATHMENTOR_SUPABASE_ANON_KEY){status.textContent="Cloud sync is not configured yet. Local progress and backup export/import already work. Add your Supabase project URL and public anon key to supabase-config.js, then create the SQL table from supabase/schema.sql.";return}
+ status.textContent=mmSession?"Signed in as "+(mmSession.user.email||"your account")+". Cloud sync is available.":"Cloud service configured. Sign in or create an account to sync progress.";
+}
+function collectCloudProgress(){return {completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)}}
+function mmQueueCloudSync(){if(!mmSession||!mmSupabase)return;clearTimeout(mmSyncTimer);mmSyncTimer=setTimeout(syncCloudNow,1200)}
+async function syncCloudNow(){
+ if(!mmSession||!mmSupabase){refreshCloudStatus("Sign in to a configured cloud account before syncing.");return}
+ refreshCloudStatus("Syncing your progress…");
+ try{
+  const payload={user_id:mmSession.user.id,progress:collectCloudProgress(),updated_at:new Date().toISOString()};
+  const {error}=await mmSupabase.from("student_progress").upsert(payload,{onConflict:"user_id"});
+  if(error)throw error;refreshCloudStatus("✓ Progress synced to your account.")
+ }catch(error){refreshCloudStatus("Cloud sync failed: "+(error.message||"Please check the Supabase setup and table policies."))}
+}
+async function mergeCloudProgress(){
+ if(!mmSession||!mmSupabase)return;
+ const {data,error}=await mmSupabase.from("student_progress").select("progress").eq("user_id",mmSession.user.id).maybeSingle();
+ if(error)throw error;
+ if(data?.progress){
+  const remote=data.progress,completed=Array.from(new Set(readArray("mm_completed").concat(Array.isArray(remote.completed)?remote.completed:[])));
+  localStorage.setItem("mm_completed",JSON.stringify(completed));
+  localStorage.setItem("mm_xp",String(Math.max(learnerXP(),Number(remote.xp)||0)));
+  localStorage.setItem("mm_practice_score",String(Math.max(Number(localStorage.getItem("mm_practice_score")||0),Number(remote.practiceScore)||0)));
+  const quizzes=readArray("mm_quiz_history"),remoteQuizzes=Array.isArray(remote.quizHistory)?remote.quizHistory:[];
+  localStorage.setItem("mm_quiz_history",JSON.stringify(quizzes.concat(remoteQuizzes).slice(0,30)));
+  if(!localStorage.getItem("mm_learner_name")&&typeof remote.learnerName==="string")localStorage.setItem("mm_learner_name",remote.learnerName);
+  completedTopics.splice(0,completedTopics.length,...completed);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();
+ }
+ await syncCloudNow()
+}
+function initCloudAccounts(){
+ const url=window.MATHMENTOR_SUPABASE_URL,key=window.MATHMENTOR_SUPABASE_ANON_KEY;
+ if(!url||!key||!window.supabase?.createClient){refreshCloudStatus();return}
+ try{
+  mmSupabase=window.supabase.createClient(url,key);
+  mmSupabase.auth.getSession().then(async({data,error})=>{
+   if(error)throw error;mmSession=data.session;
+   refreshCloudStatus();
+   if(mmSession){try{await mergeCloudProgress()}catch(e){refreshCloudStatus("Account is signed in, but progress couldn't load: "+e.message)}}
+  }).catch(e=>refreshCloudStatus("Could not check account: "+e.message));
+  mmSupabase.auth.onAuthStateChange((_event,session)=>{mmSession=session;refreshCloudStatus();if(session)setTimeout(()=>mergeCloudProgress().catch(e=>refreshCloudStatus("Cloud load failed: "+e.message)),0)});
+ }catch(error){refreshCloudStatus("Cloud setup error: "+error.message)}
+}
+async function createAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
+ if(password.length<8){refreshCloudStatus("Use a password with at least 8 characters.");return}
+ const {data,error}=await mmSupabase.auth.signUp({email,password});
+ if(error){refreshCloudStatus(error.message);return}
+ mmSession=data.session;refreshCloudStatus(data.session?"Account created. Syncing your progress…":"Check your email for the confirmation link, then sign in.");
+ if(data.session)await mergeCloudProgress().catch(e=>refreshCloudStatus("Account created, but sync failed: "+e.message));
+}
+async function signInAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
+ const {data,error}=await mmSupabase.auth.signInWithPassword({email,password});
+ if(error){refreshCloudStatus(error.message);return}
+ mmSession=data.session;await mergeCloudProgress().catch(e=>refreshCloudStatus("Signed in, but sync failed: "+e.message));
+}
+async function signOutAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const {error}=await mmSupabase.auth.signOut();if(error){refreshCloudStatus(error.message);return}mmSession=null;refreshCloudStatus("Signed out. This device's local progress remains saved.")
+}
+initCloudAccounts();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+</script>
+
+</body>
+</html>
+,'
 <body>
 <header class="app-header">
  <div class="brand-lockup">
@@ -1054,34 +2054,35 @@ body.light .calc-grid button:hover,body.light .quiz-option:hover{background:#eaf
 
 
 <section id="tutorPage" class="hidden">
- <button class="secondary" onclick="goHome()">← Home</button>
- <div class="panel tutor-shell">
-  <div class="tutor-heading">
-   <div><div class="pill">MATHMENTOR AI · PERSONAL MATH COACH</div><h1 style="margin:12px 0 5px">Let's understand math.</h1><p class="lesson-text" style="margin:0">Ask a question, share your working, or tell me what feels confusing. I'll guide you step by step.</p></div>
-   <button class="secondary" type="button" onclick="clearTutorChat()">New chat</button>
+ <div class="tutor-workspace">
+  <aside class="tutor-history-panel" aria-label="Conversation history">
+   <div class="tutor-history-top"><div><span class="tutor-kicker">YOUR STUDY SPACE</span><h2>Conversations</h2></div><button class="tutor-new-chat" type="button" onclick="clearTutorChat()" aria-label="Start a new conversation">＋</button></div>
+   <div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
+   <div class="tutor-history-note"><span aria-hidden="true">🔒</span><span>Chats are saved in this browser only. Worksheet photos are not saved in chat history.</span></div>
+   <button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
+  </aside>
+  <div class="panel tutor-shell tutor-main-panel">
+   <div class="tutor-heading">
+    <div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR AI · PERSONAL MATH COACH</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask anything in mathematics. Get clear explanations, worked examples, and help understanding each step.</p></div>
+    <div class="tutor-heading-actions"><span class="tutor-model-chip">✦ AI-powered learning</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div>
+   </div>
+   <div class="tutor-prompts" id="tutorPrompts">
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button>
+   </div>
+   <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
+   <input id="tutorImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+   <div id="tutorImagePreview" class="tutor-image-preview hidden" aria-live="polite"></div><p id="tutorUploadStatus" role="status" aria-live="polite"></p>
+   <div class="tutor-attachment-row"><button class="tutor-attach-button" type="button" onclick="document.getElementById('tutorImageInput').click()">＋ Attach worksheet photo</button><span class="tutor-privacy-note">JPG, PNG, or WebP · Avoid photos showing personal details.</span></div>
+   <div class="tutor-compose-wrap">
+    <label for="tutorInput" class="sr-only">Your math question</label>
+    <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea>
+    <div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send <span aria-hidden="true">·</span> Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message <span aria-hidden="true">↑</span></button></div>
+   </div>
+   <p class="tutor-footnote">MathMentor can make mistakes. Ask for a clearer explanation whenever a step doesn't make sense.</p>
   </div>
-  <div class="tutor-prompts" id="tutorPrompts">
-   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me how to solve linear equations, starting from the basics.')">Teach me a topic</button>
-   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">Practice with me</button>
-   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">Check my solution</button>
-   <button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">Explain simply</button>
-  </div>
-  <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation">
-   <div class="tutor-message assistant"><div class="tutor-avatar">∑</div><div class="tutor-bubble"><strong>MathMentor</strong><p>Hi! I'm your math tutor. What are you working on today? I can explain concepts, walk through examples, check your steps, or create practice questions. I'll focus on helping you understand—not just giving you an answer.</p></div></div>
-  </div>
-  <input id="tutorImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
-  <div class="tutor-attachment-row">
-   <button class="tutor-chip" type="button" onclick="document.getElementById('tutorImageInput').click()">📎 Attach a photo</button>
-   <p class="tutor-privacy-note">JPG, PNG, or WebP · Photos are sent to the AI tutor for analysis. Avoid including names or personal details.</p>
-  </div>
-  <div id="tutorImagePreview" class="tutor-image-preview hidden" aria-live="polite"></div>
-  <p id="tutorUploadStatus" role="status" aria-live="polite"></p>
-  <div class="tutor-compose">
-   <label for="tutorInput" class="sr-only">Your math question</label>
-   <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question or attach a worksheet photo… (Shift + Enter for a new line)"></textarea>
-   <button id="tutorSend" class="primary" type="button" onclick="sendTutorMessage()">Send ↑</button>
-  </div>
-  <p class="tutor-footnote">MathMentor can make mistakes. Check important results and ask for clarification whenever a step doesn't make sense.</p>
  </div>
 </section>
 
@@ -1482,170 +2483,1301 @@ renderCourses();updateStats();
 
 
 <script>
-/* Advanced AI tutor client. The API key stays on the server, never in this page. */
+/* MathMentor 3.2 — AI tutor workspace, local chat history, and math-aware rendering. */
+const TUTOR_STORAGE_KEY="mm_tutor_conversations_v1";
+const TUTOR_MAX_CONVERSATIONS=18;
 let tutorHistory=[];
 let tutorImage=null;
+let tutorConversations=loadTutorConversations();
+let currentTutorConversation=null;
 
-function openTutor(){
- hideSections();
- document.getElementById("tutorPage").classList.remove("hidden");
- document.getElementById("tutorInput").focus();
- document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight;
+function loadTutorConversations(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(TUTOR_STORAGE_KEY)||"[]");
+  if(!Array.isArray(saved))return [];
+  return saved.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.messages))
+   .map(item=>({id:item.id,title:typeof item.title==="string"?item.title:"Math conversation",updatedAt:typeof item.updatedAt==="string"?item.updatedAt:new Date().toISOString(),messages:item.messages.filter(message=>message&&["user","assistant"].includes(message.role)&&typeof message.content==="string").slice(-60).map(message=>({role:message.role,content:message.content.slice(0,9000),createdAt:message.createdAt||"",hasImage:!!message.hasImage}))}))
+   .sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,TUTOR_MAX_CONVERSATIONS);
+ }catch(error){return []}
 }
-function appendTutorMessage(role,text,imageUrl){
- const chat=document.getElementById("tutorChat");
- const row=document.createElement("div");
- const avatar=document.createElement("div");
- const bubble=document.createElement("div");
- const name=document.createElement("strong");
- const body=document.createElement("p");
- row.className="tutor-message "+role;
- avatar.className="tutor-avatar";
- avatar.textContent=role==="assistant"?"∑":"You";
- bubble.className="tutor-bubble";
- name.textContent=role==="assistant"?"MathMentor":"You";
- bubble.append(name);
- if(imageUrl){
-  const image=document.createElement("img");
-  image.className="tutor-chat-image";
-  image.src=imageUrl;
-  image.alt="Photo attached with this math question";
-  bubble.append(image);
+function tutorSaveHistory(){
+ if(!currentTutorConversation||!currentTutorConversation.messages.length)return;
+ currentTutorConversation.updatedAt=new Date().toISOString();
+ const existing=tutorConversations.filter(item=>item.id!==currentTutorConversation.id);
+ tutorConversations=[currentTutorConversation,...existing].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,TUTOR_MAX_CONVERSATIONS);
+ try{localStorage.setItem(TUTOR_STORAGE_KEY,JSON.stringify(tutorConversations))}
+ catch(error){const status=document.getElementById("tutorUploadStatus");if(status)status.textContent="Browser storage is full. Your current chat still works, but older history may not save."}
+ renderTutorConversationList();
+}
+function newTutorId(){return "chat-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
+function createTutorConversation(){
+ currentTutorConversation={id:newTutorId(),title:"New conversation",updatedAt:new Date().toISOString(),messages:[]};
+ tutorHistory=[];renderTutorConversation();renderTutorConversationList();
+}
+function renderTutorConversationList(){
+ const list=document.getElementById("tutorConversationList");if(!list)return;
+ list.replaceChildren();
+ if(!tutorConversations.length){
+  const empty=document.createElement("div");empty.className="tutor-history-empty";
+  empty.innerHTML='<span aria-hidden="true">✧</span><strong>Your chats will appear here</strong><small>Start a conversation to build your study history.</small>';
+  list.append(empty);return;
  }
- body.textContent=text;
- bubble.append(body);
- row.append(avatar,bubble);
- chat.appendChild(row);
- chat.scrollTop=chat.scrollHeight;
- return row;
+ tutorConversations.forEach(conversation=>{
+  const button=document.createElement("button");button.type="button";
+  button.className="tutor-history-item"+(currentTutorConversation?.id===conversation.id?" active":"");
+  button.setAttribute("aria-current",currentTutorConversation?.id===conversation.id?"page":"false");
+  const title=document.createElement("span");title.className="tutor-history-title";title.textContent=conversation.title||"Math conversation";
+  const meta=document.createElement("small");meta.textContent=new Date(conversation.updatedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  button.append(title,meta);button.addEventListener("click",()=>loadTutorConversation(conversation.id));list.append(button);
+ });
+}
+function renderTutorConversation(){
+ const chat=document.getElementById("tutorChat");if(!chat)return;chat.replaceChildren();
+ const messages=currentTutorConversation?.messages||[],prompts=document.getElementById("tutorPrompts");
+ if(prompts)prompts.classList.toggle("hidden",messages.length>0);
+ if(!messages.length)appendTutorMessage("assistant","Hi! I'm your MathMentor. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
+ else messages.forEach(message=>appendTutorMessage(message.role,message.content,null,{hasImage:message.hasImage,createdAt:message.createdAt}));
+ chat.scrollTop=chat.scrollHeight;renderTutorConversationList();
+}
+function loadTutorConversation(id){
+ const conversation=tutorConversations.find(item=>item.id===id);if(!conversation)return;
+ currentTutorConversation=conversation;tutorHistory=conversation.messages.map(message=>({role:message.role,content:message.content})).slice(-12);
+ clearTutorImage();renderTutorConversation();document.getElementById("tutorInput").focus();
+}
+function openTutor(){
+ hideSections();document.getElementById("tutorPage").classList.remove("hidden");
+ if(!currentTutorConversation)createTutorConversation();
+ else{renderTutorConversationList();document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight}
+ document.getElementById("tutorInput").focus();
+}
+function tutorEscapeHtml(value){
+ return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function tutorInlineHtml(value){
+ const codeParts=[];
+ let html=tutorEscapeHtml(value).replace(/\x60([^\x60]+)\x60/g,(_,code)=>{const index=codeParts.push("<code>"+code+"</code>")-1;return "%%TUTORCODE"+index+"%%"});
+ html=html.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+ return html.replace(/%%TUTORCODE(\d+)%%/g,(_,index)=>codeParts[Number(index)]||"");
+}
+function tutorMarkdownHtml(text){
+ const normalized=String(text||"").replace(/\r\n?/g,"\n").trim();if(!normalized)return "<p></p>";
+ return normalized.split(/\n{2,}/).map(block=>{
+  const trimmed=block.trim();
+  if(/^\x60{3}/.test(trimmed)){
+   const code=trimmed.replace(/^\x60{3}[^\n]*\n?/,"").replace(/\n?\x60{3}$/,"");
+   return "<pre><code>"+tutorEscapeHtml(code)+"</code></pre>";
+  }
+  const heading=trimmed.match(/^(#{1,3})\s+([\s\S]+)$/);
+  if(heading){const level=Math.min(4,Number(heading[1].length)+1);return "<h"+level+">"+tutorInlineHtml(heading[2])+"</h"+level+">"}
+  const lines=trimmed.split("\n");
+  if(lines.every(line=>/^\s*[-*]\s+/.test(line)))return "<ul>"+lines.map(line=>"<li>"+tutorInlineHtml(line.replace(/^\s*[-*]\s+/,""))+"</li>").join("")+"</ul>";
+  if(lines.every(line=>/^\s*\d+[.)]\s+/.test(line)))return "<ol>"+lines.map(line=>"<li>"+tutorInlineHtml(line.replace(/^\s*\d+[.)]\s+/,""))+"</li>").join("")+"</ol>";
+  return "<p>"+lines.map(tutorInlineHtml).join("<br>")+"</p>";
+ }).join("");
+}
+function typesetTutorMath(element){
+ if(window.MathJax&&typeof window.MathJax.typesetPromise==="function")window.MathJax.typesetPromise([element]).catch(()=>{});
+}
+function appendTutorMessage(role,text,imageUrl,options={}){
+ const chat=document.getElementById("tutorChat"),row=document.createElement("div"),avatar=document.createElement("div"),bubble=document.createElement("div"),header=document.createElement("div"),name=document.createElement("strong"),time=document.createElement("time"),body=document.createElement("div");
+ row.className="tutor-message "+role;avatar.className="tutor-avatar";avatar.textContent=role==="assistant"?"∑":"You";bubble.className="tutor-bubble";
+ header.className="tutor-message-header";name.textContent=role==="assistant"?"MathMentor":"You";
+ const created=options.createdAt?new Date(options.createdAt):new Date();time.className="tutor-message-time";time.dateTime=created.toISOString();time.textContent=options.createdAt?created.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Now";
+ header.append(name,time);bubble.append(header);
+ if(imageUrl){const image=document.createElement("img");image.className="tutor-chat-image";image.src=imageUrl;image.alt="Photo attached with this math question";bubble.append(image)}
+ else if(options.hasImage){const attachment=document.createElement("div");attachment.className="tutor-history-attachment";attachment.textContent="📎 A worksheet photo was attached in this conversation. Photo files are not kept in chat history.";bubble.append(attachment)}
+ body.className="tutor-rich-content";body.innerHTML=tutorMarkdownHtml(text);bubble.append(body);row.append(avatar,bubble);chat.appendChild(row);typesetTutorMath(body);chat.scrollTop=chat.scrollHeight;return row;
 }
 function useTutorPrompt(text){
- const input=document.getElementById("tutorInput");
- input.value=text;
- input.focus();
+ const input=document.getElementById("tutorInput");input.value=text;updateTutorCounter();input.focus();
  if(!text.endsWith(": ")&&!text.endsWith(" "))sendTutorMessage();
 }
+function updateTutorCounter(){
+ const input=document.getElementById("tutorInput"),counter=document.getElementById("tutorMessageCounter");if(counter&&input)counter.textContent=input.value.length+" / 3000";
+}
 function clearTutorImage(){
- tutorImage=null;
- const preview=document.getElementById("tutorImagePreview");
- preview.replaceChildren();
- preview.classList.add("hidden");
- document.getElementById("tutorImageInput").value="";
- document.getElementById("tutorUploadStatus").textContent="";
+ tutorImage=null;const preview=document.getElementById("tutorImagePreview");preview.replaceChildren();preview.classList.add("hidden");
+ document.getElementById("tutorImageInput").value="";document.getElementById("tutorUploadStatus").textContent="";
 }
 function showTutorImagePreview(){
- const preview=document.getElementById("tutorImagePreview");
- preview.replaceChildren();
- if(!tutorImage){preview.classList.add("hidden");return;}
- const image=document.createElement("img");
- image.src=tutorImage.dataUrl;
- image.alt="Preview of the selected math worksheet";
- const filename=document.createElement("span");
- filename.textContent=tutorImage.name+" · Ready to send";
- const remove=document.createElement("button");
- remove.type="button";
- remove.textContent="Remove";
- remove.setAttribute("aria-label","Remove attached photo");
- remove.addEventListener("click",clearTutorImage);
- preview.append(image,filename,remove);
- preview.classList.remove("hidden");
+ const preview=document.getElementById("tutorImagePreview");preview.replaceChildren();
+ if(!tutorImage){preview.classList.add("hidden");return}
+ const image=document.createElement("img");image.src=tutorImage.dataUrl;image.alt="Preview of the selected math worksheet";
+ const filename=document.createElement("span");filename.textContent=tutorImage.name+" · Ready to send";
+ const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.setAttribute("aria-label","Remove attached photo");remove.addEventListener("click",clearTutorImage);
+ preview.append(image,filename,remove);preview.classList.remove("hidden");
 }
 async function resizeTutorImage(file){
- if(!file.type||!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  throw new Error("Please choose a JPG, PNG, or WebP image.");
- }
+ if(!file.type||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Please choose a JPG, PNG, or WebP image.");
  if(file.size>10*1024*1024)throw new Error("That photo is larger than 10 MB. Choose a smaller image.");
  const objectUrl=URL.createObjectURL(file);
  try{
-  const image=new Image();
-  await new Promise((resolve,reject)=>{
-   image.onload=resolve;
-   image.onerror=()=>reject(new Error("The selected image could not be opened."));
-   image.src=objectUrl;
-  });
-  const maxSide=1400;
-  const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
-  const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
-  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-  const context=canvas.getContext("2d");
-  if(!context)throw new Error("This browser could not prepare the photo. Try another image.");
-  context.fillStyle="#ffffff";
-  context.fillRect(0,0,canvas.width,canvas.height);
-  context.drawImage(image,0,0,canvas.width,canvas.height);
-  const dataUrl=canvas.toDataURL("image/jpeg",0.78);
-  if(dataUrl.length>3200000)throw new Error("This photo is still too large after resizing. Try a smaller or clearer crop.");
+  const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("The selected image could not be opened."));image.src=objectUrl});
+  const maxSide=1400,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("This browser could not prepare the photo. Try another image.");
+  context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL("image/jpeg",0.78);if(dataUrl.length>3200000)throw new Error("This photo is still too large after resizing. Try a smaller or clearer crop.");
   return dataUrl;
- }finally{
-  URL.revokeObjectURL(objectUrl);
- }
+ }finally{URL.revokeObjectURL(objectUrl)}
 }
 document.getElementById("tutorImageInput")?.addEventListener("change",async event=>{
- const file=event.target.files&&event.target.files[0];
- if(!file)return;
- const status=document.getElementById("tutorUploadStatus");
- status.textContent="Preparing photo…";
- try{
-  const dataUrl=await resizeTutorImage(file);
-  tutorImage={dataUrl,name:file.name||"math-problem.jpg"};
-  showTutorImagePreview();
-  status.textContent="";
- }catch(error){
-  tutorImage=null;
-  showTutorImagePreview();
-  status.textContent=error.message||"The photo could not be added.";
-  event.target.value="";
- }
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const status=document.getElementById("tutorUploadStatus");status.textContent="Preparing photo…";
+ try{const dataUrl=await resizeTutorImage(file);tutorImage={dataUrl,name:file.name||"math-problem.jpg"};showTutorImagePreview();status.textContent=""}
+ catch(error){tutorImage=null;showTutorImagePreview();status.textContent=error.message||"The photo could not be added.";event.target.value=""}
 });
 function clearTutorChat(){
- tutorHistory=[];
- clearTutorImage();
- const chat=document.getElementById("tutorChat");
- chat.innerHTML="";
- appendTutorMessage("assistant","New conversation started! What math question can I help you understand today?");
+ createTutorConversation();clearTutorImage();document.getElementById("tutorInput").value="";updateTutorCounter();document.getElementById("tutorInput").focus();
 }
 async function sendTutorMessage(){
- const input=document.getElementById("tutorInput");
- const button=document.getElementById("tutorSend");
- const typedMessage=input.value.trim();
- const imageToSend=tutorImage;
+ const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend"),typedMessage=input.value.trim(),imageToSend=tutorImage;
  if((!typedMessage&&!imageToSend)||button.disabled)return;
+ if(!currentTutorConversation)createTutorConversation();
  const message=typedMessage||(imageToSend?"Please read the math problem in this photo and guide me through it step by step.":"");
- appendTutorMessage("user",message,imageToSend&&imageToSend.dataUrl);
- input.value="";
- button.disabled=true;
- button.textContent="Thinking…";
- const typing=appendTutorMessage("assistant","Reading the question and working through the steps…");
- typing.querySelector("p").classList.add("tutor-typing");
- const messages=[...tutorHistory,{role:"user",content:message}].slice(-12);
+ const userRecord={role:"user",content:message,createdAt:new Date().toISOString(),hasImage:!!imageToSend};
+ currentTutorConversation.messages.push(userRecord);
+ if(currentTutorConversation.title==="New conversation")currentTutorConversation.title=(typedMessage||"Math worksheet question").replace(/\s+/g," ").slice(0,46)+(typedMessage.length>46?"…":"");
+ tutorHistory.push({role:"user",content:message});tutorHistory=tutorHistory.slice(-12);
+ appendTutorMessage("user",message,imageToSend&&imageToSend.dataUrl);tutorSaveHistory();
+ const prompts=document.getElementById("tutorPrompts");if(prompts)prompts.classList.add("hidden");
+ input.value="";updateTutorCounter();button.disabled=true;button.textContent="Thinking…";
+ const typing=appendTutorMessage("assistant","Working through your question and preparing a clear explanation…");typing.querySelector(".tutor-rich-content").classList.add("tutor-typing");
  try{
-  const response=await fetch("/api/tutor",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages,image:imageToSend?imageToSend.dataUrl:null})
-  });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
+  const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:tutorHistory.slice(-12),image:imageToSend?imageToSend.dataUrl:null})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
   const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
-  typing.remove();
-  appendTutorMessage("assistant",answer);
-  tutorHistory.push({role:"user",content:message},{role:"assistant",content:answer});
-  tutorHistory=tutorHistory.slice(-12);
+  typing.remove();const createdAt=new Date().toISOString();
+  currentTutorConversation.messages.push({role:"assistant",content:answer,createdAt,hasImage:false});
+  tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
+  appendTutorMessage("assistant",answer,null,{createdAt});tutorSaveHistory();
   if(imageToSend&&tutorImage===imageToSend)clearTutorImage();
  }catch(error){
-  typing.remove();
-  input.value=typedMessage;
-  appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
- }
- finally{
-  button.disabled=false;
-  button.textContent="Send ↑";
-  input.focus();
+  typing.remove();input.value=typedMessage;updateTutorCounter();appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
+ }finally{
+  button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus();
  }
 }
-document.getElementById("tutorInput")?.addEventListener("keydown",event=>{
- if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage();}
+document.getElementById("tutorInput")?.addEventListener("input",updateTutorCounter);
+document.getElementById("tutorInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage()}});
+renderTutorConversationList();
+</script>
+
+<script>
+/* MathMentor 2.7: lessons, learning paths, quizzes, calculators and account tools. */
+function openCalculator(){hideSections();document.getElementById("calculatorPage").classList.remove("hidden");setTimeout(drawGraph,80)}
+function openQuiz(){hideSections();document.getElementById("quizPage").classList.remove("hidden");document.getElementById("quizSetup").classList.remove("hidden");document.getElementById("quizRun").classList.add("hidden");document.getElementById("quizResults").classList.add("hidden")}
+function openAccount(){hideSections();document.getElementById("accountPage").classList.remove("hidden");loadLearnerProfile();refreshCloudStatus()}
+function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}catch(e){return []}}
+function learnerXP(){return Math.max(0,Number(localStorage.getItem("mm_xp")||0)||0)}
+function renderLearningPath(){
+ const xp=learnerXP();const completed=readArray("mm_completed");
+ const xpEl=document.getElementById("xpTotal");if(xpEl)xpEl.textContent=xp;
+ let choice=null,courseIndex=0;
+ for(let i=0;i<curriculum.length&&!choice;i++){
+  const name=curriculum[i][0],topics=topicsFor(name);
+  const topic=topics.find(t=>!completed.includes(name+"|"+t));
+  if(topic){choice={name,topic};courseIndex=i}
+ }
+ const next=document.getElementById("nextLessonText"),summary=document.getElementById("pathSummary");
+ if(next)next.textContent=choice?choice.name+" · "+choice.topic:"All course topics completed — incredible progress!";
+ if(summary)summary.textContent=choice?"Your next suggested step is based on the first unfinished topic in your course path.":"You've completed every listed topic. Revisit a course or challenge yourself with an exam.";
+ const badges=[
+  ["🌱 First steps",completed.length>=1],["📚 10 topics",completed.length>=10],["🏅 25 topics",completed.length>=25],
+  ["🎓 Course explorer",completed.length>=50],["⚡ 100 XP",xp>=100],["🔥 500 XP",xp>=500],
+  ["🧠 Quiz learner",readArray("mm_quiz_history").length>=1],["🏆 Exam ready",readArray("mm_quiz_history").some(x=>x.total>=10&&x.percent>=80)]
+ ];
+ const strip=document.getElementById("achievementStrip");
+ if(strip)strip.innerHTML=badges.map(b=>'<span class="achievement '+(b[1]?"":"locked")+'">'+b[0]+'</span>').join("");
+}
+function continueLearning(){
+ for(let i=0;i<curriculum.length;i++){
+  const name=curriculum[i][0],topic=topicsFor(name).find(t=>!readArray("mm_completed").includes(name+"|"+t));
+  if(topic){openCourse(i);openLesson(topic);return}
+ }
+ openQuiz();
+}
+function mmAwardXP(points,reason){
+ const total=learnerXP()+Math.max(0,Number(points)||0);
+ localStorage.setItem("mm_xp",String(total));
+ renderLearningPath();
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function mmRecordPracticeAnswer(correct){
+ const key="mm_practice_score",current=Number(localStorage.getItem(key)||0)||0;
+ if(correct){localStorage.setItem(key,String(current+1));mmAwardXP(5,"practice")}
+ const today=new Date().toISOString().slice(0,10),last=localStorage.getItem("mm_last_practice_day"),dayCount=Number(localStorage.getItem("mm_day_streak")||0)||0;
+ if(last!==today){const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);localStorage.setItem("mm_day_streak",String(last===yesterday?dayCount+1:1));localStorage.setItem("mm_last_practice_day",today)}
+ renderLearningPath();
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function generateLessonAI(){
+ const button=document.getElementById("generateLessonButton"),status=document.getElementById("lessonAiStatus"),output=document.getElementById("lessonAIText");
+ if(button.disabled)return;
+ const course=curriculum[currentCourse][0],topic=currentTopic;
+ button.disabled=true;button.textContent="Building lesson…";status.textContent="Creating a lesson with a worked example and practice check…";output.textContent="";
+ const prompt="Create a complete, accurate, step-by-step mathematics lesson for a learner studying the course '"+course+"' and the topic '"+topic+"'. Use these headings: Learning goal; Key idea and definitions; Step-by-step method; Worked example (show every step and explain why); Common mistakes; Try it yourself (one problem); Answer check (put the answer after the problem). Match the difficulty of this course. Use plain text equations. Be precise and never invent a formula. Keep it focused on this exact topic.";
+ fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:prompt}]})})
+ .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The AI lesson service is not available.");return data})
+ .then(data=>{output.textContent=data.answer||"The tutor returned no lesson. Try again.";status.textContent="Lesson ready. Read through the example, then attempt the practice problem."})
+ .catch(error=>{status.textContent=(error.message||"Could not create the lesson.")+" You can still use the explanation tabs or open the AI Tutor."})
+ .finally(()=>{button.disabled=false;button.textContent="Build this lesson with AI"});
+}
+function calcInsert(value){const input=document.getElementById("calcDisplay");const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(value,start,end,"end");input.focus()}
+function calcClear(){document.getElementById("calcDisplay").value="";document.getElementById("calcStatus").textContent="Cleared."}
+function calcBackspace(){const input=document.getElementById("calcDisplay"),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;if(start!==end)input.setRangeText("",start,end,"end");else if(start>0)input.setRangeText("",start-1,start,"end");input.focus()}
+function isSafeMathExpression(expression,allowX){
+ const names=expression.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+ const allowed=new Set(["sin","cos","tan","asin","acos","atan","sqrt","abs","log","ln","exp","round","floor","ceil","pi","e"]);
+ if(allowX)allowed.add("x");
+ return /^[0-9A-Za-z_+\-*/^().,%!\s]+$/.test(expression)&&names.every(name=>allowed.has(name));
+}
+function calculateExpression(){
+ const input=document.getElementById("calcDisplay"),status=document.getElementById("calcStatus");
+ try{
+  if(!window.math||typeof math.evaluate!=="function")throw new Error("Calculator engine didn't load. Check your internet connection and reload.");
+  if(!input.value.trim())throw new Error("Enter a math expression first.");
+  if(!isSafeMathExpression(input.value,false))throw new Error("Use numbers, operators, pi, e, and standard functions such as sin(), sqrt(), or log().");
+  const result=math.evaluate(input.value);
+  if(typeof result!=="number"||!Number.isFinite(result))throw new Error("This expression does not have a finite numeric result.");
+  input.value=String(Number(result.toPrecision(12)));status.textContent="Calculated successfully.";
+ }catch(error){status.textContent=error.message||"Check the expression and try again."}
+}
+document.getElementById("calcDisplay")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();calculateExpression()}});
+function drawGraph(){
+ const canvas=document.getElementById("graphCanvas"),status=document.getElementById("graphStatus"),expr=document.getElementById("graphExpression")?.value||"";
+ if(!canvas)return;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1),width=Math.max(320,Math.floor(rect.width)),height=Math.max(220,Math.floor(rect.height));
+ canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+ const xmin=-10,xmax=10,ymin=-10,ymax=10,xp=x=>((x-xmin)/(xmax-xmin))*width,yp=y=>height-((y-ymin)/(ymax-ymin))*height;
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--border").trim()||"#263b60";ctx.lineWidth=1;
+ for(let n=-10;n<=10;n+=1){ctx.beginPath();ctx.moveTo(xp(n),0);ctx.lineTo(xp(n),height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,yp(n));ctx.lineTo(width,yp(n));ctx.stroke()}
+ ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--muted").trim()||"#9aacc9";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xp(0),0);ctx.lineTo(xp(0),height);ctx.moveTo(0,yp(0));ctx.lineTo(width,yp(0));ctx.stroke();
+ if(!window.math||typeof math.evaluate!=="function"){status.textContent="Graphing needs the math engine. Check your internet connection and reload.";return}
+ if(!isSafeMathExpression(expr,true)){status.textContent="Use x, numbers, operators, and standard functions such as sin(x) or sqrt(x+10).";return}
+ let started=false;ctx.strokeStyle="#48c8f5";ctx.lineWidth=2.5;ctx.beginPath();
+ try{
+  for(let px=0;px<=width;px++){
+   const x=xmin+(px/width)*(xmax-xmin),y=math.evaluate(expr,{x});
+   if(typeof y!=="number"||!Number.isFinite(y)||Math.abs(y)>100){started=false;continue}
+   const py=yp(y);if(!started){ctx.moveTo(px,py);started=true}else ctx.lineTo(px,py)
+  }
+  ctx.stroke();status.textContent="Graph plotted: y = "+expr+" · x from −10 to 10.";
+ }catch(error){ctx.clearRect(0,0,width,height);status.textContent="Couldn't plot that expression. Try an expression such as x^2, 2*x+1, or sin(x)."}
+}
+window.addEventListener("resize",()=>{if(!document.getElementById("calculatorPage").classList.contains("hidden"))drawGraph()});
+const quizState={items:[],index:0,correct:0,answers:[],locked:false};
+function quizInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function buildQuizProblem(){
+ const level=document.getElementById("quizDifficulty").value,ranges={easy:[2,12],medium:[8,35],hard:[15,100]},range=ranges[level]||ranges.easy,lo=range[0],hi=range[1];
+ const requested=document.getElementById("quizTopic").value,kind=requested==="mixed"?["addition","subtraction","multiplication","division","fractions","percent","algebra"][quizInt(0,6)]:requested;
+ const a=quizInt(lo,hi),b=quizInt(lo,hi);let q="",answer=0,steps="";
+ if(kind==="addition"){q=a+" + "+b;answer=a+b;steps=q+" = "+answer}
+ else if(kind==="subtraction"){const x=Math.max(a,b),y=Math.min(a,b);q=x+" − "+y;answer=x-y;steps=q+" = "+answer}
+ else if(kind==="multiplication"){q=a+" × "+b;answer=a*b;steps=q+" = "+answer}
+ else if(kind==="division"){const d=quizInt(2,12),v=quizInt(2,15);q=(d*v)+" ÷ "+d;answer=v;steps=q+" = "+v}
+ else if(kind==="fractions"){const d=quizInt(2,9),n=quizInt(1,d-1),k=quizInt(2,7);q=n+"/"+d+" + "+(n*k)+"/"+(d*k)+" (simplify)";answer=2*n/d;steps="Convert to a common denominator: "+n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = "+(2*n)+"/"+d+" = "+answer}
+ else if(kind==="percent"){const p=[10,20,25,50,75][quizInt(0,4)],v=quizInt(2,20)*10;q=p+"% of "+v;answer=p/100*v;steps=(p/100)+" × "+v+" = "+answer}
+ else{const x=quizInt(2,12),m=quizInt(2,8),c=quizInt(1,15),rhs=m*x+c;q="Solve for x: "+m+"x + "+c+" = "+rhs;answer=x;steps=m+"x = "+(rhs-c)+", so x = "+x}
+ return {q,answer,steps}
+}
+function startQuiz(total){
+ quizState.items=Array.from({length:total},()=>buildQuizProblem());quizState.index=0;quizState.correct=0;quizState.answers=[];quizState.locked=false;
+ document.getElementById("quizSetup").classList.add("hidden");document.getElementById("quizResults").classList.add("hidden");document.getElementById("quizRun").classList.remove("hidden");showQuizQuestion()
+}
+function showQuizQuestion(){
+ const item=quizState.items[quizState.index],counter=quizState.index+1,total=quizState.items.length;
+ quizState.locked=false;document.getElementById("quizCounter").textContent="Question "+counter+" of "+total;
+ document.getElementById("quizProgressFill").style.width=((counter-1)/total*100)+"%";document.getElementById("quizQuestion").textContent=item.q+" = ?";
+ document.getElementById("quizFeedback").classList.add("hidden");document.getElementById("quizNext").disabled=true;document.getElementById("quizNext").textContent=counter===total?"View results →":"Next question →";
+ const choices=new Set([item.answer]);while(choices.size<4){const offset=quizInt(-Math.max(5,Math.ceil(Math.abs(item.answer)*0.35)),Math.max(5,Math.ceil(Math.abs(item.answer)*0.35)));choices.add(Number((item.answer+offset).toFixed(4)))}
+ const options=Array.from(choices).sort(()=>Math.random()-0.5),target=document.getElementById("quizOptions");target.replaceChildren();
+ options.forEach(value=>{const b=document.createElement("button");b.type="button";b.className="quiz-option";b.textContent=String(value);b.addEventListener("click",()=>answerQuiz(value,b));target.appendChild(b)})
+}
+function answerQuiz(value,button){
+ if(quizState.locked)return;quizState.locked=true;
+ const item=quizState.items[quizState.index],correct=Math.abs(value-item.answer)<0.00001;
+ if(correct)quizState.correct++;
+ quizState.answers.push({question:item.q,chosen:value,answer:item.answer,steps:item.steps,correct});
+ document.querySelectorAll(".quiz-option").forEach(b=>{b.disabled=true;if(Math.abs(Number(b.textContent)-item.answer)<0.00001)b.classList.add("correct")});
+ if(!correct)button.classList.add("wrong");
+ const feedback=document.getElementById("quizFeedback");feedback.textContent=(correct?"Correct! ":"Not quite. ")+"Solution: "+item.steps;feedback.classList.remove("hidden");
+ document.getElementById("quizNext").disabled=false;document.getElementById("quizProgressFill").style.width=((quizState.index+1)/quizState.items.length*100)+"%";
+}
+function nextQuizQuestion(){
+ if(!quizState.locked)return;
+ if(quizState.index<quizState.items.length-1){quizState.index++;showQuizQuestion();return}
+ finishQuiz()
+}
+function finishQuiz(){
+ const total=quizState.items.length,percent=Math.round(quizState.correct/total*100),history=readArray("mm_quiz_history");
+ const record={date:new Date().toISOString(),total,correct:quizState.correct,percent,topic:document.getElementById("quizTopic").value,difficulty:document.getElementById("quizDifficulty").value};
+ history.unshift(record);localStorage.setItem("mm_quiz_history",JSON.stringify(history.slice(0,30)));
+ mmAwardXP(quizState.correct*3,"quiz");
+ document.getElementById("quizRun").classList.add("hidden");document.getElementById("quizResults").classList.remove("hidden");
+ document.getElementById("quizScore").textContent=quizState.correct+" / "+total+" · "+percent+"%";
+ document.getElementById("quizTitle").textContent=percent>=80?"Excellent work!":percent>=60?"Good effort — keep practicing!":"Keep learning and try again!";
+ document.getElementById("quizSummary").textContent="You earned "+(quizState.correct*3)+" XP. Review the worked solutions below to learn from each question.";
+ const review=document.getElementById("quizReview");review.replaceChildren();
+ quizState.answers.forEach((item,i)=>{const row=document.createElement("div");row.className="topic";const text=document.createElement("span");text.textContent=(item.correct?"✓ ":"✗ ")+"Q"+(i+1)+": "+item.question+" · "+item.steps;row.appendChild(text);review.appendChild(row)});
+ if(window.mmQueueCloudSync)window.mmQueueCloudSync();
+}
+function loadLearnerProfile(){const input=document.getElementById("learnerName");if(input)input.value=localStorage.getItem("mm_learner_name")||""}
+function saveLearnerName(){const value=document.getElementById("learnerName").value.trim();if(!value){alert("Enter a display name first.");return}localStorage.setItem("mm_learner_name",value);if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Profile name saved on this device.")}
+function exportProgress(){
+ const data={app:"MathMentor",version:1,exportedAt:new Date().toISOString(),completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mathmentor-progress-backup.json";a.click();URL.revokeObjectURL(url)
+}
+document.getElementById("importProgressFile")?.addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>1_000_000)throw new Error("Backup file is too large.");
+  const data=JSON.parse(await file.text());if(data.app!=="MathMentor"||!Array.isArray(data.completed))throw new Error("That file is not a valid MathMentor backup.");
+  const valid=data.completed.filter(x=>typeof x==="string"&&x.length<200);
+  localStorage.setItem("mm_completed",JSON.stringify(valid));localStorage.setItem("mm_xp",String(Math.max(0,Number(data.xp)||0)));
+  localStorage.setItem("mm_practice_score",String(Math.max(0,Number(data.practiceScore)||0)));
+  localStorage.setItem("mm_quiz_history",JSON.stringify(Array.isArray(data.quizHistory)?data.quizHistory.slice(0,30):[]));
+  if(typeof data.learnerName==="string")localStorage.setItem("mm_learner_name",data.learnerName.slice(0,40));
+  if(typeof data.lastPracticeDay==="string")localStorage.setItem("mm_last_practice_day",data.lastPracticeDay.slice(0,10));
+  localStorage.setItem("mm_day_streak",String(Math.max(0,Number(data.dayStreak)||0)));
+  completedTopics.splice(0,completedTopics.length,...valid);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();if(window.mmQueueCloudSync)window.mmQueueCloudSync();alert("Progress restored successfully.")
+ }catch(error){alert(error.message||"Could not import that backup.")}finally{event.target.value=""}
 });
+const mmOldUpdateStats=updateStats;
+updateStats=function(){mmOldUpdateStats();renderLearningPath()};
+renderLearningPath();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/14.8.1/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* Optional Supabase email accounts + row-level-secured cloud progress. */
+let mmSupabase=null,mmSession=null,mmSyncTimer=null;
+function refreshCloudStatus(message){
+ const status=document.getElementById("cloudStatus");if(!status)return;
+ if(message){status.textContent=message;return}
+ if(!window.MATHMENTOR_SUPABASE_URL||!window.MATHMENTOR_SUPABASE_ANON_KEY){status.textContent="Cloud sync is not configured yet. Local progress and backup export/import already work. Add your Supabase project URL and public anon key to supabase-config.js, then create the SQL table from supabase/schema.sql.";return}
+ status.textContent=mmSession?"Signed in as "+(mmSession.user.email||"your account")+". Cloud sync is available.":"Cloud service configured. Sign in or create an account to sync progress.";
+}
+function collectCloudProgress(){return {completed:readArray("mm_completed"),xp:learnerXP(),practiceScore:Number(localStorage.getItem("mm_practice_score")||0),quizHistory:readArray("mm_quiz_history"),learnerName:localStorage.getItem("mm_learner_name")||"",lastPracticeDay:localStorage.getItem("mm_last_practice_day")||"",dayStreak:Number(localStorage.getItem("mm_day_streak")||0)}}
+function mmQueueCloudSync(){if(!mmSession||!mmSupabase)return;clearTimeout(mmSyncTimer);mmSyncTimer=setTimeout(syncCloudNow,1200)}
+async function syncCloudNow(){
+ if(!mmSession||!mmSupabase){refreshCloudStatus("Sign in to a configured cloud account before syncing.");return}
+ refreshCloudStatus("Syncing your progress…");
+ try{
+  const payload={user_id:mmSession.user.id,progress:collectCloudProgress(),updated_at:new Date().toISOString()};
+  const {error}=await mmSupabase.from("student_progress").upsert(payload,{onConflict:"user_id"});
+  if(error)throw error;refreshCloudStatus("✓ Progress synced to your account.")
+ }catch(error){refreshCloudStatus("Cloud sync failed: "+(error.message||"Please check the Supabase setup and table policies."))}
+}
+async function mergeCloudProgress(){
+ if(!mmSession||!mmSupabase)return;
+ const {data,error}=await mmSupabase.from("student_progress").select("progress").eq("user_id",mmSession.user.id).maybeSingle();
+ if(error)throw error;
+ if(data?.progress){
+  const remote=data.progress,completed=Array.from(new Set(readArray("mm_completed").concat(Array.isArray(remote.completed)?remote.completed:[])));
+  localStorage.setItem("mm_completed",JSON.stringify(completed));
+  localStorage.setItem("mm_xp",String(Math.max(learnerXP(),Number(remote.xp)||0)));
+  localStorage.setItem("mm_practice_score",String(Math.max(Number(localStorage.getItem("mm_practice_score")||0),Number(remote.practiceScore)||0)));
+  const quizzes=readArray("mm_quiz_history"),remoteQuizzes=Array.isArray(remote.quizHistory)?remote.quizHistory:[];
+  localStorage.setItem("mm_quiz_history",JSON.stringify(quizzes.concat(remoteQuizzes).slice(0,30)));
+  if(!localStorage.getItem("mm_learner_name")&&typeof remote.learnerName==="string")localStorage.setItem("mm_learner_name",remote.learnerName);
+  completedTopics.splice(0,completedTopics.length,...completed);updateStats();renderCourses();renderLearningPath();loadLearnerProfile();
+ }
+ await syncCloudNow()
+}
+function initCloudAccounts(){
+ const url=window.MATHMENTOR_SUPABASE_URL,key=window.MATHMENTOR_SUPABASE_ANON_KEY;
+ if(!url||!key||!window.supabase?.createClient){refreshCloudStatus();return}
+ try{
+  mmSupabase=window.supabase.createClient(url,key);
+  mmSupabase.auth.getSession().then(async({data,error})=>{
+   if(error)throw error;mmSession=data.session;
+   refreshCloudStatus();
+   if(mmSession){try{await mergeCloudProgress()}catch(e){refreshCloudStatus("Account is signed in, but progress couldn't load: "+e.message)}}
+  }).catch(e=>refreshCloudStatus("Could not check account: "+e.message));
+  mmSupabase.auth.onAuthStateChange((_event,session)=>{mmSession=session;refreshCloudStatus();if(session)setTimeout(()=>mergeCloudProgress().catch(e=>refreshCloudStatus("Cloud load failed: "+e.message)),0)});
+ }catch(error){refreshCloudStatus("Cloud setup error: "+error.message)}
+}
+async function createAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
+ if(password.length<8){refreshCloudStatus("Use a password with at least 8 characters.");return}
+ const {data,error}=await mmSupabase.auth.signUp({email,password});
+ if(error){refreshCloudStatus(error.message);return}
+ mmSession=data.session;refreshCloudStatus(data.session?"Account created. Syncing your progress…":"Check your email for the confirmation link, then sign in.");
+ if(data.session)await mergeCloudProgress().catch(e=>refreshCloudStatus("Account created, but sync failed: "+e.message));
+}
+async function signInAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value;
+ const {data,error}=await mmSupabase.auth.signInWithPassword({email,password});
+ if(error){refreshCloudStatus(error.message);return}
+ mmSession=data.session;await mergeCloudProgress().catch(e=>refreshCloudStatus("Signed in, but sync failed: "+e.message));
+}
+async function signOutAccount(){
+ if(!mmSupabase){refreshCloudStatus();return}
+ const {error}=await mmSupabase.auth.signOut();if(error){refreshCloudStatus(error.message);return}mmSession=null;refreshCloudStatus("Signed out. This device's local progress remains saved.")
+}
+initCloudAccounts();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+</script>
+
+</body>
+</html>
+]],displayMath:[['\\[','\\]'],['$','$']],processEscapes:true},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style id="mathmentor-32-tutor-workspace">
+.tutor-workspace{display:grid;grid-template-columns:255px minmax(0,1fr);gap:17px;align-items:stretch;margin-top:12px}
+.tutor-history-panel{position:sticky;top:100px;align-self:start;min-height:560px;max-height:calc(100vh - 125px);display:flex;flex-direction:column;padding:20px 14px;border:1px solid var(--mm-outline);border-radius:22px;background:linear-gradient(155deg,rgba(16,36,63,.96),rgba(9,24,44,.98));box-shadow:var(--mm-soft-shadow);overflow:hidden}
+.tutor-history-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 16px;border-bottom:1px solid var(--mm-outline)}
+.tutor-history-top h2{font-size:17px;letter-spacing:-.03em;margin:5px 0 0}
+.tutor-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;color:var(--muted)}
+.tutor-new-chat{width:38px;height:38px;border:1px solid rgba(102,221,245,.26);border-radius:12px;background:rgba(64,150,212,.15);color:var(--cyan);font-size:23px;line-height:1}
+.tutor-new-chat:hover{background:rgba(64,150,212,.25)}
+.tutor-conversation-list{display:grid;gap:7px;overflow:auto;min-height:110px;padding:13px 0;scrollbar-width:thin}
+.tutor-history-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;padding:11px 10px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--text);text-align:left;cursor:pointer;transition:background .16s,border-color .16s}
+.tutor-history-item:hover{background:rgba(95,156,218,.10);border-color:var(--mm-outline)}
+.tutor-history-item.active{background:rgba(57,136,255,.16);border-color:rgba(102,221,245,.24)}
+.tutor-history-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700}
+.tutor-history-item small{flex:0 0 auto;color:var(--muted);font-size:10px}
+.tutor-history-empty{display:grid;justify-items:center;gap:7px;padding:30px 10px;text-align:center;color:var(--muted)}
+.tutor-history-empty>span{font-size:25px;color:var(--cyan)}
+.tutor-history-empty strong{font-size:12px;color:var(--text)}
+.tutor-history-empty small{font-size:11px;line-height:1.55}
+.tutor-history-note{display:flex;gap:8px;align-items:flex-start;margin-top:auto;padding:12px 9px;border:1px solid var(--mm-outline);border-radius:12px;background:rgba(77,134,190,.07);color:var(--muted);font-size:10px;line-height:1.55}
+.tutor-back-home{margin-top:12px;padding:11px 8px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;text-align:left}
+.tutor-back-home:hover{background:rgba(95,156,218,.10);color:var(--text)}
+.tutor-main-panel{min-width:0;margin-top:0;padding:clamp(17px,2.5vw,30px);border-radius:24px}
+.tutor-heading{align-items:center}
+.tutor-title-line{display:flex;align-items:center;gap:9px}
+.tutor-live-dot{width:8px;height:8px;border-radius:50%;background:#55ddb0;box-shadow:0 0 0 4px rgba(85,221,176,.11)}
+.tutor-heading h1{font-size:clamp(25px,3vw,36px);margin:10px 0 5px;letter-spacing:-.045em}
+.tutor-heading .lesson-text{font-size:13px;max-width:630px}
+.tutor-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.tutor-model-chip{padding:8px 11px;border:1px solid rgba(102,221,245,.2);border-radius:999px;background:rgba(67,166,211,.10);color:var(--cyan);font-size:10px;font-weight:750;white-space:nowrap}
+.tutor-mobile-new{display:none}
+.tutor-prompts{gap:8px;margin:15px 0 7px}
+.tutor-chip{font-size:11px}
+.tutor-chat{height:min(58vh,650px);min-height:320px;margin:14px 0 12px;padding:18px 10px;border:1px solid var(--mm-outline);border-radius:17px;background:rgba(5,15,30,.22)}
+.tutor-message{max-width:92%;gap:10px}
+.tutor-avatar{width:34px;height:34px;flex-basis:34px;border-radius:12px;font-size:12px}
+.tutor-message.user .tutor-avatar{font-size:10px}
+.tutor-bubble{max-width:100%;padding:13px 16px;border-radius:15px}
+.tutor-message.assistant .tutor-bubble{border-top-left-radius:6px}
+.tutor-message.user .tutor-bubble{border-top-right-radius:6px}
+.tutor-message-header{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.tutor-message-header strong{font-size:11px;letter-spacing:.01em}
+.tutor-message-time{font-size:10px;color:var(--muted)}
+.tutor-rich-content{color:var(--text);font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.tutor-rich-content p{margin:6px 0 10px;white-space:normal;line-height:1.8}
+.tutor-rich-content p:last-child{margin-bottom:0}
+.tutor-rich-content h2,.tutor-rich-content h3,.tutor-rich-content h4{margin:17px 0 7px;color:var(--text);line-height:1.35;letter-spacing:-.02em}
+.tutor-rich-content h3{font-size:16px}.tutor-rich-content h4{font-size:14px}
+.tutor-rich-content ul,.tutor-rich-content ol{padding-left:22px;margin:8px 0 12px}
+.tutor-rich-content li{padding-left:3px;margin:5px 0}
+.tutor-rich-content strong{color:var(--cyan);font-weight:800}
+.tutor-rich-content em{color:var(--muted)}
+.tutor-rich-content code{padding:2px 6px;border-radius:6px;background:rgba(73,145,209,.14);color:#9be5fa;font-size:.92em}
+.tutor-rich-content pre{max-width:100%;overflow-x:auto;padding:12px;border:1px solid var(--mm-outline);border-radius:11px;background:rgba(2,11,24,.42)}
+.tutor-rich-content pre code{padding:0;background:none;color:var(--text)}
+.tutor-rich-content mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:10px 8px;margin:12px 0!important;border:1px solid rgba(102,221,245,.15);border-radius:11px;background:rgba(49,121,174,.08)}
+.tutor-rich-content mjx-container{color:var(--text)}
+.tutor-history-attachment{margin:8px 0;padding:9px 11px;border:1px dashed var(--mm-outline);border-radius:9px;color:var(--muted);font-size:10px;line-height:1.55}
+.tutor-typing{color:var(--muted);font-style:italic}
+.tutor-attachment-row{align-items:center;margin:10px 0 8px}
+.tutor-attach-button{padding:8px 12px;border:1px solid var(--mm-outline);border-radius:10px;background:rgba(77,133,190,.09);color:var(--text);font-size:11px;font-weight:700}
+.tutor-attach-button:hover{border-color:var(--cyan)}
+.tutor-privacy-note{font-size:10px;line-height:1.5}
+.tutor-image-preview{border-radius:13px}
+.tutor-compose-wrap{padding:10px;border:1px solid var(--mm-outline);border-radius:16px;background:rgba(5,16,32,.40);transition:border-color .18s,box-shadow .18s}
+.tutor-compose-wrap:focus-within{border-color:rgba(88,173,255,.65);box-shadow:0 0 0 4px rgba(72,151,242,.09)}
+.tutor-compose-wrap textarea{display:block;width:100%;min-height:57px;max-height:180px;resize:vertical;padding:8px 8px 10px;border:0!important;border-radius:9px!important;outline:none!important;box-shadow:none!important;background:transparent!important;color:var(--text);font:inherit;font-size:13px;line-height:1.6}
+.tutor-compose-wrap textarea::placeholder{color:var(--muted)}
+.tutor-compose-footer{display:flex;align-items:center;gap:12px;padding:7px 4px 1px;border-top:1px solid var(--mm-outline)}
+.tutor-compose-hint{font-size:10px;color:var(--muted)}
+.tutor-send-button{margin-left:auto;min-height:39px;padding:9px 14px;border-radius:11px;font-size:11px}
+.tutor-send-button:disabled{opacity:.65;cursor:wait}
+.tutor-footnote{font-size:10px;line-height:1.6;margin-top:10px}
+#tutorUploadStatus{font-size:11px}
+body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);border-color:#dce6f1}
+body.light .tutor-history-item.active{background:#e6f3ff;border-color:#c5e4f3;color:#183b5b}
+body.light .tutor-history-note{background:#f1f7fd;border-color:#dce6f1}
+body.light .tutor-main-panel{background:linear-gradient(145deg,#fff,#f8fbff)}
+body.light .tutor-chat{background:#f6f9fd;border-color:#dce6f1}
+body.light .tutor-bubble{background:#fff}
+body.light .tutor-message.user .tutor-bubble{background:#e7f2ff;border-color:#cbdff2}
+body.light .tutor-compose-wrap{background:#f8fbff;border-color:#d7e3f0}
+body.light .tutor-rich-content code{background:#eaf4ff;color:#176b93}
+body.light .tutor-rich-content mjx-container[display="true"]{background:#f0f7fd;border-color:#dbeaf5}
+body.light .tutor-rich-content mjx-container{color:#182a43}
+@media(max-width:920px){
+ .tutor-workspace{grid-template-columns:1fr;gap:12px}
+ .tutor-history-panel{position:relative;top:auto;min-height:0;max-height:none;padding:12px 14px}
+ .tutor-history-top{padding-bottom:9px}
+ .tutor-history-top .tutor-new-chat{display:none}
+ .tutor-mobile-new{display:inline-flex}
+ .tutor-conversation-list{display:flex;gap:7px;min-height:0;padding:9px 0 2px;overflow-x:auto}
+ .tutor-history-item{flex:0 0 190px;width:190px;min-height:47px;padding:9px}
+ .tutor-history-empty{min-width:210px;padding:8px 10px;display:flex;align-items:center;text-align:left}
+ .tutor-history-empty>small{display:none}
+ .tutor-history-note{display:none}
+ .tutor-back-home{display:none}
+}
+@media(max-width:600px){
+ .tutor-main-panel{padding:15px}
+ .tutor-heading{align-items:flex-start}
+ .tutor-heading h1{font-size:27px}
+ .tutor-heading-actions{width:100%;justify-content:space-between}
+ .tutor-chat{height:52vh;min-height:280px;padding:12px 7px}
+ .tutor-message{max-width:100%;gap:7px}
+ .tutor-avatar{width:29px;height:29px;flex-basis:29px}
+ .tutor-bubble{padding:11px 12px}
+ .tutor-rich-content{font-size:12px}
+ .tutor-compose-footer{gap:7px;flex-wrap:wrap}
+ .tutor-compose-hint{font-size:9px}
+ .tutor-send-button{flex:1 1 100%;width:100%;margin:3px 0 0}
+ .tutor-attachment-row{align-items:flex-start}
+ .tutor-privacy-note{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.tutor-history-item,.tutor-chip,.tutor-attach-button,.tutor-new-chat{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="app-header">
+ <div class="brand-lockup">
+  <div class="logo">Math<span>Mentor</span><small class="brand-version">3.1</small></div>
+  <span class="brand-caption">A smarter way to learn</span>
+ </div>
+ <nav class="main-nav" aria-label="Main navigation">
+  <button class="nav-link" type="button" onclick="goHome()">Overview</button>
+  <button class="nav-link" type="button" onclick="showCourses()">Courses</button>
+  <button class="nav-link nav-link-featured" type="button" onclick="openTutor()">✦ AI Tutor</button>
+  <button class="nav-link" type="button" onclick="showPractice()">Practice</button>
+  <button class="nav-link" type="button" onclick="openCalculator()">Tools</button>
+ </nav>
+ <div class="header-tools">
+  <button id="themeToggle" type="button" aria-label="Toggle color theme">☀️ Light</button>
+  <button class="account-button" type="button" onclick="openAccount()">Account <span aria-hidden="true">↗</span></button>
+ </div>
+</header>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <div class="hero-copy">
+  <div class="pill hero-label"><span class="live-dot"></span> YOUR PERSONAL MATHEMATICS PLATFORM</div>
+  <h1>Understand Math.<br><span style="color:var(--cyan)">Master Everything.</span></h1>
+  <p>Learn mathematics from foundational arithmetic to advanced university mathematics. Explore concepts, practice problems, and build real understanding at your own pace.</p>
+  <div class="actions">
+   <button class="primary" onclick="showCourses()">Start Learning →</button>
+   <button class="secondary" onclick="showPractice()">Practice Math</button>
+   <button class="secondary" onclick="openTutor()">✦ Ask the AI Tutor</button>
+   <button class="secondary" onclick="openCalculator()">🧮 Calculator</button>
+   <button class="secondary" onclick="openQuiz()">🎯 Take a Quiz</button>
+  </div>
+  </div>
+  <aside class="hero-visual" aria-label="Mathematics learning inspiration">
+   <div class="visual-orbit orbit-a"></div>
+   <div class="visual-orbit orbit-b"></div>
+   <div class="math-emblem">∑</div>
+   <div class="math-token token-one">f(x) = x²</div>
+   <div class="math-token token-two">π ≈ 3.14159</div>
+   <div class="math-token token-three">a² + b² = c²</div>
+   <div class="visual-caption">
+    <span class="visual-caption-icon">✦</span>
+    <div><strong>One step at a time</strong><small>Build understanding that lasts.</small></div>
+   </div>
+  </aside>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><span class="stat-mark">▦</span><div class="stat-copy"><strong id="courseCount">33</strong><small>Courses to explore</small></div></div>
+  <div class="stat"><span class="stat-mark">✓</span><div class="stat-copy"><strong id="completed">0</strong><small>Topics completed</small></div></div>
+  <div class="stat"><span class="stat-mark">↗</span><div class="stat-copy"><strong id="percent">0%</strong><small>Overall progress</small></div></div>
+ </div>
+ <div class="hub-grid">
+  <div class="hub-card">
+   <h3>🚀 Your learning journey</h3>
+   <div class="xp-number"><span id="xpTotal">0</span> XP</div>
+   <p id="pathSummary">Your personalized next step will appear here.</p>
+   <div class="path-next"><span id="nextLessonText">Find your next lesson</span><button class="primary" type="button" onclick="continueLearning()">Continue →</button></div>
+  </div>
+  <div class="hub-card">
+   <h3>🏆 Achievements</h3>
+   <p>Earn learning milestones as you progress.</p>
+   <div class="badge-row" id="achievementStrip"></div>
+  </div>
+  <div class="hub-card">
+   <h3>🧰 Study tools</h3>
+   <p>Practice, take a quiz, calculate, or explore function graphs.</p>
+   <div class="actions"><button class="secondary" type="button" onclick="showPractice()">Practice</button><button class="secondary" type="button" onclick="openQuiz()">Quiz / Exam</button><button class="secondary" type="button" onclick="openCalculator()">Calculator</button></div>
+  </div>
+ </div>
+
+ <div class="section-head" id="catalog">
+  <div class="section-title">
+   <span class="section-kicker">THE COURSE LIBRARY</span>
+   <h2>Explore Mathematics</h2>
+   <p>Find your next topic, from the foundations to advanced mathematics.</p>
+  </div>
+  <label class="search-wrap" for="search"><span aria-hidden="true">⌕</span><input class="search" id="search" placeholder="Search 33 courses..." oninput="renderCourses()"></label>
+ </div>
+ <div class="courses" id="courses"></div>
+</section>
+
+<section id="coursePage" class="hidden">
+ <button class="secondary" onclick="goHome()">← All Courses</button>
+ <div class="panel">
+  <div class="pill" id="courseLabel">COURSE</div>
+  <h1 id="courseTitle"></h1>
+  <p id="courseDescription" class="lesson-text"></p>
+  <div class="progress"><div id="courseProgress" style="width:0%"></div></div>
+  <p id="courseProgressText" style="color:var(--muted)"></p>
+ </div>
+ <h2 style="margin-top:25px">Course Topics</h2>
+ <div id="topics" class="topic-list"></div>
+</section>
+
+<section id="lessonPage" class="hidden">
+ <button class="secondary" onclick="backToCourse()">← Back to Topics</button>
+ <div class="panel">
+  <div class="pill" id="lessonCourse"></div>
+  <h1 id="lessonTitle"></h1>
+  <div class="modes" id="modes">
+   <button class="mode active" onclick="setMode('explain',this)">📘 Explanation</button>
+   <button class="mode" onclick="setMode('worked',this)">🧮 Worked Example</button>
+   <button class="mode" onclick="setMode('practice',this)">✍️ Practice</button>
+   <button class="mode" onclick="setMode('review',this)">🎓 Review</button>
+  </div>
+  <div id="lessonContent" class="lesson-text" style="margin-top:20px"></div>
+  <div class="lesson-ai-box">
+   <strong>✨ Complete step-by-step lesson</strong>
+   <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation, worked example, common mistakes, and a short check-for-understanding.</p>
+   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build this lesson with AI</button>
+   <p id="lessonAiStatus" role="status"></p>
+   <div id="lessonAIText" class="lesson-ai-output"></div>
+  </div>
+  <div class="actions">
+   <button class="primary" onclick="speakLesson()">🔊 Read Aloud</button>
+   <button class="secondary" onclick="stopSpeech()">Stop Voice</button>
+   <button class="secondary" onclick="markComplete()">✓ Complete Topic</button>
+  </div>
+  <p id="lessonStatus" style="color:var(--green)"></p>
+ </div>
+</section>
+
+
+<section id="tutorPage" class="hidden">
+ <div class="tutor-workspace">
+  <aside class="tutor-history-panel" aria-label="Conversation history">
+   <div class="tutor-history-top"><div><span class="tutor-kicker">YOUR STUDY SPACE</span><h2>Conversations</h2></div><button class="tutor-new-chat" type="button" onclick="clearTutorChat()" aria-label="Start a new conversation">＋</button></div>
+   <div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
+   <div class="tutor-history-note"><span aria-hidden="true">🔒</span><span>Chats are saved in this browser only. Worksheet photos are not saved in chat history.</span></div>
+   <button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
+  </aside>
+  <div class="panel tutor-shell tutor-main-panel">
+   <div class="tutor-heading">
+    <div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR AI · PERSONAL MATH COACH</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask anything in mathematics. Get clear explanations, worked examples, and help understanding each step.</p></div>
+    <div class="tutor-heading-actions"><span class="tutor-model-chip">✦ AI-powered learning</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div>
+   </div>
+   <div class="tutor-prompts" id="tutorPrompts">
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button>
+    <button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button>
+   </div>
+   <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
+   <input id="tutorImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+   <div id="tutorImagePreview" class="tutor-image-preview hidden" aria-live="polite"></div><p id="tutorUploadStatus" role="status" aria-live="polite"></p>
+   <div class="tutor-attachment-row"><button class="tutor-attach-button" type="button" onclick="document.getElementById('tutorImageInput').click()">＋ Attach worksheet photo</button><span class="tutor-privacy-note">JPG, PNG, or WebP · Avoid photos showing personal details.</span></div>
+   <div class="tutor-compose-wrap">
+    <label for="tutorInput" class="sr-only">Your math question</label>
+    <textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea>
+    <div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send <span aria-hidden="true">·</span> Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message <span aria-hidden="true">↑</span></button></div>
+   </div>
+   <p class="tutor-footnote">MathMentor can make mistakes. Ask for a clearer explanation whenever a step doesn't make sense.</p>
+  </div>
+ </div>
+</section>
+
+<section id="practicePage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">PRACTICE CENTER</div>
+  <h1>Test Your Skills</h1>
+  <p class="lesson-text">Solve each question and check your answer.</p>
+  <div id="practiceTools"><label for="practiceType" style="align-self:center;color:var(--muted)">Topic</label><select id="practiceType"><option value="mixed">Mixed arithmetic</option><option value="addition">Addition</option><option value="subtraction">Subtraction</option><option value="multiplication">Multiplication</option><option value="division">Division</option><option value="fractions">Fractions</option><option value="percent">Percentages</option><option value="algebra">Basic algebra</option></select><label for="difficulty" style="align-self:center;color:var(--muted)">Level</label><select id="difficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Challenge</option></select></div><div id="question" style="font-size:23px;margin:25px 0"></div>
+  <input id="userAnswer" class="answer-input" placeholder="Enter your answer" autocomplete="off">
+  <div class="actions">
+   <button class="primary" onclick="checkAnswer()">Check Answer</button>
+   <button class="secondary" onclick="newQuestion()">New Question</button><button class="secondary" onclick="showHint()">Show Hint</button>
+  </div>
+  <div id="feedback" class="answer hidden" role="status" aria-live="polite"></div><div id="hintBox" class="hidden"></div>
+  <p id="score" style="color:var(--cyan)">Score: 0</p>
+ </div>
+</section>
+
+<section id="calculatorPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">MATH TOOLS</div><h1>Calculator & Graphing Lab</h1>
+  <p class="lesson-text">Use the scientific calculator for expressions, powers, roots, and trigonometry. Graph a function by entering an expression in x, such as x^2 or sin(x).</p>
+  <div class="tool-grid">
+   <div class="hub-card">
+    <h3>🧮 Scientific calculator</h3>
+    <label class="sr-only" for="calcDisplay">Calculator expression</label>
+    <input id="calcDisplay" class="calc-display" inputmode="decimal" autocomplete="off" placeholder="0">
+    <div class="calc-grid">
+     <button type="button" onclick="calcInsert('sin(')">sin</button><button type="button" onclick="calcInsert('cos(')">cos</button><button type="button" onclick="calcInsert('tan(')">tan</button><button type="button" class="calc-op" onclick="calcInsert('^')">xʸ</button>
+     <button type="button" onclick="calcInsert('sqrt(')">√</button><button type="button" onclick="calcInsert('log(')">log</button><button type="button" onclick="calcInsert('ln(')">ln</button><button type="button" class="calc-op" onclick="calcInsert('(')">(</button>
+     <button type="button" onclick="calcInsert('7')">7</button><button type="button" onclick="calcInsert('8')">8</button><button type="button" onclick="calcInsert('9')">9</button><button type="button" class="calc-op" onclick="calcInsert('/')">÷</button>
+     <button type="button" onclick="calcInsert('4')">4</button><button type="button" onclick="calcInsert('5')">5</button><button type="button" onclick="calcInsert('6')">6</button><button type="button" class="calc-op" onclick="calcInsert('*')">×</button>
+     <button type="button" onclick="calcInsert('1')">1</button><button type="button" onclick="calcInsert('2')">2</button><button type="button" onclick="calcInsert('3')">3</button><button type="button" class="calc-op" onclick="calcInsert('-')">−</button>
+     <button type="button" onclick="calcInsert('0')">0</button><button type="button" onclick="calcInsert('.')">.</button><button type="button" onclick="calcInsert('pi')">π</button><button type="button" class="calc-op" onclick="calcInsert('+')">+</button>
+     <button type="button" onclick="calcInsert('e')">e</button><button type="button" onclick="calcBackspace()">⌫</button><button type="button" onclick="calcClear()">C</button><button type="button" class="primary" onclick="calculateExpression()">=</button>
+    </div>
+    <p id="calcStatus" class="calc-help" role="status">Angles use radians. Press Enter to calculate.</p>
+   </div>
+   <div class="hub-card">
+    <h3>📈 Function graph</h3>
+    <p>Enter a function using x. Examples: x^2, 2*x+1, sin(x), sqrt(x+10).</p>
+    <div class="graph-input-row"><input id="graphExpression" value="x^2" aria-label="Function expression"><button class="primary" type="button" onclick="drawGraph()">Plot graph</button></div>
+    <canvas id="graphCanvas" aria-label="Graph of the entered function"></canvas>
+    <p id="graphStatus" class="calc-help" role="status">x-axis range: −10 to 10.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="quizPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">QUIZ & EXAM CENTER</div><h1>Challenge your understanding</h1>
+  <p class="lesson-text">Choose a topic and difficulty. Quick quizzes contain 5 questions; exams contain 10. You'll get a score and review at the end.</p>
+  <div id="quizSetup" class="hub-card">
+   <div id="quizControls" class="graph-input-row">
+    <label for="quizTopic">Topic</label><select id="quizTopic"><option value="mixed">Mixed mathematics</option><option value="addition">Addition</option><option value="subtraction">Subtraction</option><option value="multiplication">Multiplication</option><option value="division">Division</option><option value="fractions">Fractions</option><option value="percent">Percentages</option><option value="algebra">Algebra</option></select>
+    <label for="quizDifficulty">Level</label><select id="quizDifficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Challenge</option></select>
+   </div>
+   <div class="actions"><button class="primary" type="button" onclick="startQuiz(5)">Start 5-question quiz</button><button class="secondary" type="button" onclick="startQuiz(10)">Start 10-question exam</button></div>
+  </div>
+  <div id="quizRun" class="hidden">
+   <div class="quiz-progress"><div id="quizProgressFill"></div></div>
+   <p id="quizCounter" class="lesson-text"></p><h2 id="quizQuestion" style="margin:16px 0"></h2>
+   <div id="quizOptions"></div><p id="quizFeedback" role="status" class="answer hidden"></p>
+   <div class="actions"><button id="quizNext" class="primary" type="button" onclick="nextQuizQuestion()" disabled>Next question →</button></div>
+  </div>
+  <div id="quizResults" class="hidden">
+   <div class="quiz-result" id="quizScore"></div><h2 id="quizTitle">Quiz complete!</h2><p id="quizSummary" class="lesson-text"></p>
+   <div id="quizReview" class="topic-list"></div>
+   <div class="actions"><button class="primary" type="button" onclick="startQuiz(5)">Try another quiz</button><button class="secondary" type="button" onclick="goHome()">Back home</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="accountPage" class="hidden">
+ <button class="secondary" onclick="goHome()">← Home</button>
+ <div class="panel">
+  <div class="pill">STUDENT PROFILE</div><h1>Your account & progress</h1>
+  <p class="lesson-text">Your progress is saved on this device automatically. Connect a Supabase project to create an email account and sync progress between devices.</p>
+  <div class="hub-card">
+   <h3>👤 Local learner profile</h3>
+   <div class="account-form"><label for="learnerName">Display name</label><input id="learnerName" maxlength="40" placeholder="Choose a name for your profile"><button class="secondary" type="button" onclick="saveLearnerName()">Save profile name</button></div>
+  </div>
+  <div class="hub-card" style="margin-top:14px">
+   <h3>☁️ Account & cloud sync</h3>
+   <p id="cloudStatus" class="account-status" role="status">Checking cloud account setup…</p>
+   <div class="account-form">
+    <label for="accountEmail">Email</label><input id="accountEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="accountPassword">Password</label><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+    <div class="actions"><button class="primary" type="button" onclick="signInAccount()">Sign in</button><button class="secondary" type="button" onclick="createAccount()">Create account</button><button class="secondary" type="button" onclick="signOutAccount()">Sign out</button></div>
+    <button class="secondary" type="button" onclick="syncCloudNow()">Sync progress now</button>
+   </div>
+  </div>
+  <div class="hub-card" style="margin-top:14px">
+   <h3>📦 Progress backup</h3><p>Export a backup file or restore one on another device. Keep backup files private.</p>
+   <div class="actions"><button class="primary" type="button" onclick="exportProgress()">Export backup</button><button class="secondary" type="button" onclick="document.getElementById('importProgressFile').click()">Import backup</button></div>
+   <input id="importProgressFile" type="file" accept="application/json,.json" class="sr-only">
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><span class="footer-brand">MathMentor <b>3.1</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
+
+<script>
+const curriculum = [
+["Arithmetic","Numbers, operations, fractions and percentages."],
+["Pre-Algebra","Variables, expressions and foundational equations."],
+["Algebra 1","Linear equations, inequalities and functions."],
+["Geometry","Shapes, angles, proofs and spatial reasoning."],
+["Algebra 2","Polynomials, logarithms and advanced functions."],
+["Trigonometry","Angles, identities and trigonometric functions."],
+["Precalculus","Functions, sequences and preparation for calculus."],
+["Calculus 1","Limits, derivatives and applications."],
+["Calculus 2","Integration, series and advanced techniques."],
+["Calculus 3","Multivariable and vector calculus."],
+["Linear Algebra","Vectors, matrices and linear transformations."],
+["Ordinary Differential Equations","Differential equations and their solutions."],
+["Partial Differential Equations","Functions and equations involving partial derivatives."],
+["Discrete Mathematics","Logic, sets, relations and combinatorics."],
+["Number Theory","Divisibility, primes and modular arithmetic."],
+["Probability","Events, probability rules and distributions."],
+["Statistics","Data analysis, estimation and inference."],
+["Complex Analysis","Complex numbers and analytic functions."],
+["Real Analysis","Limits, continuity, sequences and rigorous proofs."],
+["Abstract Algebra","Groups, rings and fields."],
+["Introduction to Proof","Logic, proof techniques and mathematical reasoning."],
+["Set Theory","Sets, cardinality and foundational mathematics."],
+["Topology","Continuity, spaces and topological properties."],
+["Numerical Analysis","Approximation and numerical methods."],
+["Optimization","Maxima, minima and constrained optimization."],
+["Mathematical Modeling","Representing real-world systems mathematically."],
+["Graph Theory","Graphs, networks and paths."],
+["Combinatorics","Counting, arrangements and combinations."],
+["Mathematical Logic","Formal logic and mathematical structures."],
+["Vector Calculus","Vector fields, divergence and curl."],
+["Tensor Calculus","Tensors and coordinate transformations."],
+["Functional Analysis","Function spaces and linear operators."],
+["Advanced Mathematics","Connections between higher mathematical subjects."]
+];
+
+const topicTemplates = {
+"Arithmetic":["Number systems","Whole numbers","Integers","Fractions","Decimals","Percentages","Ratios and proportions","Order of operations"],
+"Pre-Algebra":["Variables","Expressions","Equations","Inequalities","Exponents","Ratios","Coordinate plane","Patterns"],
+"Algebra 1":["Linear equations","Linear inequalities","Systems of equations","Polynomials","Factoring","Quadratic equations","Functions","Exponents"],
+"Geometry":["Points and lines","Angles","Triangles","Congruence","Similarity","Quadrilaterals","Circles","Area and volume","Geometric proofs"],
+"Algebra 2":["Polynomial functions","Complex numbers","Rational expressions","Radicals","Exponential functions","Logarithms","Sequences","Conic sections"],
+"Trigonometry":["Angle measurement","Unit circle","Sine and cosine","Tangent","Graphs","Identities","Trigonometric equations","Inverse functions"],
+"Precalculus":["Functions","Transformations","Polynomial functions","Rational functions","Exponential functions","Logarithms","Sequences and series","Limits introduction"],
+"Calculus 1":["Limits","Continuity","Definition of derivative","Differentiation rules","Chain rule","Implicit differentiation","Applications of derivatives","Antiderivatives"],
+"Calculus 2":["Definite integrals","Integration techniques","Improper integrals","Applications of integration","Sequences","Infinite series","Power series","Taylor series"],
+"Calculus 3":["Vectors","Lines and planes","Partial derivatives","Multiple integrals","Vector fields","Line integrals","Surface integrals","Divergence and curl"],
+"Linear Algebra":["Vectors","Matrices","Systems of linear equations","Matrix operations","Determinants","Vector spaces","Eigenvalues","Linear transformations"],
+"Ordinary Differential Equations":["First-order equations","Separable equations","Linear equations","Second-order equations","Laplace transforms","Systems of ODEs","Numerical solutions"],
+"Partial Differential Equations":["PDE classification","Boundary conditions","Heat equation","Wave equation","Laplace equation","Separation of variables"],
+"Introduction to Proof":["Propositional logic","Quantifiers","Direct proof","Contradiction","Contrapositive","Induction","Set proofs","Equivalence relations"],
+"Real Analysis":["Real number system","Sequences","Limits","Continuity","Differentiability","Riemann integration","Series","Metric spaces"],
+"Abstract Algebra":["Binary operations","Groups","Subgroups","Cyclic groups","Cosets","Normal subgroups","Rings","Fields"]
+};
+
+const defaultTopics = [
+"Foundations and definitions","Core concepts","Important properties",
+"Operations and techniques","Theorems and formulas",
+"Worked applications","Advanced problems","Review and practice"
+];
+
+const completedTopics = JSON.parse(localStorage.getItem("mm_completed")||"[]");
+let currentCourse=0,currentTopic="",currentMode="explain";
+let score=0,expected=0;
+
+function topicsFor(course){
+ return topicTemplates[course] || defaultTopics;
+}
+
+function renderCourses(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const target=document.getElementById("courses");
+ target.innerHTML="";
+ curriculum.forEach(([name,desc],i)=>{
+  if(!name.toLowerCase().includes(query))return;
+  const topics=topicsFor(name);
+  const done=topics.filter(t=>completedTopics.includes(name+"|"+t)).length;
+  const card=document.createElement("button");
+  const courseIcons=["∑","⌘","△","π","ƒ","∞","√","∫","θ","⊕","∂","λ"];
+  card.className="course";
+  card.setAttribute("aria-label", "Open " + name + " course. " + done + " of " + topics.length + " topics completed.");
+  card.innerHTML=`<div class="course-top">
+    <span class="course-icon" aria-hidden="true">${courseIcons[i%courseIcons.length]}</span>
+    <span class="number">COURSE ${String(i+1).padStart(2,"0")}</span>
+    <span class="course-arrow" aria-hidden="true">↗</span>
+   </div>
+   <h3>${name}</h3><p class="course-description">${desc}</p>
+   <div class="course-footer">
+    <div class="progress"><div style="width:${done/topics.length*100}%"></div></div>
+    <span class="course-progress-copy">${done}/${topics.length} topics completed</span>
+   </div>`;
+  card.onclick=()=>openCourse(i);
+  target.appendChild(card);
+ });
+}
+
+function updateStats(){
+ let total=0;
+ curriculum.forEach(([name])=>total+=topicsFor(name).length);
+ document.getElementById("completed").textContent=completedTopics.length;
+ document.getElementById("percent").textContent=Math.round(completedTopics.length/total*100)+"%";
+}
+
+function hideSections(){
+ ["home","coursePage","lessonPage","practicePage","tutorPage","calculatorPage","quizPage","accountPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+
+function showCourses(){
+ hideSections();document.getElementById("home").classList.remove("hidden");
+ document.getElementById("catalog").scrollIntoView({behavior:"smooth"});
+}
+function goHome(){
+ stopSpeech();hideSections();document.getElementById("home").classList.remove("hidden");
+}
+function openCourse(i){
+ currentCourse=i;
+ const [name,desc]=curriculum[i];
+ document.getElementById("courseTitle").textContent=name;
+ document.getElementById("courseDescription").textContent=desc;
+ document.getElementById("courseLabel").textContent="COURSE "+(i+1);
+ renderTopics();hideSections();document.getElementById("coursePage").classList.remove("hidden");
+}
+function renderTopics(){
+ const name=curriculum[currentCourse][0],topics=topicsFor(name);
+ const done=topics.filter(t=>completedTopics.includes(name+"|"+t)).length;
+ document.getElementById("courseProgress").style.width=(done/topics.length*100)+"%";
+ document.getElementById("courseProgressText").textContent=done+" of "+topics.length+" completed";
+ const list=document.getElementById("topics");list.innerHTML="";
+ topics.forEach((t,i)=>{
+  const item=document.createElement("div");item.className="topic";
+  const label=document.createElement("span");
+  label.textContent=(completedTopics.includes(name+"|"+t)?"✓ ":"")+String(i+1).padStart(2,"0")+" · "+t;
+  const btn=document.createElement("button");btn.textContent="Study →";
+  btn.onclick=()=>openLesson(t);
+  item.append(label,btn);list.appendChild(item);
+ });
+}
+function backToCourse(){
+ stopSpeech();hideSections();document.getElementById("coursePage").classList.remove("hidden");renderTopics();
+}
+function openLesson(topic){
+ currentTopic=topic;currentMode="explain";
+ document.getElementById("lessonTitle").textContent=topic;
+ document.getElementById("lessonCourse").textContent=curriculum[currentCourse][0];
+ document.querySelectorAll(".mode").forEach((b,i)=>b.classList.toggle("active",i===0));
+ renderLesson();hideSections();document.getElementById("lessonPage").classList.remove("hidden");
+}
+function setMode(mode,button){
+ currentMode=mode;
+ document.querySelectorAll(".mode").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");renderLesson();
+}
+function renderLesson(){
+ const course=curriculum[currentCourse][0],topic=currentTopic;
+ const content=document.getElementById("lessonContent");
+ const data={
+ explain:`<h2>Understanding ${topic}</h2>
+ <p>${topic} is an important part of ${course}. Begin by understanding its definitions, properties, and how it connects to other mathematical ideas.</p>
+ <h3>How to learn this topic</h3>
+ <ol><li>Understand the key definitions.</li><li>Study the relevant mathematical rules.</li><li>Follow a worked example.</li><li>Practice applying the idea independently.</li></ol>
+ <p><b>Learning tip:</b> Always identify what is given, what is required, and which mathematical principle connects them.</p>`,
+ worked:`<h2>Worked-example approach</h2>
+ <p>For a problem involving ${topic}, follow this structured approach:</p>
+ <ol><li>Write down the given information.</li><li>Identify the unknown quantity.</li><li>Select an appropriate definition, formula, or theorem.</li><li>Substitute the known values.</li><li>Show each algebraic step.</li><li>Check the result and its units when applicable.</li></ol>
+ <p>Choose a specific exercise to practice the actual calculations for this topic.</p>`,
+ practice:`<h2>Practice your understanding</h2>
+ <p>Try explaining ${topic} in your own words.</p>
+ <p>What are its main definitions? What conditions must be satisfied? What is a common mistake?</p>
+ <p>Use the Practice Center for automatically generated arithmetic exercises.</p>
+ <button class="primary" onclick="showPractice()">Open Practice Center</button>`,
+ review:`<h2>Topic review</h2>
+ <ul><li>Can you define ${topic}?</li><li>Can you identify when it applies?</li><li>Can you explain the underlying mathematical reasoning?</li><li>Can you solve an unfamiliar problem using it?</li></ul>
+ <p>Mark this topic complete once you have genuinely understood it.</p>`
+ };
+ content.innerHTML=data[currentMode];
+}
+function markComplete(){
+ const key=curriculum[currentCourse][0]+"|"+currentTopic;
+ if(!completedTopics.includes(key)){
+  completedTopics.push(key);
+  localStorage.setItem("mm_completed",JSON.stringify(completedTopics));
+ }
+ document.getElementById("lessonStatus").textContent="✓ Topic marked complete!";
+ updateStats();
+}
+function speakLesson(){
+ if(!("speechSynthesis" in window)){alert("Speech is not supported in this browser.");return}
+ stopSpeech();
+ const textContent=document.getElementById("lessonContent").innerText;
+ const utterance=new SpeechSynthesisUtterance(textContent);
+ utterance.rate=0.95;utterance.pitch=1;
+ speechSynthesis.speak(utterance);
+}
+function stopSpeech(){
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+function showPractice(){
+ hideSections();document.getElementById("practicePage").classList.remove("hidden");newQuestion();
+}
+function newQuestion(){
+ const a=Math.floor(Math.random()*30)+1;
+ const b=Math.floor(Math.random()*20)+1;
+ const op=["+","-","×"][Math.floor(Math.random()*3)];
+ expected=op==="+"?a+b:op==="-"?a-b:a*b;
+ document.getElementById("question").textContent=`${a} ${op} ${b} = ?`;
+ document.getElementById("userAnswer").value="";
+ document.getElementById("feedback").classList.add("hidden");
+}
+function checkAnswer(){
+ const raw=document.getElementById("userAnswer").value.trim();
+ const feedback=document.getElementById("feedback");
+ if(raw===""){feedback.textContent="Enter an answer first.";feedback.classList.remove("hidden");return}
+ const answer=Number(raw);
+ if(!Number.isFinite(answer)){feedback.textContent="Please enter a valid number.";feedback.classList.remove("hidden");return}
+ if(answer===expected){score++;feedback.textContent="Correct! Excellent work. Keep going."}
+ else{feedback.textContent="Not quite. Review the operation and try another problem. The correct answer is "+expected+"."}
+ feedback.classList.remove("hidden");
+ document.getElementById("score").textContent="Score: "+score;
+}
+document.getElementById("userAnswer").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});
+renderCourses();updateStats();
+</script>
+
+<script>
+/* MathMentor 2.1 enhancements */
+(function(){
+ const $=id=>document.getElementById(id);
+ let currentProblem=null,answered=false,streak=0,toastTimer;
+ function toast(message){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
+ const savedTheme=localStorage.getItem("mm_theme");
+ if(savedTheme==="light")document.body.classList.add("light");
+ function themeLabel(){const b=$("themeToggle");if(b){const light=document.body.classList.contains("light");b.textContent=light?"🌙 Dark":"☀️ Light";b.setAttribute("aria-label",light?"Switch to dark theme":"Switch to light theme")}}
+ $("themeToggle")?.addEventListener("click",()=>{document.body.classList.toggle("light");localStorage.setItem("mm_theme",document.body.classList.contains("light")?"light":"dark");themeLabel()});
+ themeLabel();
+ // Keep completion storage resilient if browser storage is unavailable or corrupted.
+ try{const v=JSON.parse(localStorage.getItem("mm_completed")||"[]");if(Array.isArray(v)){completedTopics.splice(0,completedTopics.length,...v.filter(x=>typeof x==="string"))}}catch(e){completedTopics.splice(0)}
+ const oldUpdateStats=updateStats;
+ updateStats=function(){oldUpdateStats();const total=curriculum.reduce((n,[name])=>n+topicsFor(name).length,0);$("courseCount").textContent=curriculum.length;$("completed").textContent=completedTopics.length;$("percent").textContent=Math.round(completedTopics.length/total*100)+"%"};
+ const oldMarkComplete=markComplete;
+ markComplete=function(){const before=completedTopics.length;oldMarkComplete();if(completedTopics.length>before){toast("Progress saved — topic completed!");window.mmAwardXP&&window.mmAwardXP(10,"topic");window.mmQueueCloudSync&&window.mmQueueCloudSync()}else toast("This topic is already completed.")};
+ const oldOpenLesson=openLesson;
+ openLesson=function(topic){oldOpenLesson(topic);$("lessonStatus").textContent=completedTopics.includes(curriculum[currentCourse][0]+"|"+topic)?"✓ Previously completed":""};
+ const oldRenderCourses=renderCourses;
+ renderCourses=function(){oldRenderCourses();if(!$("courses").children.length){const empty=document.createElement("p");empty.className="panel";empty.textContent="No courses match that search. Try another keyword."; $("courses").appendChild(empty)}};
+ function int(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+ function makeProblem(){
+  const type=$("practiceType")?.value||"mixed",level=$("difficulty")?.value||"easy";
+  const ranges={easy:[2,12],medium:[8,35],hard:[15,100]},[lo,hi]=ranges[level]||ranges.easy;
+  const a=int(lo,hi),b=int(lo,hi);
+  const chosen=type==="mixed"?["addition","subtraction","multiplication","division","fractions","percent","algebra"][int(0,6)]:type;
+  if(chosen==="addition")return {q:a+" + "+b+" = ?",answer:a+b,hint:"Add the two numbers.",work:a+" + "+b+" = "+(a+b)};
+  if(chosen==="subtraction"){const x=Math.max(a,b),y=Math.min(a,b);return {q:x+" − "+y+" = ?",answer:x-y,hint:"Subtract the smaller number from the larger number.",work:x+" − "+y+" = "+(x-y)}}
+  if(chosen==="multiplication")return {q:a+" × "+b+" = ?",answer:a*b,hint:"Think of multiplication as repeated addition.",work:a+" × "+b+" = "+(a*b)};
+  if(chosen==="division"){const divisor=int(2,Math.max(3,Math.min(12,hi)));const quotient=int(2,Math.max(3,Math.min(15,hi)));return {q:(divisor*quotient)+" ÷ "+divisor+" = ?",answer:quotient,hint:"Ask: what number multiplied by the divisor gives the dividend?",work:(divisor*quotient)+" ÷ "+divisor+" = "+quotient}}
+  if(chosen==="fractions"){const d=int(2,10),n=int(1,d-1),k=int(2,8);return {q:n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = ? (simplify)",answer:(2*n/d),accept:v=>Math.abs(v-(2*n/d))<0.0001,hint:"Convert to a common denominator, add the numerators, then simplify.",work:n+"/"+d+" + "+(n*k)+"/"+(d*k)+" = "+(2*n)+"/"+d+" = "+(2*n/d)}}
+  if(chosen==="percent"){const p=[10,20,25,50,75][int(0,4)],v=int(2,20)*10;return {q:"What is "+p+"% of "+v+"?",answer:p/100*v,hint:"Convert the percentage to a decimal, then multiply by the number.",work:(p/100)+" × "+v+" = "+(p/100*v)}}
+  const x=int(2,12),m=int(2,8),c=int(1,15),rhs=m*x+c;return {q:"Solve for x: "+m+"x + "+c+" = "+rhs,answer:x,hint:"Subtract "+c+" from both sides, then divide by "+m+".",work:m+"x + "+c+" = "+rhs+" → "+m+"x = "+(rhs-c)+" → x = "+x}
+ }
+ newQuestion=function(){
+  currentProblem=makeProblem();answered=false;
+  $("question").textContent=currentProblem.q;$("userAnswer").value="";
+  $("feedback").classList.add("hidden");$("hintBox").classList.add("hidden");
+  $("hintBox").textContent="";$("userAnswer").focus({preventScroll:true});
+ };
+ showHint=function(){if(!currentProblem)return;$("hintBox").textContent="Hint: "+currentProblem.hint;$("hintBox").classList.remove("hidden")};
+ checkAnswer=function(){
+  if(!currentProblem)return;
+  const raw=$("userAnswer").value.trim(),box=$("feedback");
+  if(!raw){box.textContent="Enter an answer first.";box.classList.remove("hidden");return}
+  const value=Number(raw);if(!Number.isFinite(value)){box.textContent="Please enter a valid number.";box.classList.remove("hidden");return}
+  if(answered){box.textContent="You've already answered this one. Choose New Question to continue.";box.classList.remove("hidden");return}
+  answered=true;
+  const correct=currentProblem.accept?currentProblem.accept(value):value===currentProblem.answer;
+  if(correct){score++;streak++;box.textContent="Correct! "+currentProblem.work+" · Great work!";box.style.borderLeftColor="var(--green)"}
+  else{streak=0;box.textContent="Not quite. "+currentProblem.work+" · Review the steps and try another question.";box.style.borderLeftColor="#f0a34a"}
+  if(window.mmRecordPracticeAnswer)window.mmRecordPracticeAnswer(correct);
+  box.classList.remove("hidden");$("score").textContent="Score: "+score+" · Current streak: "+streak;
+ };
+ $("practiceType")?.addEventListener("change",newQuestion);
+ $("difficulty")?.addEventListener("change",newQuestion);
+ // Better keyboard support and a clear route back to the top.
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){stopSpeech()}});
+ // Add a visible learning tip without disrupting the existing page.
+ const tip=document.createElement("p");tip.className="lesson-text";tip.style.color="var(--muted)";tip.style.fontSize="13px";tip.textContent="Tip: Choose a topic and level. Use hints when needed, then check your answer to see the worked solution.";
+ $("practiceTools")?.after(tip);
+ updateStats();
+})();
+</script>
+
+
+<script>
+/* MathMentor 3.2 — AI tutor workspace, local chat history, and math-aware rendering. */
+const TUTOR_STORAGE_KEY="mm_tutor_conversations_v1";
+const TUTOR_MAX_CONVERSATIONS=18;
+let tutorHistory=[];
+let tutorImage=null;
+let tutorConversations=loadTutorConversations();
+let currentTutorConversation=null;
+
+function loadTutorConversations(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(TUTOR_STORAGE_KEY)||"[]");
+  if(!Array.isArray(saved))return [];
+  return saved.filter(item=>item&&typeof item.id==="string"&&Array.isArray(item.messages))
+   .map(item=>({id:item.id,title:typeof item.title==="string"?item.title:"Math conversation",updatedAt:typeof item.updatedAt==="string"?item.updatedAt:new Date().toISOString(),messages:item.messages.filter(message=>message&&["user","assistant"].includes(message.role)&&typeof message.content==="string").slice(-60).map(message=>({role:message.role,content:message.content.slice(0,9000),createdAt:message.createdAt||"",hasImage:!!message.hasImage}))}))
+   .sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,TUTOR_MAX_CONVERSATIONS);
+ }catch(error){return []}
+}
+function tutorSaveHistory(){
+ if(!currentTutorConversation||!currentTutorConversation.messages.length)return;
+ currentTutorConversation.updatedAt=new Date().toISOString();
+ const existing=tutorConversations.filter(item=>item.id!==currentTutorConversation.id);
+ tutorConversations=[currentTutorConversation,...existing].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,TUTOR_MAX_CONVERSATIONS);
+ try{localStorage.setItem(TUTOR_STORAGE_KEY,JSON.stringify(tutorConversations))}
+ catch(error){const status=document.getElementById("tutorUploadStatus");if(status)status.textContent="Browser storage is full. Your current chat still works, but older history may not save."}
+ renderTutorConversationList();
+}
+function newTutorId(){return "chat-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
+function createTutorConversation(){
+ currentTutorConversation={id:newTutorId(),title:"New conversation",updatedAt:new Date().toISOString(),messages:[]};
+ tutorHistory=[];renderTutorConversation();renderTutorConversationList();
+}
+function renderTutorConversationList(){
+ const list=document.getElementById("tutorConversationList");if(!list)return;
+ list.replaceChildren();
+ if(!tutorConversations.length){
+  const empty=document.createElement("div");empty.className="tutor-history-empty";
+  empty.innerHTML='<span aria-hidden="true">✧</span><strong>Your chats will appear here</strong><small>Start a conversation to build your study history.</small>';
+  list.append(empty);return;
+ }
+ tutorConversations.forEach(conversation=>{
+  const button=document.createElement("button");button.type="button";
+  button.className="tutor-history-item"+(currentTutorConversation?.id===conversation.id?" active":"");
+  button.setAttribute("aria-current",currentTutorConversation?.id===conversation.id?"page":"false");
+  const title=document.createElement("span");title.className="tutor-history-title";title.textContent=conversation.title||"Math conversation";
+  const meta=document.createElement("small");meta.textContent=new Date(conversation.updatedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  button.append(title,meta);button.addEventListener("click",()=>loadTutorConversation(conversation.id));list.append(button);
+ });
+}
+function renderTutorConversation(){
+ const chat=document.getElementById("tutorChat");if(!chat)return;chat.replaceChildren();
+ const messages=currentTutorConversation?.messages||[],prompts=document.getElementById("tutorPrompts");
+ if(prompts)prompts.classList.toggle("hidden",messages.length>0);
+ if(!messages.length)appendTutorMessage("assistant","Hi! I'm your MathMentor. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
+ else messages.forEach(message=>appendTutorMessage(message.role,message.content,null,{hasImage:message.hasImage,createdAt:message.createdAt}));
+ chat.scrollTop=chat.scrollHeight;renderTutorConversationList();
+}
+function loadTutorConversation(id){
+ const conversation=tutorConversations.find(item=>item.id===id);if(!conversation)return;
+ currentTutorConversation=conversation;tutorHistory=conversation.messages.map(message=>({role:message.role,content:message.content})).slice(-12);
+ clearTutorImage();renderTutorConversation();document.getElementById("tutorInput").focus();
+}
+function openTutor(){
+ hideSections();document.getElementById("tutorPage").classList.remove("hidden");
+ if(!currentTutorConversation)createTutorConversation();
+ else{renderTutorConversationList();document.getElementById("tutorChat").scrollTop=document.getElementById("tutorChat").scrollHeight}
+ document.getElementById("tutorInput").focus();
+}
+function tutorEscapeHtml(value){
+ return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function tutorInlineHtml(value){
+ const codeParts=[];
+ let html=tutorEscapeHtml(value).replace(/\x60([^\x60]+)\x60/g,(_,code)=>{const index=codeParts.push("<code>"+code+"</code>")-1;return "%%TUTORCODE"+index+"%%"});
+ html=html.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+ return html.replace(/%%TUTORCODE(\d+)%%/g,(_,index)=>codeParts[Number(index)]||"");
+}
+function tutorMarkdownHtml(text){
+ const normalized=String(text||"").replace(/\r\n?/g,"\n").trim();if(!normalized)return "<p></p>";
+ return normalized.split(/\n{2,}/).map(block=>{
+  const trimmed=block.trim();
+  if(/^\x60{3}/.test(trimmed)){
+   const code=trimmed.replace(/^\x60{3}[^\n]*\n?/,"").replace(/\n?\x60{3}$/,"");
+   return "<pre><code>"+tutorEscapeHtml(code)+"</code></pre>";
+  }
+  const heading=trimmed.match(/^(#{1,3})\s+([\s\S]+)$/);
+  if(heading){const level=Math.min(4,Number(heading[1].length)+1);return "<h"+level+">"+tutorInlineHtml(heading[2])+"</h"+level+">"}
+  const lines=trimmed.split("\n");
+  if(lines.every(line=>/^\s*[-*]\s+/.test(line)))return "<ul>"+lines.map(line=>"<li>"+tutorInlineHtml(line.replace(/^\s*[-*]\s+/,""))+"</li>").join("")+"</ul>";
+  if(lines.every(line=>/^\s*\d+[.)]\s+/.test(line)))return "<ol>"+lines.map(line=>"<li>"+tutorInlineHtml(line.replace(/^\s*\d+[.)]\s+/,""))+"</li>").join("")+"</ol>";
+  return "<p>"+lines.map(tutorInlineHtml).join("<br>")+"</p>";
+ }).join("");
+}
+function typesetTutorMath(element){
+ if(window.MathJax&&typeof window.MathJax.typesetPromise==="function")window.MathJax.typesetPromise([element]).catch(()=>{});
+}
+function appendTutorMessage(role,text,imageUrl,options={}){
+ const chat=document.getElementById("tutorChat"),row=document.createElement("div"),avatar=document.createElement("div"),bubble=document.createElement("div"),header=document.createElement("div"),name=document.createElement("strong"),time=document.createElement("time"),body=document.createElement("div");
+ row.className="tutor-message "+role;avatar.className="tutor-avatar";avatar.textContent=role==="assistant"?"∑":"You";bubble.className="tutor-bubble";
+ header.className="tutor-message-header";name.textContent=role==="assistant"?"MathMentor":"You";
+ const created=options.createdAt?new Date(options.createdAt):new Date();time.className="tutor-message-time";time.dateTime=created.toISOString();time.textContent=options.createdAt?created.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Now";
+ header.append(name,time);bubble.append(header);
+ if(imageUrl){const image=document.createElement("img");image.className="tutor-chat-image";image.src=imageUrl;image.alt="Photo attached with this math question";bubble.append(image)}
+ else if(options.hasImage){const attachment=document.createElement("div");attachment.className="tutor-history-attachment";attachment.textContent="📎 A worksheet photo was attached in this conversation. Photo files are not kept in chat history.";bubble.append(attachment)}
+ body.className="tutor-rich-content";body.innerHTML=tutorMarkdownHtml(text);bubble.append(body);row.append(avatar,bubble);chat.appendChild(row);typesetTutorMath(body);chat.scrollTop=chat.scrollHeight;return row;
+}
+function useTutorPrompt(text){
+ const input=document.getElementById("tutorInput");input.value=text;updateTutorCounter();input.focus();
+ if(!text.endsWith(": ")&&!text.endsWith(" "))sendTutorMessage();
+}
+function updateTutorCounter(){
+ const input=document.getElementById("tutorInput"),counter=document.getElementById("tutorMessageCounter");if(counter&&input)counter.textContent=input.value.length+" / 3000";
+}
+function clearTutorImage(){
+ tutorImage=null;const preview=document.getElementById("tutorImagePreview");preview.replaceChildren();preview.classList.add("hidden");
+ document.getElementById("tutorImageInput").value="";document.getElementById("tutorUploadStatus").textContent="";
+}
+function showTutorImagePreview(){
+ const preview=document.getElementById("tutorImagePreview");preview.replaceChildren();
+ if(!tutorImage){preview.classList.add("hidden");return}
+ const image=document.createElement("img");image.src=tutorImage.dataUrl;image.alt="Preview of the selected math worksheet";
+ const filename=document.createElement("span");filename.textContent=tutorImage.name+" · Ready to send";
+ const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.setAttribute("aria-label","Remove attached photo");remove.addEventListener("click",clearTutorImage);
+ preview.append(image,filename,remove);preview.classList.remove("hidden");
+}
+async function resizeTutorImage(file){
+ if(!file.type||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Please choose a JPG, PNG, or WebP image.");
+ if(file.size>10*1024*1024)throw new Error("That photo is larger than 10 MB. Choose a smaller image.");
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("The selected image could not be opened."));image.src=objectUrl});
+  const maxSide=1400,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext("2d");if(!context)throw new Error("This browser could not prepare the photo. Try another image.");
+  context.fillStyle="#ffffff";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL("image/jpeg",0.78);if(dataUrl.length>3200000)throw new Error("This photo is still too large after resizing. Try a smaller or clearer crop.");
+  return dataUrl;
+ }finally{URL.revokeObjectURL(objectUrl)}
+}
+document.getElementById("tutorImageInput")?.addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ const status=document.getElementById("tutorUploadStatus");status.textContent="Preparing photo…";
+ try{const dataUrl=await resizeTutorImage(file);tutorImage={dataUrl,name:file.name||"math-problem.jpg"};showTutorImagePreview();status.textContent=""}
+ catch(error){tutorImage=null;showTutorImagePreview();status.textContent=error.message||"The photo could not be added.";event.target.value=""}
+});
+function clearTutorChat(){
+ createTutorConversation();clearTutorImage();document.getElementById("tutorInput").value="";updateTutorCounter();document.getElementById("tutorInput").focus();
+}
+async function sendTutorMessage(){
+ const input=document.getElementById("tutorInput"),button=document.getElementById("tutorSend"),typedMessage=input.value.trim(),imageToSend=tutorImage;
+ if((!typedMessage&&!imageToSend)||button.disabled)return;
+ if(!currentTutorConversation)createTutorConversation();
+ const message=typedMessage||(imageToSend?"Please read the math problem in this photo and guide me through it step by step.":"");
+ const userRecord={role:"user",content:message,createdAt:new Date().toISOString(),hasImage:!!imageToSend};
+ currentTutorConversation.messages.push(userRecord);
+ if(currentTutorConversation.title==="New conversation")currentTutorConversation.title=(typedMessage||"Math worksheet question").replace(/\s+/g," ").slice(0,46)+(typedMessage.length>46?"…":"");
+ tutorHistory.push({role:"user",content:message});tutorHistory=tutorHistory.slice(-12);
+ appendTutorMessage("user",message,imageToSend&&imageToSend.dataUrl);tutorSaveHistory();
+ const prompts=document.getElementById("tutorPrompts");if(prompts)prompts.classList.add("hidden");
+ input.value="";updateTutorCounter();button.disabled=true;button.textContent="Thinking…";
+ const typing=appendTutorMessage("assistant","Working through your question and preparing a clear explanation…");typing.querySelector(".tutor-rich-content").classList.add("tutor-typing");
+ try{
+  const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:tutorHistory.slice(-12),image:imageToSend?imageToSend.dataUrl:null})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The tutor service is not available right now.");
+  const answer=typeof data.answer==="string"&&data.answer.trim()?data.answer.trim():"I couldn't form a clear answer just now. Could you rephrase your question?";
+  typing.remove();const createdAt=new Date().toISOString();
+  currentTutorConversation.messages.push({role:"assistant",content:answer,createdAt,hasImage:false});
+  tutorHistory.push({role:"assistant",content:answer});tutorHistory=tutorHistory.slice(-12);
+  appendTutorMessage("assistant",answer,null,{createdAt});tutorSaveHistory();
+  if(imageToSend&&tutorImage===imageToSend)clearTutorImage();
+ }catch(error){
+  typing.remove();input.value=typedMessage;updateTutorCounter();appendTutorMessage("assistant",error.message||"I couldn't connect to the AI tutor. Please try again.");
+ }finally{
+  button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus();
+ }
+}
+document.getElementById("tutorInput")?.addEventListener("input",updateTutorCounter);
+document.getElementById("tutorInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendTutorMessage()}});
+renderTutorConversationList();
 </script>
 
 <script>
