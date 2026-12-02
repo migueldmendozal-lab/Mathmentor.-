@@ -4430,25 +4430,25 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   if(node)node.textContent=message;
  }
  function trimHistoryV1(){
-  if(Array.isArray(window.tutorHistory))window.tutorHistory=window.tutorHistory.slice(-16);
+  if(Array.isArray(tutorHistory))tutorHistory=tutorHistory.slice(-16);
  }
  window.sendTutorMessage=async function(){
   if(tutorBusyV1)return;
   const input=document.getElementById("tutorInput");
   const button=document.getElementById("tutorSend");
   const text=String(input?.value||"").trim();
-  const attached=!!window.tutorImage;
+  const attached=!!tutorImage;
   if(!text&&!attached){statusV1("Type a question first, or attach a worksheet and describe what you need.");input?.focus();return;}
-  if(!window.currentTutorConversationV32&&typeof window.createTutorConversationV32==="function")window.createTutorConversationV32();
-  if(!window.currentTutorConversationV32){statusV1("The local conversation could not be initialized. Start a new chat and try again.");return;}
+  if(!currentTutorConversationV32&&typeof window.createTutorConversationV32==="function")window.createTutorConversationV32();
+  if(!currentTutorConversationV32){statusV1("The local conversation could not be initialized. Start a new chat and try again.");return;}
   const question=text||"Please help me understand the attached worksheet.";
-  const imageData=attached?window.tutorImage.dataUrl:null;
-  const imageName=attached?window.tutorImage.name:"";
+  const imageData=attached?tutorImage.dataUrl:null;
+  const imageName=attached?tutorImage.name:"";
   tutorBusyV1=true;
   if(button){button.disabled=true;button.textContent="Thinking…";}
   if(input)input.value="";
   if(typeof window.updateTutorCounterV32==="function")window.updateTutorCounterV32();
-  const conversation=window.currentTutorConversationV32;
+  const conversation=currentTutorConversationV32;
   const createdAt=new Date().toISOString();
   if(conversation.title==="New conversation"||!conversation.messages.length){
    conversation.title=question.replace(/\s+/g," ").slice(0,54)+(question.length>54?"…":"");
@@ -4456,8 +4456,8 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   const userMessage={role:"user",content:question,createdAt,hasImage:attached};
   conversation.messages.push(userMessage);
   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("user",question,imageData,{createdAt,hasImage:attached});
-  const previous=Array.isArray(window.tutorHistory)?window.tutorHistory.slice(-14):[];
-  window.tutorHistory=[...previous,{role:"user",content:question}].slice(-16);
+  const previous=Array.isArray(tutorHistory)?tutorHistory.slice(-14):[];
+  tutorHistory=[...previous,{role:"user",content:question}].slice(-16);
   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
   const chosen=typeof window.selectedTutorSubject==="function"?window.selectedTutorSubject():"auto";
   const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"Mathematics");
@@ -4477,7 +4477,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    const assistantTime=new Date().toISOString();
    conversation.messages.push({role:"assistant",content:answer,createdAt:assistantTime});
    conversation.messages=conversation.messages.slice(-60);
-   window.tutorHistory=[...window.tutorHistory,{role:"assistant",content:answer}].slice(-16);
+   tutorHistory=[...tutorHistory,{role:"assistant",content:answer}].slice(-16);
    const row=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant",answer,null,{createdAt:assistantTime}):null;
    if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
@@ -4524,9 +4524,9 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   put("mm1mKnowledgeCount",engine.knowledgePatterns??"—");
   put("mm1mSubjectCount",engine.subjects??"—");
   let topics=0;
-  try{topics=window.curriculum.reduce((sum,item)=>sum+(window.topicsFor(item[0])||[]).length,0)}catch(error){}
+  try{topics=curriculum.reduce((sum,item)=>sum+(window.topicsFor(item[0])||[]).length,0)}catch(error){}
   put("mm1mTopicCount",topics||"—");
-  put("mm1mModeCount",window.MM_TUTOR_PROFILES?Object.keys(window.MM_TUTOR_PROFILES).length:13);
+  put("mm1mModeCount",typeof MM_TUTOR_PROFILES!=="undefined"?Object.keys(MM_TUTOR_PROFILES).length:13);
   put("mm1mTestSummary",passed+" / "+total+" checks passed");
   put("mm1mTestStatus",passed===total?"ALL PASS":passed>=Math.ceil(total*.8)?"CHECK DETAILS":"NEEDS FIXES");
   const details=document.getElementById("mm1mTestDetails");
