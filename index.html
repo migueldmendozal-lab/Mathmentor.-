@@ -1074,7 +1074,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
   <div class="lesson-ai-box">
    <strong>✨ Complete step-by-step lesson</strong>
    <p class="lesson-text" style="margin:6px 0 10px">Generate a topic-specific explanation and worked example using DeepMath's built-in math rules.</p>
-   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build this lesson with DeepMath</button>
+   <button id="generateLessonButton" class="secondary" type="button" onclick="generateLessonAI()">Build lesson with DeepMath</button>
    <p id="lessonAiStatus" role="status"></p>
    <div id="lessonAIText" class="lesson-ai-output"></div>
   </div>
@@ -1095,7 +1095,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · LOCAL MATH MODEL</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. Get explanations and worked examples using a model running on your device.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Runs on your device</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH · LOCAL MATH MODEL</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
 <div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
@@ -2204,12 +2204,12 @@ function explain(q){
  if(!t)return "Ask me a math question. I can explain concepts, show formulas, solve common equations, and calculate expressions.";
  const linear=solveLinear(t);if(linear)return linear;
  const quadratic=solveQuadratic(t);if(quadratic)return quadratic;
- const arithmetic=t.match(/(?:what is|calculate|evaluate|solve|simplify)?\s*([-+]?\d+(?:\.\d+)?(?:\s*[+\-*/×÷^]\s*[-+]?\d+(?:\.\d+)?|(?:\s*%\s*of\s*[-+]?\d+(?:\.\d+)?)))(?:\s*[?=].*)?$/i);
- if(arithmetic){
-  const percent=arithmetic[1].match(/([-+]?\d+(?:\.\d+)?)\s*%\s*of\s*([-+]?\d+(?:\.\d+)?)/i);
-  if(percent)return percent[1]+"% of "+percent[2]+" = ("+percent[1]+"/100) × "+percent[2]+" = "+fmt(Number(percent[1])*Number(percent[2])/100)+".";
-  const v=evaluateExpression(arithmetic[1]);
-  if(v!==null)return "Let's calculate it step by step.\n\nExpression: "+arithmetic[1]+"\nResult: "+fmt(v)+"\n\nRemember to follow the order of operations (parentheses, exponents, multiplication/division, addition/subtraction).";
+ const percent=t.match(/([-+]?\d+(?:\.\d+)?)\s*%\s*of\s*([-+]?\d+(?:\.\d+)?)/i);
+ if(percent)return percent[1]+"% of "+percent[2]+" = ("+percent[1]+"/100) × "+percent[2]+" = "+fmt(Number(percent[1])*Number(percent[2])/100)+".";
+ const candidate=raw.replace(/^(what is|calculate|evaluate|compute|simplify)\s*/i,"").replace(/[?=]+$/,"").trim();
+ if(/[0-9]/.test(candidate)&&/[+*/^×÷()-]/.test(candidate)){
+  const v=evaluateExpression(candidate);
+  if(v!==null)return "Let's calculate it step by step.\n\nExpression: "+candidate+"\nResult: "+fmt(v)+"\n\nRemember to follow the order of operations (parentheses, exponents, multiplication/division, addition/subtraction).";
  }
  const frac=t.match(/(?:simplify|reduce)?\s*(\d+)\s*\/\s*(\d+)/);
  if(frac&&(/fraction|simplify|reduce/.test(t)||t===frac[0])){
