@@ -135,7 +135,12 @@ def save_checkpoint(model, optimizer, step, val_loss, config, output_dir, rank, 
             "model_config": config.__dict__,
             "step": step,
             "validation_loss": val_loss,
-            "parameter_count": sum(p.numel() for p in model.parameters()),
+            "parameter_count": (
+                4 + 3 * config.mlp_ratio
+            ) * config.n_layers * config.d_model * config.d_model
+            + (2 * config.n_layers + 1) * config.d_model
+            + config.vocab_size * config.d_model
+            + (0 if config.tie_embeddings else config.vocab_size * config.d_model),
         }, target)
         if tokenizer_path and Path(tokenizer_path).exists():
             import shutil
