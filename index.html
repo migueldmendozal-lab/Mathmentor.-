@@ -3003,15 +3003,15 @@ function matrixReasonerV55(raw){
    if(rows!==cols)return "Only square matrices have a standard inverse. This matrix is "+rows+" × "+cols+".";
    const determinant=window.math.det(a);
    if(Math.abs(determinant)<1e-12)return "This matrix is singular (determinant = 0), so it has no inverse.";
-   return "Matrix inverse\n\nA = "+JSON.stringify(a)+"\nDeterminant: det(A) = "+fmt(determinant)+"\n\nA⁻¹ = "+JSON.stringify(window.math.inv(a).map(row=>row.map(v=>Number(v.toPrecision(10)))))+".";
+   return "Matrix inverse\n\nA = "+JSON.stringify(a)+"\nDeterminant: det(A) = "+fmt(determinant)+"\n\nA⁻¹ = "+JSON.stringify((()=>{const m=window.math.inv(a);const v=typeof m.toArray==="function"?m.toArray():m;return v.map(row=>row.map(n=>Number(n.toPrecision(10))))})())+".";
   }
   if(action==="transpose"){
-   return "Matrix transpose\n\nRows become columns.\n\nAᵀ = "+JSON.stringify(window.math.transpose(a))+".";
+   return "Matrix transpose\n\nRows become columns.\n\nAᵀ = "+JSON.stringify((()=>{const m=window.math.transpose(a);return typeof m.toArray==="function"?m.toArray():m})())+".";
   }
   if(action==="multiply"){
    if(matrices.length<2)return "To multiply matrices, provide two matrices, such as [[1,2],[3,4]] and [[5,6],[7,8]].";
    if(cols!==matrices[1].length)return "These matrices cannot be multiplied in this order: the first is "+rows+" × "+cols+" and the second is "+matrices[1].length+" × "+matrices[1][0].length+". The inner dimensions must match.";
-   return "Matrix multiplication\n\nA = "+JSON.stringify(a)+"\nB = "+JSON.stringify(matrices[1])+"\nMultiply rows of A by columns of B, then add the products.\n\nAB = "+JSON.stringify(window.math.multiply(a,matrices[1]))+".";
+   return "Matrix multiplication\n\nA = "+JSON.stringify(a)+"\nB = "+JSON.stringify(matrices[1])+"\nMultiply rows of A by columns of B, then add the products.\n\nAB = "+JSON.stringify((()=>{const m=window.math.multiply(a,matrices[1]);return typeof m.toArray==="function"?m.toArray():m})())+".";
   }
  }catch(error){return "I couldn't complete that matrix operation. Check the matrix dimensions and entries."}
  return null;
@@ -3040,7 +3040,8 @@ function linearSystemThreeV55(raw){
   A.push(row);b.push([-zero]);
  }
  try{
-  const result=window.math.lusolve(A,b).map(row=>Number(row[0]));
+  const solved=window.math.lusolve(A,b);const solvedArray=typeof solved.toArray==="function"?solved.toArray():solved;
+  const result=solvedArray.map(row=>Number(Array.isArray(row)?row[0]:row));
   return "Three-variable simultaneous equations\n\n"+lines.join("\n")+
    "\n\nWrite the system as A·X = B and solve using Gaussian elimination."+
    "\n\nAnswer: x = "+fmt(result[0])+", y = "+fmt(result[1])+", z = "+fmt(result[2])+"."+
@@ -3075,7 +3076,8 @@ function derivativeAtPointV55(raw){
  const q=String(raw||"");
  if(!/\b(slope|gradient|derivative)\b/i.test(q)||!/\bat\s+x\s*=/i.test(q))return null;
  if(!window.math||typeof window.math.derivative!=="function")return null;
- const expression=mathExpressionV6(q).replace(/\s+at\s+x\s*=.*$/i,"").replace(/^(?:of\s+)?/i,"").trim();
+ let expression=q.replace(/^.*?\b(?:derivative|slope|gradient)\s+of\s+/i,"").replace(/^f\s*\(\s*x\s*\)\s*=\s*/i,"").replace(/\s+at\s+x\s*=.*$/i,"").trim();
+ expression=mathExpressionV6(expression).replace(/\s+at\s+x\s*=.*$/i,"").replace(/^(?:of\s+)?/i,"").trim();
  const m=q.match(/\bat\s+x\s*=\s*(-?\d+(?:\.\d+)?)/i);if(!m||!expression)return null;
  try{
   const d=window.math.derivative(expression,"x").toString(),value=mathValueV6(d,{x:Number(m[1])});
@@ -3139,10 +3141,10 @@ function explain(q){
  return "I couldn't confidently match that to a built-in math rule yet. Try writing the exact equation or naming the topic (for example, 'solve 2x+7=19', 'explain probability', or 'differentiate x^3').\n\nDeepMath is keyword-based, not a generative AI model, so it may not understand every wording or advanced proof.";
 }
 function loadLearnerProfile(){
- try{return JSON.parse(localStorage.getItem("mm_deepmath_learner_v4")||"{}")}catch(e){return {}}
+ try{return JSON.parse(localStorage.getItem("mm_deepmath_learner_v55")||localStorage.getItem("mm_deepmath_learner_v4")||"{}")}catch(e){return {}}
 }
 function saveLearnerProfile(profile){
- try{localStorage.setItem("mm_deepmath_learner_v4",JSON.stringify(profile))}catch(e){}
+ try{localStorage.setItem("mm_deepmath_learner_v55",JSON.stringify(profile))}catch(e){}
 }
 function updateLearnerProfile(question){
  const p=loadLearnerProfile(),q=cleanText(question);
@@ -3164,6 +3166,15 @@ function adaptiveExplain(question,history){
  const profile=updateLearnerProfile(question);
  const followup=/^(why|how so|explain that|what do you mean|i don't get it|i dont get it|again|continue|more|more detail|simpler|make it easier|give an example|another example|show steps|step by step|quiz me|practice me|harder|next one)[.!? ]*$/.test(q);
  const priorTopic=findTopic(prior)|| (profile.lastTopic?topics.find(t=>t.name===profile.lastTopic):null);
+ if(followup&&prior&&!priorTopic){
+  const previousReply=[...history].reverse().find(m=>m&&m.role==="assistant");
+  const context=previousReply?String(previousReply.content||""):"";
+  if(context){
+   if(/example|another example/.test(q))return "Let's use your previous problem as a guide.\n\nOriginal question: "+prior+"\n\nPrevious explanation:\n"+context.slice(0,1400)+"\n\nTry changing one number and follow the same method.";
+   if(/simple|simpler|easier|i don.t get|what do you mean/.test(q))return "Let's unpack the previous problem more slowly.\n\nQuestion: "+prior+"\n\n"+context.slice(0,1700)+"\n\nKey idea: identify what is known, choose the rule that connects the quantities, then do one operation at a time.";
+   if(/why|how so|more detail|step by step|continue/.test(q))return "Let's look more closely at the reasoning behind your previous question.\n\nQuestion: "+prior+"\n\nPrevious result:\n"+context.slice(0,1700)+"\n\nWhy the method works: each step preserves the original mathematical relationship. You can check the result by substituting it back into the original problem.";
+  }
+ }
  if(followup&&priorTopic){
   const simple=/simpler|easier|i don't get|i dont get|make it easy/.test(q)||profile.level==="beginner";
   const detailed=/why|how so|more detail|step by step|continue/.test(q)||profile.detail==="detailed";
