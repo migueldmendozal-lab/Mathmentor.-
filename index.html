@@ -2541,7 +2541,7 @@ function mathValueV6(expression,scope){
 function mathExpressionV6(raw){
  let expression=String(raw||"").trim();
  expression=expression.replace(/^(?:please\s+)?(?:find\s+the\s+derivative\s+of|differentiate|derive|derivative\s+of|d\/dx|integrate|find\s+the\s+integral\s+of|find\s+the\s+antiderivative\s+of|antiderivative\s+of|integral\s+of|calculate|evaluate|compute)\s*/i,"");
- expression=expression.replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i,"").replace(/[?]+$/,"").trim();
+ expression=expression.replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i,"").replace(/\s+d[xy]\s*$/i,"").replace(/[?]+$/,"").trim();
  return expression;
 }
 function fractionGcdV6(a,b){
@@ -2800,6 +2800,50 @@ function sequenceAnswerV6(raw){
  }
  return "The listed terms do not have a constant difference or a constant ratio, so they are not arithmetic or geometric sequences. There may be another pattern; share more terms or the rule.";
 }
+
+function coordinateGeometryV6(raw){
+ const q=String(raw||"");
+ const m=q.match(/\((-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\)\s*(?:and|to|,)\s*\((-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\)/i);
+ if(!m)return null;
+ if(!/\b(distance|slope|gradient|midpoint|two\s+points|between\s+points)\b/i.test(q))return null;
+ const x1=Number(m[1]),y1=Number(m[2]),x2=Number(m[3]),y2=Number(m[4]),dx=x2-x1,dy=y2-y1;
+ if(/\b(distance)\b/i.test(q))return "Coordinate geometry — distance\n\nPoints: A = ("+x1+", "+y1+"), B = ("+x2+", "+y2+")\nFormula: d = √[(x₂ − x₁)² + (y₂ − y₁)²]\nSubstitute: d = √[("+x2+" − "+x1+")² + ("+y2+" − "+y1+")²]\n\nAnswer: d = "+fmt(Math.hypot(dx,dy))+".";
+ if(/\b(midpoint)\b/i.test(q))return "Coordinate geometry — midpoint\n\nFormula: M = ((x₁ + x₂)/2, (y₁ + y₂)/2)\nSubstitute the points ("+x1+", "+y1+") and ("+x2+", "+y2+").\n\nAnswer: M = ("+fmt((x1+x2)/2)+", "+fmt((y1+y2)/2)+").";
+ if(/\b(slope|gradient)\b/i.test(q))return Math.abs(dx)<1e-12?"The line is vertical because both points have the same x-coordinate. Its slope is undefined.":"Coordinate geometry — slope\n\nFormula: m = (y₂ − y₁)/(x₂ − x₁)\nSubstitute: m = ("+y2+" − "+y1+")/("+x2+" − "+x1+")\n\nAnswer: m = "+fmt(dy/dx)+".";
+ return null;
+}
+function percentageChangeV6(raw){
+ const q=String(raw||"");
+ const m=q.match(/\b(percent(?:age)?\s+)?(increase|decrease|change)\b[\s\S]*?\bfrom\s+(-?\d+(?:\.\d+)?)\s+to\s+(-?\d+(?:\.\d+)?)/i);
+ if(!m)return null;
+ const a=Number(m[3]),b=Number(m[4]);if(a===0)return "Percentage change from zero is undefined because the original value is zero.";
+ const change=b-a,pct=Math.abs(change/a)*100,kind=change>0?"increase":change<0?"decrease":"no change";
+ return "Percentage change\n\nOriginal value: "+fmt(a)+"\nNew value: "+fmt(b)+"\nChange = new − original = "+fmt(change)+
+  "\nPercentage change = |change| ÷ |original| × 100%"+
+  "\n\nAnswer: "+fmt(pct)+"% "+kind+".";
+}
+function trigonometryV6(raw){
+ const q=String(raw||"").trim();
+ const m=q.match(/\b(sin|cos|tan)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*(?:°|degrees?)\s*\)?/i);
+ if(!m)return null;
+ const angle=Number(m[2]),radians=angle*Math.PI/180,fn=m[1].toLowerCase();
+ if(fn==="tan"&&Math.abs(Math.cos(radians))<1e-10)return "tan("+angle+"°) is undefined because cosine is zero at this angle.";
+ const value=fn==="sin"?Math.sin(radians):fn==="cos"?Math.cos(radians):Math.tan(radians);
+ return "Trigonometry — "+fn+" in degrees\n\nConvert degrees to radians: "+angle+"° × π/180 = "+fmt(radians)+" rad.\nEvaluate "+fn+"("+angle+"°).\n\nAnswer: "+fmt(Math.abs(value)<1e-12?0:value)+".";
+}
+function combinatoricsV6(raw){
+ const q=String(raw||"");
+ const m=q.match(/\b(\d+)\s*(?:choose|c)\s*(\d+)\b/i)||q.match(/\b(\d+)\s*p\s*(\d+)\b/i);
+ if(!m)return null;
+ const n=Number(m[1]),r=Number(m[2]),permutation=/\bp\b/i.test(m[0])&&!/choose/i.test(m[0]);
+ if(r>n||n>170)return "For this calculation, require 0 ≤ r ≤ n and a manageable n.";
+ let value=1;
+ for(let i=0;i<r;i++)value*=permutation?n-i:(n-i)/(i+1);
+ return (permutation?"Permutation":"Combination")+"\n\nn = "+n+", r = "+r+
+  (permutation?"\nFormula: ⁿPᵣ = n!/(n − r)!":"\nFormula: ⁿCᵣ = n!/[r!(n − r)!]")+
+  "\n\nAnswer: "+fmt(value)+".\n\nA permutation counts arrangements where order matters; a combination counts selections where order does not matter.";
+}
+
 function advancedStatisticsV6(raw){
  const q=String(raw||"");
  const m=q.match(/\b(variance|standard\s+deviation|population\s+variance|population\s+standard\s+deviation)\b[\s\S]*?((?:-?\d+(?:\.\d+)?\s*[,;]\s*)+-?\d+(?:\.\d+)?)/i);
@@ -2857,6 +2901,10 @@ function basicAntiderivativeV6(raw){
 function deepMathReasonerV6(raw){
  const q=String(raw||"");
  const simplified=symbolicSimplifyV6(q);if(simplified)return simplified;
+ const coordinates=coordinateGeometryV6(q);if(coordinates)return coordinates;
+ const change=percentageChangeV6(q);if(change)return change;
+ const trig=trigonometryV6(q);if(trig)return trig;
+ const combinatorics=combinatoricsV6(q);if(combinatorics)return combinatorics;
  const fraction=fractionArithmeticV6(q);if(fraction)return fraction;
  const conversion=unitConversionV6(q);if(conversion)return conversion;
  const geometry=geometryAnswerV6(q);if(geometry)return geometry;
