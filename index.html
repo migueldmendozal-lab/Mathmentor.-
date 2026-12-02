@@ -2540,8 +2540,8 @@ function mathValueV6(expression,scope){
 }
 function mathExpressionV6(raw){
  let expression=String(raw||"").trim();
- expression=expression.replace(/^(?:please\s+)?(?:find\s+the\s+derivative\s+of|differentiate|derive|derivative\s+of|d\/dx|integrate|find\s+the\s+integral\s+of|find\s+the\s+antiderivative\s+of|antiderivative\s+of|integral\s+of|calculate|evaluate|compute)\s*/i,"");
- expression=expression.replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i,"").replace(/\s+d[xy]\s*$/i,"").replace(/[?]+$/,"").trim();
+ expression=expression.replace(/^(?:please\s+)?(?:what\s+is\s+(?:the\s+)?derivative\s+of|find\s+(?:the\s+)?derivative\s+of|take\s+(?:the\s+)?derivative\s+of|find\s+the\s+derivative\s+of|differentiate|derive|derivative\s+of|d\/dx|what\s+is\s+(?:the\s+)?integral\s+of|integrate|find\s+(?:the\s+)?integral\s+of|find\s+the\s+antiderivative\s+of|antiderivative\s+of|integral\s+of|calculate|evaluate|compute)\s*/i,"");
+ expression=expression.replace(/^(?:f\s*\(\s*x\s*\)|y)\s*=\s*/i,"").replace(/\s+with\s+respect\s+to\s+x\s*$/i,"").replace(/\s+d[xy]\s*$/i,"").replace(/[?]+$/,"").trim();
  return expression;
 }
 function fractionGcdV6(a,b){
@@ -2567,6 +2567,17 @@ function fractionArithmeticV6(q){
   (op==="+"||op==="-"?"Use a common denominator, then "+(op==="+"?"add":"subtract")+" the numerators.":op==="*"?"Multiply numerators and denominators.":"Multiply by the reciprocal of the second fraction.")+
   "\n\nAnswer: "+fractionTextV6(n,den)+" = "+fmt(n/den)+".";
 }
+
+function equationPolynomialCoefficientsV6(left,right){
+ const expression="("+left+")-("+right+")";
+ const f=x=>mathValueV6(expression,{x});
+ const fm=f(-1),f0=f(0),f1=f(1),f2=f(2);
+ if([fm,f0,f1,f2].some(v=>v===null))return null;
+ const a=(f1+fm-2*f0)/2,b=(f1-fm)/2,c=f0,expected=4*a+2*b+c;
+ if(Math.abs(f2-expected)>1e-7*Math.max(1,Math.abs(f2),Math.abs(expected)))return null;
+ return {a,b,c};
+}
+
 function linearCoefficientsV6(expression){
  let source=String(expression||"").replace(/\s+/g,"").replace(/\*/g,"").replace(/−/g,"-").replace(/-/g,"+-").replace(/^\+/,"");
  if(!source)return null;
@@ -2585,8 +2596,10 @@ function solveLinearEquationV6(raw){
  if(!/\b(solve|find\s+x|solve\s+for\s+x)\b/i.test(q)||!q.includes("="))return null;
  const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+x)\b\s*[:：]?\s*/i,"").replace(/[?.!]+$/,"").trim();
  const sides=equation.split("=");if(sides.length!==2)return null;
- const L=linearCoefficientsV6(sides[0]),R=linearCoefficientsV6(sides[1]);if(!L||!R)return null;
- const coefficient=L.a-R.a,constant=R.b-L.b;
+ const L=linearCoefficientsV6(sides[0]),R=linearCoefficientsV6(sides[1]);
+ let coefficient,constant;
+ if(L&&R){coefficient=L.a-R.a;constant=R.b-L.b;}
+ else{const sampled=equationPolynomialCoefficientsV6(sides[0],sides[1]);if(!sampled||Math.abs(sampled.a)>1e-10)return null;coefficient=sampled.b;constant=-sampled.c;}
  if(Math.abs(coefficient)<1e-12){
   return Math.abs(constant)<1e-12?"Both sides are equivalent, so every real value of x is a solution.":"There is no solution: the variable terms cancel, leaving a false statement.";
  }
@@ -2609,9 +2622,10 @@ function solveQuadraticEquationV6(raw){
  if(!/\b(solve|find\s+roots?|factor)\b/i.test(q)||!q.includes("="))return null;
  const equation=q.replace(/^.*?\b(?:solve(?:\s+for\s+x)?|find\s+roots?|factor)\b\s*[:：]?\s*/i,"").replace(/[?.!]+$/,"").trim();
  const sides=equation.split("=");if(sides.length!==2)return null;
- const L=polynomialCoefficientsV6(sides[0]),R=polynomialCoefficientsV6(sides[1]);if(!L||!R)return null;
- const c=[L[0]-R[0],L[1]-R[1],L[2]-R[2]];
- const [C,B,A]=c;
+ const L=polynomialCoefficientsV6(sides[0]),R=polynomialCoefficientsV6(sides[1]);
+ let A,B,C;
+ if(L&&R){C=L[0]-R[0];B=L[1]-R[1];A=L[2]-R[2];}
+ else{const sampled=equationPolynomialCoefficientsV6(sides[0],sides[1]);if(!sampled||Math.abs(sampled.a)<1e-10)return null;A=sampled.a;B=sampled.b;C=sampled.c;}
  if(Math.abs(A)<1e-12)return null;
  const D=B*B-4*A*C;
  if(D<0){
