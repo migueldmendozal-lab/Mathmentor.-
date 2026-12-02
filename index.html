@@ -4896,7 +4896,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
     const rows=KB[prediction.subject]||[];
     const entry=rows.find(row=>row&&row[1]===prediction.title);
     if(entry){
-     return prediction.subject+" · neural topic match: "+prediction.title+"\\n\\nCore concept\\n"+(entry[2]||"")+"\\n\\nHow to apply it\\n"+(entry[3]||"Identify the given information, choose the relevant method, and check each step.")+"\\n\\nCommon misunderstanding\\n"+(entry[4]||"Check the assumptions and the meaning of each term.")+"\\n\\nWorked example\\n"+(entry[5]||"Start with a simple example and verify the result against the definition.")+"\\n\\nNeural routing confidence: "+(prediction.confidence*100).toFixed(1)+"%. This score describes topic matching, not answer correctness.";
+     return prediction.subject+" · neural topic match: "+prediction.title+"\n\nCore concept\n"+(entry[2]||"")+"\n\nHow to apply it\n"+(entry[3]||"Identify the given information, choose the relevant method, and check each step.")+"\n\nCommon misunderstanding\n"+(entry[4]||"Check the assumptions and the meaning of each term.")+"\n\nWorked example\n"+(entry[5]||"Start with a simple example and verify the result against the definition.")+"\n\nNeural routing confidence: "+(prediction.confidence*100).toFixed(1)+"%. This score describes topic matching, not answer correctness.";
     }
    }
    return originalTutor.apply(this,arguments);
