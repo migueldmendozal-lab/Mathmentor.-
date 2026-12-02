@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
 <meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor 3.2 — Your Math Learning Studio</title>
+<title>MathMentor 4.0 — Adaptive Math Learning Studio</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -966,7 +966,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <body>
 <header class="app-header">
  <div class="brand-lockup">
-  <div class="logo">Math<span>Mentor</span><small class="brand-version">3.2</small></div>
+  <div class="logo">Math<span>Mentor</span><small class="brand-version">4.0</small></div>
   <span class="brand-caption">A smarter way to learn</span>
  </div>
  <nav class="main-nav" aria-label="Main navigation">
@@ -1100,7 +1100,7 @@ body.light .tutor-history-panel{background:linear-gradient(155deg,#fff,#f6faff);
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
 <div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Ready. Built-in keyword-based math engine — no AI model or download.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><p class="tutor-privacy-note">Rule-based math engine with built-in topics, formulas, and calculations. No AI model, API key, or model download.</p>
 <div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">DeepMath uses built-in mathematical rules, not a generative AI model. Check important calculations and include the exact problem for the clearest help.</p>
+<p class="tutor-footnote">DeepMath 4.0 adapts explanations to your follow-up questions, preferred detail, and recent math topics. It runs on built-in math rules (not a generative AI model), so verify important calculations.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -2115,14 +2115,14 @@ renderTutorConversationListV32();
 </script>
 
 <script>
-/* DeepMath deterministic keyword-based mathematics engine.
-   No language model, AI API, inference server, or model download. */
+/* DeepMath 4.0 adaptive rule-based mathematics engine.
+   Learns local explanation preferences and uses conversation context. No language model or API. */
 (function(){
 "use strict";
 const statusBox=document.getElementById("deepMathStatus");
 const statusText=document.getElementById("deepMathStatusText");
 const statusButton=document.getElementById("loadDeepMath");
-if(statusText)statusText.textContent="Ready. DeepMath uses built-in math rules and calculations. No model download needed.";
+if(statusText)statusText.textContent="Ready. DeepMath 4.0 adapts explanations using this chat and your saved learning preferences.";
 if(statusBox)statusBox.classList.add("ready");
 if(statusButton){statusButton.textContent="Ready";statusButton.disabled=true;statusButton.setAttribute("aria-label","DeepMath is ready");}
 
@@ -2229,6 +2229,52 @@ function explain(q){
  if(/why|how|explain|teach|what is|define|formula/.test(t))return "I want to make sure I explain the right idea. Could you include the exact math topic, formula, or problem? For example: 'Explain the chain rule with an example' or 'What is the Pythagorean theorem?'.\n\nI use a built-in rule and formula library rather than a generative AI model, so I won't invent an answer when I don't recognize a topic.";
  return "I couldn't confidently match that to a built-in math rule yet. Try writing the exact equation or naming the topic (for example, 'solve 2x+7=19', 'explain probability', or 'differentiate x^3').\n\nDeepMath is keyword-based, not a generative AI model, so it may not understand every wording or advanced proof.";
 }
+function loadLearnerProfile(){
+ try{return JSON.parse(localStorage.getItem("mm_deepmath_learner_v4")||"{}")}catch(e){return {}}
+}
+function saveLearnerProfile(profile){
+ try{localStorage.setItem("mm_deepmath_learner_v4",JSON.stringify(profile))}catch(e){}
+}
+function updateLearnerProfile(question){
+ const p=loadLearnerProfile(),q=cleanText(question);
+ p.questions=(p.questions||0)+1;
+ p.lastTopic=(findTopic(q)||{}).name||p.lastTopic||"";
+ p.lastSeen=Date.now();
+ if(/simple|simpler|easy|beginner|like i'm new|explain like/.test(q))p.level="beginner";
+ if(/advanced|harder|challenge|more rigorous|technical/.test(q))p.level="advanced";
+ if(/step by step|show every step|in detail|more detail/.test(q))p.detail="detailed";
+ if(/short|brief|quick answer|just answer/.test(q))p.detail="concise";
+ if(/example|another example/.test(q))p.examples=true;
+ saveLearnerProfile(p);return p;
+}
+function recentUserQuestions(history){
+ return (Array.isArray(history)?history:[]).filter(m=>m&&m.role==="user").map(m=>String(m.content||"")).slice(-8);
+}
+function adaptiveExplain(question,history){
+ const q=cleanText(question),all=recentUserQuestions(history),prior=all.length>1?all[all.length-2]:"";
+ const profile=updateLearnerProfile(question);
+ const followup=/^(why|how so|explain that|what do you mean|i don't get it|i dont get it|again|continue|more|more detail|simpler|make it easier|give an example|another example|show steps|step by step|quiz me|practice me|harder|next one)[.!? ]*$/.test(q);
+ const priorTopic=findTopic(prior)|| (profile.lastTopic?topics.find(t=>t.name===profile.lastTopic):null);
+ if(followup&&priorTopic){
+  const simple=/simpler|easier|i don't get|i dont get|make it easy/.test(q)||profile.level==="beginner";
+  const detailed=/why|how so|more detail|step by step|continue/.test(q)||profile.detail==="detailed";
+  if(/quiz me|practice me|next one/.test(q))return "Let's practise "+priorTopic.name+".\n\n"+practiceFor(priorTopic.name)+"\n\nTry it first, then send your working and I'll check it.";
+  if(/example/.test(q))return priorTopic.name+" — another way to see it:\n\n"+priorTopic.example+"\n\nNow try changing the numbers and following the same method.";
+  if(simple)return "Let's make "+priorTopic.name+" easier.\n\n"+priorTopic.body+"\n\nIn simple terms: focus on the main rule first, then copy the worked example one step at a time.\n\n"+priorTopic.example;
+  if(detailed)return priorTopic.name+" — let's go deeper.\n\n"+priorTopic.body+"\n\nWorked example:\n"+priorTopic.example+"\n\nMethod: identify what is given, choose the matching rule, substitute carefully, simplify one step at a time, then check the result.";
+  return explain("explain "+priorTopic.name);
+ }
+ let answer=explain(question);
+ const topic=findTopic(q);
+ if(topic){
+  if(profile.level==="beginner"&&!/simple|beginner|easy/.test(q)){
+   answer=topic.name+" (beginner-friendly)\n\n"+topic.body+"\n\nThink of it this way: learn what each symbol means, then use the example as a template.\n\n"+topic.example;
+  }else if(profile.detail==="detailed"&&!/short|brief/.test(q)){
+   answer+="\n\nHow to approach similar questions:\n1. Write down what is known and what you need to find.\n2. Choose the matching rule or formula.\n3. Substitute values carefully.\n4. Simplify and check your answer.";
+  }
+ }
+ return answer;
+}
 function practiceFor(name){
  const p={
  "Fractions":"Simplify 18/24.",
@@ -2255,9 +2301,9 @@ window.sendTutorMessage=async function(){
  appendTutorMessage("user",question);tutorSaveHistoryV32();
  document.getElementById("tutorPrompts")?.classList.add("hidden");
  input.value="";updateTutorCounterV32();button.disabled=true;button.textContent="Working…";
- const thinking=appendTutorMessage("assistant","DeepMath is checking its math rules…");
+ const thinking=appendTutorMessage("assistant","DeepMath is adapting to your question and chat…");
  try{
-  const answer=explain(question);
+  const answer=adaptiveExplain(question,tutorHistory);
   thinking.remove();
   const replyTime=new Date().toISOString();
   currentTutorConversationV32.messages.push({role:"assistant",content:answer,createdAt:replyTime,hasImage:false});
