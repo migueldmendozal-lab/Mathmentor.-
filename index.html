@@ -1231,6 +1231,7 @@ const curriculum = [
 ["Combinatorics","Counting, arrangements and combinations."],
 ["Mathematical Logic","Formal logic and mathematical structures."],
 ["Vector Calculus","Vector fields, divergence and curl."],
+["Physics","Mechanics, waves, thermodynamics, electricity, optics and modern physics."],
 ["Tensor Calculus","Tensors and coordinate transformations."],
 ["Functional Analysis","Function spaces and linear operators."],
 ["Advanced Mathematics","Connections between higher mathematical subjects."]
@@ -1266,6 +1267,7 @@ let currentCourse=0,currentTopic="",currentMode="explain";
 let score=0,expected=0;
 
 function topicsFor(course){
+ if(course==="Physics")return topics.filter(t=>t.name==="Physics overview"||t.name!=="Physics overview"&&t.body&&/Subtopics:/.test(t.body)).map(t=>t.name);
  return topicTemplates[course] || defaultTopics;
 }
 
@@ -1355,6 +1357,8 @@ function setMode(mode,button){
 function renderLesson(){
  const course=curriculum[currentCourse][0],topic=currentTopic;
  const content=document.getElementById("lessonContent");
+ const physicsData=course==="Physics"?topics.find(t=>t.name===topic):null;
+ const safeHtml=value=>String(value||"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const data={
  explain:`<h2>Understanding ${topic}</h2>
  <p>${topic} is an important part of ${course}. Begin by understanding its definitions, properties, and how it connects to other mathematical ideas.</p>
@@ -1374,6 +1378,13 @@ function renderLesson(){
  <ul><li>Can you define ${topic}?</li><li>Can you identify when it applies?</li><li>Can you explain the underlying mathematical reasoning?</li><li>Can you solve an unfamiliar problem using it?</li></ul>
  <p>Mark this topic complete once you have genuinely understood it.</p>`
  };
+ if(physicsData){
+  const body=safeHtml(physicsData.body),example=safeHtml(physicsData.example),name=safeHtml(topic);
+  data.explain=`<h2>${name}</h2><p>${body}</p><h3>Worked example</h3><p>${example}</p><h3>How to solve questions on this topic</h3><ol><li>Read the question and list the known quantities.</li><li>Identify what the question asks you to find.</li><li>Choose a relevant law, principle, or formula.</li><li>Convert values into consistent SI units.</li><li>Substitute carefully, calculate, and include the correct unit.</li><li>Check whether the answer is reasonable.</li></ol>`;
+  data.worked=`<h2>Worked example: ${name}</h2><p>${example}</p><h3>Method</h3><ol><li>Write down the information given in the problem.</li><li>Identify the unknown quantity.</li><li>Choose the formula or physical principle that connects them.</li><li>Substitute the values and show each step.</li><li>Write the final answer with units and check it.</li></ol><p><b>Topic notes:</b> ${body}</p>`;
+  data.practice=`<h2>Practice: ${name}</h2><p>${body}</p><p>Try making a question using one of the subtopics above. Identify the known values, unknown value, and the principle you would use. You can also ask DeepMath a specific question about this topic.</p><button class="primary" onclick="showTutor()">Ask DeepMath</button>`;
+  data.review=`<h2>Review: ${name}</h2><p>${body}</p><ul><li>Can you explain the main idea in your own words?</li><li>Can you identify the relevant formula or principle?</li><li>Can you state the units of the quantities?</li><li>Can you work through the example without looking?</li></ul>`;
+ }
  content.innerHTML=data[currentMode];
 }
 function markComplete(){
