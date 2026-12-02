@@ -1271,7 +1271,7 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 </section>
 </main>
 
-<footer><span class="footer-brand">MathMentor <b>DeepMath v5</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
+<footer><span class="footer-brand">MathMentor <b>1M Learning Engine</b></span><span>Learn at your own pace · Built for curious minds</span><a href="#catalog" onclick="showCourses();return false">Explore courses ↑</a></footer>
 
 <script>
 const curriculum = [
@@ -4395,7 +4395,7 @@ for(const [subject,entries] of Object.entries(MM_1M_KNOWLEDGE)){
 
 const subjectCount=Object.keys(KB).length;
 const patternCount=Object.values(KB).reduce((n,rows)=>n+(Array.isArray(rows)?rows.length:0),0);
-window.mmDeepMathLocalEngineV6={version:"6.0",subjects:subjectCount,knowledgePatterns:patternCount,mode:"local-curated-adaptive",apiRequired:false};
+window.mmDeepMathLocalEngineV6={version:"1M",subjects:subjectCount,knowledgePatterns:patternCount,mode:"local-curated-adaptive",apiRequired:false};
 window.mmDeepMathLocalEngineV6.subjectNames=Object.keys(KB);
 window.mmDeepMathLocalEngineV6.hasKnowledge=(subject,question)=>!!bestEntry(subject,question);
 window.mmDeepMathLocalEngineV6.getKnowledge=(subject,question)=>{
@@ -4414,7 +4414,7 @@ window.mmDeepMathLocalEngineV6.resolveSubject=question=>{
  return winner?{subject:winner,score}:null;
 };
 const status=document.getElementById("deepMathStatusText");
-if(status)status.textContent="DeepMath Local Engine v6.0 ready · "+subjectCount+" subject libraries · "+patternCount+" topic patterns · adaptive explanations on this device.";
+if(status)status.textContent="MathMentor 1M local engine ready · "+subjectCount+" subject libraries · "+patternCount+" topic patterns · adaptive explanations on this device.";
 const box=document.getElementById("deepMathStatus");if(box)box.classList.add("ready");
 const load=document.getElementById("loadDeepMath");
 if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("aria-label","Local teaching engine is ready");}
