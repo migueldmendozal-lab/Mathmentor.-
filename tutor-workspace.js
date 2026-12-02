@@ -97,6 +97,8 @@ function renderTutorConversationListV32(){
   list.append(empty);return;
  }
  tutorConversationsV32.forEach(conversation=>{
+  const row=document.createElement("div");
+  row.className="tutor-history-row";
   const button=document.createElement("button");
   button.type="button";
   button.className="tutor-history-item"+(currentTutorConversationV32?.id===conversation.id?" active":"");
@@ -114,12 +116,9 @@ function renderTutorConversationListV32(){
   remove.textContent="×";
   remove.setAttribute("aria-label","Delete conversation: "+(conversation.title||"Math conversation"));
   remove.title="Delete conversation";
-  remove.addEventListener("click",event=>{
-   event.stopPropagation();
-   deleteTutorConversationV32(conversation.id);
-  });
-  button.append(remove);
-  list.append(button);
+  remove.addEventListener("click",()=>deleteTutorConversationV32(conversation.id));
+  row.append(button,remove);
+  list.append(row);
  });
 }
 function renderTutorConversationV32(){
