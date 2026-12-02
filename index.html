@@ -3012,5 +3012,136 @@ body:not(.light) .course,body:not(.light) .hub-card,body:not(.light) .stat{borde
 }
 </style>
 
+
+<style id="mathmentor-interface-refresh-52">
+/* v5.2 — clearer hierarchy, calmer surfaces, and a more usable study workspace */
+:root{
+ --mm-content:1320px;
+ --mm-line:rgba(130,155,190,.16);
+ --mm-card-radius:22px;
+ --mm-soft-shadow:0 10px 32px rgba(18,38,68,.07);
+ --mm-focus:0 0 0 4px rgba(48,132,225,.13);
+}
+html{scroll-padding-top:112px}
+main{max-width:var(--mm-content)}
+.app-header{min-height:72px}
+.brand-lockup{gap:10px}
+.main-nav{gap:4px}
+.nav-link{font-size:12.5px;padding:10px 12px}
+.header-tools{gap:8px}
+.hero{min-height:330px;gap:clamp(20px,4vw,54px)}
+.hero-copy{max-width:690px}
+.hero h1{font-size:clamp(36px,5.3vw,62px);line-height:1.04}
+.hero p{font-size:15px;line-height:1.8}
+.hero .actions{gap:9px}
+.hero .actions button{min-height:45px}
+.stats{gap:14px;margin:18px 0}
+.stat{min-height:94px;display:flex;align-items:center;gap:14px}
+.stat-mark{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:rgba(70,140,220,.09);font-size:18px}
+.stat-copy{min-width:0}
+.stat strong{font-size:27px;line-height:1.15;letter-spacing:-.04em}
+.stat small{display:block;margin-top:4px;font-size:12px}
+.hub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hub-card{border-radius:var(--mm-card-radius);padding:21px;min-width:0}
+.hub-card h3{letter-spacing:-.025em}
+.path-next{margin-top:14px}
+.path-next span{font-size:13px;line-height:1.45}
+.section-head{margin:42px 0 18px;align-items:end}
+.section-title h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.04em}
+.section-title p{margin:7px 0 0;font-size:13px}
+.search-wrap{min-width:min(100%,330px)}
+.search{width:100%;min-height:48px}
+.courses{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:15px}
+.course{min-height:190px;padding:20px;border-radius:20px}
+.course h3{font-size:17px;letter-spacing:-.025em;line-height:1.35}
+.course p{line-height:1.6}
+.course .number{letter-spacing:.07em;text-transform:uppercase}
+.panel{border-radius:22px;padding:clamp(19px,3vw,30px)}
+#coursePage>.panel,#lessonPage>.panel,#practicePage>.panel,
+#calculatorPage>.panel,#quizPage>.panel,#accountPage>.panel{margin-top:16px}
+#courseTitle,#lessonTitle,#practicePage h1,#calculatorPage h1,#quizPage h1{letter-spacing:-.045em;line-height:1.12}
+.topic-list{gap:9px}
+.topic{padding:16px 18px;border-radius:14px}
+.topic span{line-height:1.5}
+.modes{gap:9px}
+.mode{min-height:48px;font-weight:650}
+.lesson-ai-box{border-radius:16px;padding:19px}
+.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tool-grid>.hub-card{padding:22px}
+.calc-grid{gap:9px}
+.calc-grid button{min-height:48px;border-radius:12px}
+#graphCanvas{height:340px}
+.quiz-option{padding:15px 17px;border-radius:13px;line-height:1.5}
+.tutor-workspace{gap:18px}
+.tutor-history-panel{border-radius:20px}
+.tutor-main-panel{border-radius:22px}
+.tutor-heading h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.045em}
+.tutor-heading>div:first-child>p{max-width:62ch;line-height:1.7}
+.tutor-chat{padding:22px 8px}
+.tutor-bubble{border-radius:17px;padding:15px 17px}
+.tutor-compose-wrap{border:1px solid var(--mm-line);border-radius:17px;padding:12px;background:rgba(120,145,180,.035)}
+.tutor-compose-wrap textarea{width:100%;min-height:70px;border:0!important;box-shadow:none!important;background:transparent!important;padding:8px 9px}
+.tutor-compose-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 5px 2px}
+.tutor-send-button{min-height:42px}
+#deepMathStatus{border-radius:12px;padding:11px 13px}
+footer{padding-top:36px;padding-bottom:34px}
+button,.course,.hub-card,.stat,.panel,.topic,.mode,.quiz-option{ -webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px;box-shadow:var(--mm-focus)}
+body.light .stat-mark{background:#edf4fc;color:#367bb9}
+body.light .hub-card{background:#fff}
+body.light .tutor-compose-wrap{background:#f8fafc;border-color:#e8edf3}
+body.light .tutor-compose-wrap textarea{background:transparent!important}
+body.light .tutor-send-button{color:#fff}
+body.light .section-head{border-bottom:1px solid rgba(40,65,95,.07);padding-bottom:16px}
+body.light .topic:hover{background:#fbfdff}
+body:not(.light) .tutor-compose-wrap{background:rgba(7,18,37,.3);border-color:rgba(130,155,190,.18)}
+@media(max-width:980px){
+ .hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hub-grid>.hub-card:first-child{grid-column:1/-1}
+ .hero{grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr)}
+}
+@media(max-width:720px){
+ main{padding-left:16px;padding-right:16px}
+ .hero{grid-template-columns:1fr;min-height:0;padding:28px 23px}
+ .hero-visual{min-height:210px;max-width:420px;width:100%;margin:0 auto}
+ .hero h1{font-size:clamp(34px,9vw,48px)}
+ .hero p{font-size:14px}
+ .stats{gap:8px}
+ .stat{padding:12px;gap:9px;min-height:82px}
+ .stat-mark{width:32px;height:32px;flex-basis:32px;border-radius:10px;font-size:15px}
+ .stat strong{font-size:21px}
+ .stat small{font-size:10px;line-height:1.3}
+ .hub-grid{grid-template-columns:1fr}
+ .hub-grid>.hub-card:first-child{grid-column:auto}
+ .hub-card{padding:18px}
+ .section-head{align-items:stretch;margin-top:34px}
+ .search-wrap{width:100%;min-width:0}
+ .courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .course{min-height:176px;padding:15px}
+ .course h3{font-size:15px}
+ .course p{font-size:12px}
+ .tool-grid{grid-template-columns:1fr}
+ .panel{padding:18px}
+ .tutor-workspace{display:block}
+ .tutor-history-panel{margin-bottom:12px}
+ .tutor-main-panel{padding:17px}
+}
+@media(max-width:430px){
+ .courses{grid-template-columns:1fr}
+ .course{min-height:0}
+ .hero .actions button{flex:1 1 100%}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stat{display:block;text-align:center}
+ .stat-mark{margin:0 auto 7px}
+ .stat strong{font-size:19px}
+ .tutor-compose-footer{justify-content:flex-end}
+ .tutor-compose-hint:first-child{margin-right:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation:none!important;transition:none!important}
+}
+</style>
+
 </body>
 </html>
