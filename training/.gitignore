@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/raw/*
+data/processed/*
+!data/raw/README.md
+!data/processed/README.md
+checkpoints/*
+logs/*
+*.bin
+*.pt
+*.pth
+*.safetensors
+tokenizer.json
