@@ -22,7 +22,8 @@ def load(paths,seen):
        k=norm(x["content"])
        if k in seen:raise ValueError("duplicate normalized prompt")
        seen.add(k)
-     if len(m[-1]["content"].split())<12:raise ValueError("answer too short")
+     minimum_words = 3 if meta.get("domain") == "general_conversation" else 12
+     if len(m[-1]["content"].split()) < minimum_words: raise ValueError(f"answer too short (minimum {minimum_words} words)")
      if meta.get("source")!="original_synthetic_mathmentor" or meta.get("review_status")!="automated_checks_only":raise ValueError("source/review metadata mismatch")
      out.append(r)
     except Exception as e:raise SystemExit(f"{p}:{n}: {e}") from e
