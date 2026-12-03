@@ -1213,8 +1213,8 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
  <div id="mm1mTestDetails" class="mm1m-test-details" aria-live="polite">Run the checks to test representative calculations and subject knowledge matching.</div>
  <p class="mm1m-honesty">The neural question router has exactly 1,000,000 trainable parameters after local training. It classifies topic intent; detailed teaching remains grounded in curated knowledge and supported solvers. It is not a general-purpose generative language model, and self-checks do not prove every answer is correct.</p>
 </div></details>
-<p class="tutor-privacy-note">Math questions can also use MathMentor's built-in solvers when the hosted model is unavailable. Hosted replies may be processed or retained by the provider, so do not send private information.</p>
-<div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Message MathMentor… Ask anything."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
+<p class="tutor-privacy-note">Math questions can also use MathMentor's built-in solvers when the hosted model is unavailable. The free hosted model can answer general questions, but it does not browse the web or read attached images yet. Hosted replies may be processed or retained by the provider, so do not send private information.</p>
+<div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask MathMentor anything — questions, writing, coding, ideas…"></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
 <p class="tutor-footnote">AI can make mistakes. Check important facts and calculations. Press Enter to send, or Shift + Enter for a new line.</p>
 </div></div></section>
 
@@ -3397,6 +3397,7 @@ function practiceFor(name){
 }
 window.deepMathComplete=async function(prompt){return explain(prompt)};
 const MM_TUTOR_PROFILES={
+ "General":{icon:"✦",focus:"general questions and everyday problem-solving",hint:"Answer the actual question directly. Use clear explanations and practical examples, and be honest when the local fallback does not know enough."},
  "Mathematics":{icon:"∑",focus:"mathematics",hint:"Use mathematical definitions, formulas, worked calculations, and proof-aware explanations."},
  "Physics":{icon:"⚛",focus:"physics",hint:"Connect physical concepts to models, quantities, SI units, equations, and dimensional checks."},
  "Chemistry":{icon:"🧪",focus:"chemistry",hint:"Organize explanations around particles, bonding, reactions, equations, moles, and energy."},
@@ -3434,7 +3435,7 @@ function detectTutorSubject(question){
   ["Mathematics",/\b(math|mathematics|algebra|calculus|derivative|integral|equation|fraction|geometry|trigonometry|matrix|theorem)\b/]
  ];
  for(const [subject,re] of patterns)if(re.test(q))return subject;
- return "Mathematics";
+ return "General";
 }
 function tutorTopicFor(subject,question){
  const q=cleanText(question),names=subject==="Physics"?(window.mmPhysicsTopics||[]).map(x=>x.name):(topicTemplates[subject]||[]);
@@ -3518,7 +3519,7 @@ function subjectKnowledgeAnswerV5(subject,question){
 
 function explainWithBuiltInTutor(question,history){
  const chosen=selectedTutorSubject(),subject=chosen==="auto"?detectTutorSubject(question):chosen;
- const profile=MM_TUTOR_PROFILES[subject]||MM_TUTOR_PROFILES.Mathematics;
+ const profile=MM_TUTOR_PROFILES[subject]||MM_TUTOR_PROFILES.General;
  const topic=tutorTopicFor(subject,question);
  const base=adaptiveExplain(question,history);
  const specialistKnowledge=subjectKnowledgeAnswerV5(subject,question);
