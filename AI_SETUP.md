@@ -1,28 +1,45 @@
 # MathMentor Local AI Setup
 
-MathMentor is now local-first. It does not use Vercel AI Gateway or require an AI API key.
+MathMentor is designed to be local-first. It does not require a paid AI API key.
+
+## How answers are produced
+
+The chat answer path checks several on-device systems before asking the generative model to respond:
+
+1. Natural conversation handling for common greetings, thanks, introductions, and capability questions.
+2. Existing built-in mathematics and physics solvers for supported calculations and explanations.
+3. Curated subject knowledge libraries already bundled with MathMentor, including structured concepts, application methods, misconceptions, and worked examples.
+4. The on-device language model for questions that are not covered by a direct local rule or curated entry.
+
+The knowledge routing is a deterministic retrieval layer. It is not additional neural-network training and it cannot guarantee an answer for every possible question. The generative model is still small, so complex reasoning and specialist answers need testing and may be incorrect.
 
 ## On-device language model
 
 - Runtime: Transformers.js with ONNX Runtime WebAssembly.
 - Model: `onnx-community/SmolLM2-135M-Instruct-ONNX`.
 - Quantization: 4-bit (q4), approximately 181 MB for the main model file.
-- The first load needs an internet connection to download the model and runtime. The browser cache is used when supported.
-- After the model is downloaded and cached, text generation runs in the browser on the device. Chat prompts are not sent to an AI provider.
+- The first load needs an internet connection to download the model and runtime.
+- Browser caching is enabled when supported. After the files are cached, text generation runs in the browser on the device.
 - CPU/WASM mode is selected for compatibility. Older or low-memory phones may be slow or may not have enough memory to load the model.
+- Prompts and conversation messages are not sent to an AI provider by this local chat path.
 
 ## Backend
 
 The Vercel API contains stateless application tools only:
 
 - `GET /api/health` reports the local-first app/backend configuration.
-- `POST /api/math` evaluates basic arithmetic expressions with a safe parser (no eval).
-- `POST /api/chat` is disabled and returns HTTP 410 so older clients cannot silently call the former cloud AI gateway.
+- `POST /api/math` evaluates basic arithmetic expressions with a safe parser (no `eval`).
+- `POST /api/chat` is disabled and returns HTTP 410 so older clients cannot silently call a former cloud AI endpoint.
 
-The math and health endpoints are hosted serverless endpoints, so those tools need an internet connection while using the deployed site. The language model itself runs in the browser.
+The maths and health endpoints are hosted serverless endpoints and need an internet connection while using the deployed site. The language model and curated local answer routing run in the browser.
 
-## Limitations
+## Current limitations
 
-The 135M-parameter model is small and will not match ChatGPT. It may make mistakes, especially on complex reasoning. MathMentor's built-in solvers should be preferred for supported calculations. The local model does not browse the web or interpret worksheet photos yet.
+- The current language model has 135 million parameters and will not match ChatGPT or a larger specialist model.
+- Subject libraries are curated and pattern-based. They cover many topics but are not an exhaustive encyclopedia of every discipline or question.
+- Advanced and research-level answers can be incomplete or wrong. Check important results against reliable textbooks, papers, or qualified professionals.
+- This local chat path does not currently browse the web or provide live facts.
+- Worksheet-photo understanding is not connected to the local language model yet; the chat should ask the user to type or describe the problem.
+- A reminder stored locally can appear in the app, but dependable notifications while the browser is closed require additional platform support and must not be promised until tested.
 
-No API key, payment method, or paid AI service is required.
+No paid AI service or API key is required for the local language-model path. The initial model download uses internet data and device storage.
