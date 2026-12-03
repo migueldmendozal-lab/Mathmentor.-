@@ -4531,11 +4531,28 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   try{
    await new Promise(resolve=>setTimeout(resolve,0));
    let answer="";
+   let cloudUsed=false;
    try{
-    if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
-    if(!answer&&typeof window.explain==="function")answer=window.explain(question);
-   }catch(engineError){
-    answer="I hit a problem while processing that question. Try writing the exact equation or concept in a shorter form.\n\nTechnical detail: "+String(engineError?.message||engineError);
+    const cloudResponse=await fetch("/api/chat",{
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({messages:[...previous,{role:"user",content:question}]})
+    });
+    if(cloudResponse.ok){
+     const cloudData=await cloudResponse.json();
+     answer=String(cloudData.answer||"").trim();
+     cloudUsed=!!answer;
+    }
+   }catch(cloudError){
+    // The local tutor remains available when cloud AI is not configured or reachable.
+   }
+   if(!answer){
+    try{
+     if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
+     if(!answer&&typeof window.explain==="function")answer=window.explain(question);
+    }catch(engineError){
+     answer="I hit a problem while processing that question. Try writing the equation or topic more clearly.\\n\\nTechnical detail: "+String(engineError?.message||engineError);
+    }
    }
    answer=String(answer||"").trim();
    if(!answer)answer="I couldn't generate a reliable local explanation for that wording. Try giving the exact problem, naming the topic, or adding the values and units. The local engine only answers patterns and methods it recognizes.";
@@ -4548,7 +4565,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
-   statusV1("DeepMath 1M · "+subject+" specialist · answer generated with the local knowledge and solver libraries.");
+   statusV1(cloudUsed?"MathMentor · cloud AI answer generated.":"MathMentor · local knowledge and solver libraries used.");
   }catch(error){
    statusV1("The local tutor encountered an error. Try a shorter question or refresh the page.");
   }finally{
