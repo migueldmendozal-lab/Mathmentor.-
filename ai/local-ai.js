@@ -428,8 +428,8 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
     taxonomy.fields.filter(isPreferredField).map(field => field.name)
   );
 
-  const candidates = getTaxonomyRetrievalCandidates(taxonomy);
-  for (const candidate of candidates) {
+  const taxonomyCandidates = getTaxonomyRetrievalCandidates(taxonomy);
+  for (const candidate of taxonomyCandidates) {
     const scored = scoreRetrievalTerm(normalizedQuestion, questionTokens, candidate);
     if (!scored) continue;
     const preferredBoost = preferredFieldNames.has(candidate.field) ? 1000 : 0;
