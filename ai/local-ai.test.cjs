@@ -469,7 +469,7 @@ test("a paraphrased topic can retrieve its canonical curated lesson locally", as
 
   assert.match(answer, /Cell division/);
   assert.match(answer, /Cell division produces new cells/);
-  assert.match(answer, /Local knowledge match: Biology \\/ Cell division/);
+  assert.ok(answer.includes("Local knowledge match: Biology / Cell division"));
   assert.ok(requested.includes("Biology:Cell division"));
   assert.equal(api.isReady(), false);
   assert.ok(window.mmDeepMathLocalEngineV6);
