@@ -163,3 +163,50 @@ test("subject catalog returns the complete structured hierarchy", async () => {
   ));
   assert.ok(catalog.every((field) => Array.isArray(field.topics) && Array.isArray(field.topicDetails)));
 });
+
+
+test("main page scripts parse and the chat is wired to the local module", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.ok(inlineScripts.length >= 10, "Expected the main page's inline script blocks");
+
+  inlineScripts.forEach((match, index) => {
+    assert.doesNotThrow(
+      () => new vm.Script(match[1], { filename: "index.html:inline-script-" + index }),
+      "Inline script " + index + " should parse"
+    );
+  });
+
+  assert.match(html, /<script\s+type="module"\s+src="\/ai\/local-ai\.js"><\/script>/);
+  assert.match(html, /window\.sendTutorMessage\s*=\s*async function/);
+  assert.match(html, /window\.MathMentorLocalAI\.generate/);
+  assert.match(html, /id="mmLoadLocalAI"/);
+});
+
+function invokeHandler(relativePath, method) {
+  const handlerModule = { exports: null };
+  const source = fs.readFileSync(path.join(root, relativePath), "utf8");
+  vm.runInNewContext(source, { module: handlerModule, URL, JSON }, { filename: relativePath });
+  const result = { statusCode: 200, headers: {}, body: "" };
+  const response = {
+    setHeader(name, value) { result.headers[name.toLowerCase()] = value; },
+    end(body) { result.body = String(body || ""); }
+  };
+  handlerModule.exports({ method, headers: {} }, response);
+  return result;
+}
+
+test("legacy cloud chat endpoint remains disabled", () => {
+  const result = invokeHandler("api/chat.js", "POST");
+  assert.equal(result.statusCode, 410);
+  assert.equal(JSON.parse(result.body).mode, "local-first");
+});
+
+test("health endpoint reports the local-first architecture honestly", () => {
+  const result = invokeHandler("api/health.js", "GET");
+  assert.equal(result.statusCode, 200);
+  const health = JSON.parse(result.body);
+  assert.equal(health.ok, true);
+  assert.equal(health.ai, "browser-local");
+  assert.equal(health.externalAiProvider, false);
+});
