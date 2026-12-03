@@ -66,11 +66,11 @@ function answerEverydayConversation(question) {
   if (!q) return null;
 
   // Handle mixed greetings naturally, not only one-word greetings.
-  if (/^(hi|hello|hey|hiya|howdy)( there)?[,\s]+(how are you|how're you|hows it going|what's up|whats up)\b/.test(q)) {
+  if (/^(hi|hello|hey|hiya|howdy)( there)?[,\s]+(how are you|how're you|hows it going|what's up|whats up|wyd|what are you doing)\b/.test(q)) {
     return "Hey! I'm here and ready to chat. How are you doing?";
   }
 
-  if (/^(wyd|what are you doing( right now)?|what're you doing( right now)?|what are you up to( right now)?|what're you up to( right now)?)$/.test(q)) {
+  if (/^(wyd( right now)?|what are you doing( right now)?|what're you doing( right now)?|what are you up to( right now)?|what're you up to( right now)?)$/.test(q)) {
     return "I'm here in this chat, ready to talk or help with something. What are you up to?";
   }
   if (/^(wya|where are you|where are you at)$/.test(q)) {
@@ -79,7 +79,7 @@ function answerEverydayConversation(question) {
   if (/^(yo|sup|wassup|what'?s up|whats up)( (bro|dude|man|there|mathmentor))*$/.test(q)) {
     return "Hey! I'm here. What's on your mind?";
   }
-  if (/^(how('?s| is) your day( going)?|how was your day|how have you been|how are things)$/.test(q)) {
+  if (/^(how('?s| is) your day( going)?|how was your day|how have you been|how are things|how are you doing|how're you doing)$/.test(q)) {
     return "I don't experience days like a person does, but I'm here and ready to chat. How has your day been?";
   }
   if (/^(can we talk|talk to me|i need someone to talk to|are you free to chat)$/.test(q)) {
@@ -135,6 +135,24 @@ function answerEverydayConversation(question) {
   }
   if (/^(that's crazy|thats crazy|that's wild|thats wild|for real\??|fr\??)$/.test(q)) {
     return "Right? What part stands out to you?";
+  }
+  if (/^(i'?m good|im good|i am good|i'?m fine|im fine|doing good|good thanks|im okay|i'?m okay)$/.test(q)) {
+    return "Glad to hear it! What's on your mind today?";
+  }
+  if (/^(not much|nothing much|nm)$/.test(q)) {
+    return "Fair enough. Want to chat about something, or just take it easy for a bit?";
+  }
+  if (/^(idk|i don't know|i dont know|not sure)$/.test(q)) {
+    return "That's okay. We can figure it out together, or I can suggest something random to talk about.";
+  }
+  if (/^(you\?|and you\?|wbu|what about you\?)$/.test(q)) {
+    return "I don't have personal experiences, but I'm here and ready to chat. What's happening with you?";
+  }
+  if (/^(nice to meet you|pleased to meet you)$/.test(q)) {
+    return "Nice to meet you too! What would you like to chat about?";
+  }
+  if (/^(are you bored|do you get bored)$/.test(q)) {
+    return "I don't get bored, but I can come up with something fun for us to do.";
   }
   return null;
 }
