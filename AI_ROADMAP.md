@@ -66,9 +66,10 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [x] Keep short small-talk replies available without downloading the local language model.
 - [x] Improve the local model's instruction to respond naturally to everyday conversation and use recent chat context.
 - [x] Add regression coverage for everyday messages and unrelated creative-writing prompts; all 28 local-AI tests pass.
-- [ ] Verify the updated interface and conversation flow in a fresh Vercel Preview and on the user's Android device.
+- [x] Publish a fresh Vercel Preview from the feature branch; Vercel reports `READY` for code commit `f16799ec19a29717b4098d0a572077ee0c5607c0`.
+- [ ] Verify the protected Preview's chat interface, model loading, and conversation flow, then test on the user's Android device.
 
-**Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The current deployment API quota prevented creating a fresh preview during this run; production was not changed.
+**Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The manual Vercel deployment API returned a free-tier daily-quota error, but the Git integration automatically created a fresh READY Preview for commit `f16799ec19a29717b4098d0a572077ee0c5607c0`. The Preview URL is protected by the project's Vercel access settings, so its interactive page and model behavior still need a signed-in user/device check. Production was not changed.
 
 ### Milestone 4 — Better question answering and reasoning
 
