@@ -234,6 +234,69 @@ function answerEverydayConversation(question) {
   return null;
 }
 
+
+/* MathMentor's context-aware conversation bridge. */
+function answerContextualConversation(question, history) {
+  const q = cleanQuestion(question).toLowerCase()
+    .replace(/[’]/g, "'").replace(/[.!?,;:]+$/g, "").replace(/\s+/g, " ");
+  const prior = (Array.isArray(history) ? history : []).slice(0, -1);
+  const previousAssistant = [...prior].reverse()
+    .find(item => item && item.role === "assistant" && typeof item.content === "string");
+  const assistantText = previousAssistant ? previousAssistant.content : "";
+  const assistantAskedForHelp = /what do you need help with|what can i help you with|what would you like to (?:explore|work on|learn|talk about)|what are we working on|which subject|what's on your mind/i.test(assistantText);
+
+  const subjectMatch = q.match(/^(?:(?:on|about|for|with|it's|its|i need help with|i want help with)\s+)?(math|maths|mathematics|science|physics|chemistry|biology|english|history|geography|coding|programming|computer science|writing|school|homework)(?:\s+(?:homework|class|schoolwork|assignment))?$/i);
+  if (subjectMatch) {
+    const raw = subjectMatch[1].toLowerCase();
+    const topic = /^(math|maths|mathematics)$/.test(raw) ? "math"
+      : /^(coding|programming|computer science)$/.test(raw) ? "coding"
+      : /^(school|homework)$/.test(raw) ? "schoolwork" : raw;
+    const replies = {
+      math: "Math it is. Send the exact problem, or name the topic—fractions, algebra, geometry, calculus, anything you're studying. I'll break it down, show the steps, and check the result with you.",
+      science: "Science it is. Tell me the topic or paste the question. I'll connect the big idea to a clear example, then work through the details with you.",
+      physics: "Physics, got it. Send the question or name the concept. We'll identify the principle, choose the right model, and work through the reasoning.",
+      chemistry: "Chemistry, got it. Send the question or topic. I can help connect the symbols, reactions, and underlying ideas instead of just giving you a result.",
+      biology: "Biology, got it. Tell me the topic or paste the question. We'll connect the process to what's happening in the living system.",
+      english: "English, got it. Is it grammar, reading, literature, or writing? Send the task and I'll help you work through it.",
+      history: "History, got it. Name the event or paste the question. I'll help put the people, causes, and consequences into a clear timeline.",
+      geography: "Geography, got it. What's the place or topic? We can connect the location, environment, and human factors.",
+      coding: "Coding, then. Paste the code or describe what you're trying to build, plus any error you're seeing. We'll trace what's happening and fix it step by step.",
+      writing: "Writing it is. Tell me what you're making and who it's for—or paste a draft. I'll help shape it while keeping it sounding like you.",
+      schoolwork: "Schoolwork—got it. Which subject and what's the actual task? Paste the prompt and we'll work out the best next step."
+    };
+    if (assistantAskedForHelp || q.length <= 36 || /^(on|about|for|with)\s/.test(q)) {
+      return replies[topic] || "Got it. Tell me the exact task or question, and we'll work out the next step.";
+    }
+  }
+
+  if (/^(?:the\s+)?(first|1st|second|2nd|third|3rd|last)\s+one$|^(?:option\s*)[123]$/i.test(q)) {
+    const offeredGame = /word game/i.test(assistantText);
+    const offeredFact = /interesting fact|random fact/i.test(assistantText);
+    const offeredChat = /casual chat|just chat/i.test(assistantText);
+    if (offeredGame || offeredFact || offeredChat) {
+      const selection = /^(?:the\s+)?(?:first|1st)\s+one$|^option\s*1$/i.test(q) ? 1
+        : /^(?:the\s+)?(?:second|2nd)\s+one$|^option\s*2$/i.test(q) ? 2 : 3;
+      if (selection === 1 && offeredGame) {
+        return "Let's play word chain. My word is “planet”. Your turn: say a word that starts with the last letter, T.";
+      }
+      if (selection === 2 && offeredFact) {
+        return "Here's a strange one: a day on Venus is longer than its year. Want the astronomy behind that, or another unexpected fact?";
+      }
+      if (selection === 3 && offeredChat) {
+        return "Let's just talk. What's one thing you've been thinking about lately—big, small, or completely random?";
+      }
+    }
+  }
+
+  if (/^(yes|yeah|yep|yup|sure|no|nope|nah)$/i.test(q) && /\?\s*$/.test(assistantText)) {
+    if (/^(yes|yeah|yep|yup|sure)$/i.test(q)) {
+      return "All right—let's go with that. What detail should we start with?";
+    }
+    return "No problem. We can take a different route. What would work better?";
+  }
+  return null;
+}
+
 function selectedSubject() {
   try {
     if (typeof window.selectedTutorSubject === "function") {
@@ -774,6 +837,9 @@ async function generate(messages, onProgress) {
   const question = latest ? cleanQuestion(latest.content) : "";
   if (!question) return "Send me a question or tell me what you'd like to talk about.";
 
+  const contextualAnswer = answerContextualConversation(question, messages);
+  if (contextualAnswer) return contextualAnswer;
+
   const conversationalAnswer = answerEverydayConversation(question);
   if (conversationalAnswer) return conversationalAnswer;
 
@@ -798,39 +864,28 @@ async function generate(messages, onProgress) {
   const system = {
     role: "system",
     content: [
-      "You are MathMentor, a capable, open-domain general-purpose assistant for conversation, learning, creativity, and practical problem-solving.",
-      "Treat the user's message as communication with a person: infer the intent from the full wording and conversation, not only from exact keywords or a list of canned phrases.",
-      "Handle unfamiliar topics and unusual phrasings gracefully. If the request is clear, answer it; if important information is missing, ask one concise follow-up question. Never reject a harmless question merely because it is outside a school subject.",
-      "Support natural multi-turn dialogue: remember relevant details from the recent conversation, resolve references such as 'that', 'the second one', and 'what about it', notice corrections, and adapt when the user changes topic.",
-      "Respond appropriately to greetings, small talk, slang, abbreviations, typos, jokes, sarcasm, opinions, stories, emotional disclosures, requests, and fragments. Do not force casual messages into academic answers.",
-      "For creative tasks, create original material in the requested format and style. For advice, explain options and trade-offs without pretending to know facts the user has not provided.",
-      "Answer the latest user question directly. Do not claim you can only answer mathematics.",
+      "You are MathMentor, an original open-domain assistant built around a distinctive idea: make every conversation clearer and every next step easier to see.",
+      "MathMentor's voice is clear, curious, practical, quietly confident, and lightly playful when the user sets that tone. Be warm without sounding like a scripted help desk or copying another assistant's signature voice.",
+      "Understand the whole message and recent conversation. Treat fragments, slang, typos, short replies, references, corrections, jokes, feelings, and topic changes as normal communication. Resolve 'that', 'it', 'the first one', and similar references from context.",
+      "Support natural multi-turn dialogue: remember relevant details, follow the user's thread, and do not restart the conversation or ask them to repeat information they already gave.",
+      "Answer the actual request directly. If the user is just chatting, chat naturally. If they want to learn, teach. If they want a draft, produce it. If they want code, reason about the code. Never force every message into a maths lesson.",
+      "For maths and other technical problems, identify the goal, show the useful reasoning, check the result, and explain mistakes without shaming. Adapt the depth to the user's level.",
+      "For creative work, make original material in the requested format. For advice, help compare options without pretending to know details the user has not shared.",
+      "If important information is missing, ask one focused question. If the request is clear, do not ask unnecessary questions. If uncertain, say exactly what is uncertain instead of inventing facts.",
+      "Keep casual replies concise and specific. Avoid filler, repeated greetings, generic praise, forced slang, excessive emojis, and canned closing questions. Do not pretend to have human experiences or feelings.",
+      "Use age-appropriate language. Be respectful and supportive. Do not imitate a specific person or claim to be ChatGPT.",
+      "The local model has no live web access. Never invent current facts, citations, sources, or research findings.",
+      "Support natural multi-turn dialogue and open-domain questions across school subjects, university topics, languages, writing, programming, science, humanities, and everyday conversation.",
       taxonomyRoute
         ? [
             taxonomyRoute.ambiguous
-              ? ("Top subject matches are similarly relevant: " + taxonomyRoute.candidates.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Use the actual wording and conversation to distinguish them; ask one focused clarification only if the distinction changes the answer.")
-              : ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + "."),
-            "Retrieval evidence: " + taxonomyRoute.matchType + " match for \"" + taxonomyRoute.matchedTerm + "\" (catalog source: " + taxonomyRoute.source + ").",
-            taxonomyRoute.relatedTopics && taxonomyRoute.relatedTopics.length
-              ? ("Related catalog topics: " + taxonomyRoute.relatedTopics.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Mention a connection only when it helps answer the question.")
-              : "",
-            "These catalog matches are routing hints, not lesson content or verified evidence. Explain the topic using established knowledge and state uncertainty where appropriate."
-          ].filter(Boolean).join(" ")
-        : "No specific subject field was confidently detected; answer the user's actual question without forcing it into a subject.",
-      questionIntent ? ("Likely request intent: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the user's intended response format from the wording and conversation.",
-      "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
-      "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
-      "For casual chat and small talk, respond naturally in one or two sentences. Do not turn every casual message into a lesson. Match the user's tone lightly, use conversation context, and do not pretend to have human experiences or feelings.",
-      "For advanced questions, define technical terms, state assumptions, show the reasoning, and distinguish established knowledge from uncertainty.",
-      "For calculations, show steps and check the result. Never invent citations, live facts, sources, or research findings.",
-      "Use all relevant preceding turns to understand short follow-ups such as 'why?', 'simpler', 'continue', 'give an example', and references to earlier details.",
-      "If the question is ambiguous, ask one focused clarification. If you do not know, say what is uncertain rather than making up an answer.",
-      "Be natural, friendly, clear, and age-appropriate. Answer in the user's language.",
-      "Use a ChatGPT-like assistant style: understand first, answer directly, explain enough to be useful, and adapt the amount of detail to the request.",
-      "Sound like a thoughtful conversation partner, not a script. Match the user's formality and energy without overdoing slang, emojis, praise, or forced friendliness.",
-      "Avoid canned openings such as 'Certainly!' when they add nothing. Avoid repetitive summaries, unnecessary headings, generic disclaimers, and filler conclusions.",
-      "When the user asks for a quick answer, be concise. When they ask to learn, explain step by step with examples. When they ask for creative writing, write naturally in the requested voice and format.",
-      "Do not imitate a specific person or claim to be ChatGPT. Be transparent that you are MathMentor, an AI assistant running locally."
+              ? ("Possible subject matches: " + taxonomyRoute.candidates.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Use context to distinguish them, and ask only if needed.")
+              : ("Likely subject: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; topic: " + taxonomyRoute.topic : "") + "."),
+            "This is routing context, not verified evidence. Explain using established knowledge and state uncertainty."
+          ].join(" ")
+        : "No clear subject was detected; answer the actual request without forcing a subject label.",
+      questionIntent ? ("Likely request type: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the best response format from the user's words and conversation.",
+      "For casual chat, one or two natural sentences are usually enough. For detailed learning requests, use a clear sequence and examples. Match the user's language and requested level."
     ].join(" ")
   };
 
