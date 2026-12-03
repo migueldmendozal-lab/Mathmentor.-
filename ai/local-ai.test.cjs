@@ -350,8 +350,14 @@ test("taxonomy topic IDs are globally unique and metadata is valid", () => {
   assert.equal(new Set(ids).size, ids.length, "Topic IDs must be globally unique");
   const aliasedTopics = taxonomy.fields.reduce((count, field) =>
     count + field.topic_details.filter(topic => topic.aliases.length > 0).length, 0);
-  assert.ok(aliasedTopics >= 400, "Expected curated aliases across a broad share of the topic catalog");
+  assert.equal(aliasedTopics, 759, "Every topic should have at least one curated alternate search phrase");
   assert.equal(ids.length, 759);
+  for (const field of taxonomy.fields) {
+    for (const topic of field.topic_details) {
+      assert.deepEqual(topic.prerequisites, field.prerequisites, field.name + " :: " + topic.name + " prerequisite metadata should match its documented discipline scope");
+      assert.deepEqual(topic.learning_levels, field.levels, field.name + " :: " + topic.name + " learning levels should match the discipline's supported levels");
+    }
+  }
 });
 
 test("knowledge entry schema and example template stay structurally aligned", () => {
@@ -372,4 +378,24 @@ test("knowledge entry schema and example template stay structurally aligned", ()
   assert.ok(Array.isArray(template.source_notes));
   assert.ok(["draft", "needs_review", "reviewed"].includes(template.review_status));
   assert.match(template.updated_at, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("equal-strength overlapping concepts are returned as ambiguous without subject focus", async () => {
+  const { api } = createHarness();
+  const gameTheory = await api.detectSubject("Explain game theory");
+  assert.ok(gameTheory);
+  assert.equal(gameTheory.ambiguous, true);
+  assert.ok(gameTheory.candidates.some(item => item.field === "Mathematics"));
+  assert.ok(gameTheory.candidates.some(item => item.field === "Economics"));
+
+  const anatomy = await api.detectSubject("Explain anatomy");
+  assert.ok(anatomy);
+  assert.equal(anatomy.ambiguous, true);
+  assert.ok(anatomy.candidates.some(item => item.field === "Biology"));
+  assert.ok(anatomy.candidates.some(item => item.field === "Medicine and Health Sciences"));
+
+  const { api: focusedApi } = createHarness({ selectedTutorSubject: () => "Economics" });
+  const focused = await focusedApi.detectSubject("Explain game theory");
+  assert.equal(focused.field, "Economics");
+  assert.equal(focused.ambiguous, false);
 });
