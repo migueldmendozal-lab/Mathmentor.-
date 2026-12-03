@@ -77,7 +77,7 @@ function answerFromKnowledge(question, history) {
     } catch (error) {}
   }
 
-  const mathIntent = /\b(solve|calculate|evaluate|compute|simplify|differentiate|derivative|integrate|integral|factor|expand|matrix|determinant|probability|statistics|equation|quadratic|linear system|acceleration|velocity|force|momentum|energy|circuit|ohm's law)\b|(?:\d\s*[+\-*/^=]\s*\d)/i.test(q);
+  const mathIntent = /\b(solve|calculate|evaluate|compute|simplify|differentiate|derivative|integrate|integral|factor|expand|matrix|determinant|probability|statistics|equation|quadratic|linear system|acceleration|velocity|force|momentum|energy|circuit|ohm.s law)\b|(?:\d\s*[+\-*/^=]\s*\d)|(?:\d+(?:\.\d+)?\s*%\s*(?:of\b)?)/i.test(q);
   if (mathIntent && typeof window.explain === "function") {
     try {
       const answer = window.explain(q);
