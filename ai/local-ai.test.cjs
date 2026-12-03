@@ -131,7 +131,7 @@ test("UI subject-focus labels map to the right taxonomy disciplines", async () =
     ["Explain double-entry bookkeeping", "Business and Economics", "Business and Management", "Accounting"],
     ["Explain demand-pull inflation", "Business and Economics", "Economics", "Inflation"],
     ["Explain cardiovascular system", "Health and Medical Sciences", "Medicine and Health Sciences", "Cardiovascular system"],
-    ["Explain encryption", "Information Technology", "Cybersecurity", "Cryptography"],
+    ["Explain encryption", "Information Technology", "Cybersecurity", "Encryption"],
     ["Explain quantum entanglement", "Advanced Physics", "Physics", "Quantum mechanics"]
   ];
 
