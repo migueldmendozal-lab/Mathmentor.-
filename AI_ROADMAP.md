@@ -35,12 +35,13 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [x] Add 935 structured subtopics across all 34 disciplines, spanning 759 detailed topic entries.
 - [x] Add a 36-case subject-routing test covering all 34 disciplines and cross-topic examples.
 - [x] Resolve the tested information-retrieval versus AI-evaluation routing ambiguity.
-- [ ] Expand high-frequency aliases and key terms across the remaining topic entries.
-- [ ] Audit overlapping concepts and topic IDs across disciplines beyond the initial 36-case test.
-- [ ] Review prerequisites and learning-level metadata for consistency.
-- [ ] Expand reusable knowledge entries for definitions, explanations, methods, examples, misconceptions, and practice.
+- [x] Add a broad curated set of high-frequency alternate names, abbreviations, spelling variants, and learner search phrases; add corresponding key terms to topic records (804 alias phrases now span 408 of 759 topics).
+- [x] Audit duplicate concepts and topic IDs beyond the initial 36-case test; retain valid cross-discipline concepts while making all 759 topic IDs globally unique with discipline-scoped IDs where needed.
+- [ ] Review the *meaning and usefulness* of prerequisites and learning-level metadata topic by topic. Structural checks pass, but inherited discipline-level prerequisites are not yet a validated topic dependency graph.
+- [x] Expand the reusable knowledge-entry workflow: retain the JSON Schema, add a worked lesson template with steps, examples, misconceptions, practice, formulas, and caveats, and document authoring/review standards in `ai/knowledge-entry-authoring-guide.md`.
+- [ ] Continue adding carefully reviewed aliases for the remaining topics where reliable alternate terms can be identified; avoid generic aliases that would create false matches.
 
-**Day 2 progress note:** The 935 subtopics are taxonomy and retrieval hints, not 935 fully written lessons. The generative model still handles topics without a curated lesson, and its answers need the quality evaluation scheduled for Day 4.
+**Day 2 progress note:** The catalog still contains 34 disciplines, 759 topic records, and 935 subtopic hints. The taxonomy now includes 804 curated alias phrases across 408 topics and globally unique topic IDs. Aliases and subtopics are retrieval hints, not 759 complete lessons or 935 fully written lessons. The knowledge-entry template demonstrates reusable lesson structure, but the library still needs reviewed lesson content. The local-AI GitHub checks pass 18/18 tests. Topic-level prerequisite and learning-level quality review remains open.
 
 ### Day 3 — Stronger local retrieval
 
