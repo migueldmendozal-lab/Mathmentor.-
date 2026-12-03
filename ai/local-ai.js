@@ -148,12 +148,12 @@ async function loadQuestionIntents() {
 
 function detectQuestionIntent(question, intentData) {
   if (!intentData || !Array.isArray(intentData.intents)) return null;
-  const q = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim() + ' ';
+  const q = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   let best = null;
   let bestLength = 0;
   for (const intent of intentData.intents) {
     for (const trigger of intent.triggers || []) {
-      const phrase = String(trigger || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      const phrase = String(trigger || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (phrase.length < 3) continue;
       if (q.includes(' ' + phrase + ' ') && phrase.length > bestLength) {
         best = intent;
@@ -202,7 +202,7 @@ function detectTaxonomyField(question, taxonomy) {
     for (const candidate of candidates) {
       const term = String(candidate.term || '').toLowerCase();
       if (term.length < 4) continue;
-      const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
       const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0);
       if (score > bestScore) {
