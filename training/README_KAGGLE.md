@@ -1,0 +1,28 @@
+# MathMentor QLoRA on Kaggle
+
+## Setup
+
+1. Open [Kaggle Notebooks](https://www.kaggle.com/code) and create a notebook.
+2. In Notebook settings, set **Accelerator = GPU**. Internet access must be enabled to clone the public repository and download the Hugging Face base model.
+3. Create a **private Kaggle Dataset** containing these two files:
+   - `mathmentor_verified_unique_sft.jsonl.gz`
+   - `all_purpose_natural_training_data(1).jsonl`
+4. Attach that dataset to the notebook using **Add Input**.
+5. Open `training/run_lora_kaggle.ipynb` from this repository in Kaggle (or import the notebook file), then run cells in order.
+
+The notebook checks CUDA before installing dependencies and again afterward. It searches recursively under `/kaggle/input` for the exact two filenames. If either file is missing or duplicated, it stops instead of silently training on incomplete data.
+
+## Outputs
+
+- Combined, deduplicated splits: `/kaggle/working/MathMentor/combined_sft/`
+- Checkpoints and final LoRA adapter: `/kaggle/working/MathMentor/checkpoints/qwen3-0.6b-qlora/`
+
+Use **Save Version → Save & Run All** to preserve outputs. Free GPU quotas and session availability are controlled by Kaggle and are not guaranteed.
+
+## Limits
+
+- The notebook does not log into Kaggle or activate the user's GPU account.
+- The pipeline performs exact conversation deduplication, not semantic deduplication.
+- Training creates a Qwen3-0.6B LoRA adapter; it does not replace or deploy the live MathMentor model.
+- The current browser runtime uses SmolLM2-135M. Export/conversion, Android/browser performance testing, and application integration remain separate tasks.
+- Automated validation and smoke tests do not prove factual accuracy, subject mastery, or safety.
