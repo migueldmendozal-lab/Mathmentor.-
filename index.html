@@ -4563,6 +4563,23 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"General");
   statusV1("MathMentor · connecting to the free all-purpose AI…");
   const thinking=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant","Thinking through your question…"):null;
+  // Handle simple greetings deterministically; tiny local models often misread them as context-dependent questions.
+  const isSimpleGreeting=/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|what's up|whats up)(\\s+(there|mathmentor))?[.!?\\s]*$/i.test(question);
+  if(isSimpleGreeting){
+   const greetingAnswer="Hey! 👋 I'm MathMentor. What would you like to explore today? I can help with maths, science, coding, writing, or just answer general questions.";
+   if(thinking)thinking.remove();
+   const assistantTime=new Date().toISOString();
+   conversation.messages.push({role:"assistant",content:greetingAnswer,createdAt:assistantTime});
+   conversation.messages=conversation.messages.slice(-60);
+   tutorHistory=[...tutorHistory,{role:"assistant",content:greetingAnswer}].slice(-12);
+   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("assistant",greetingAnswer,null,{createdAt:assistantTime});
+   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
+   statusV1("MathMentor · ready to help.");
+   tutorBusyV1=false;
+   if(button){button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';}
+   if(input)input.focus({preventScroll:true});
+   return;
+  }
   try{
    let answer="";
    let localAIUsed=false;
