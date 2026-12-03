@@ -7,7 +7,7 @@ on:
       - "training/**"
       - ".github/workflows/mathmentor-training.yml"
   push:
-    branches: [main]
+    branches: [main, feature/mathmentor-1b-training]
     paths:
       - "training/**"
       - ".github/workflows/mathmentor-training.yml"
