@@ -39,7 +39,10 @@ class ConversationDatasetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "missing_reply.jsonl"
             source.write_text(
-                json.dumps({"messages": [{"role": "user", "content": "Hi"}]}) + "\n",
+                json.dumps({"messages": [
+                    {"role": "user", "content": "Hi"},
+                    {"role": "user", "content": "Are you there?"},
+                ]}) + "\n",
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ValueError, "user message followed by an assistant reply"):
