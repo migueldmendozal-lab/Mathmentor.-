@@ -31,4 +31,4 @@ jobs:
         run: python -m compileall -q training
       - name: Run small-model unit tests
         working-directory: training
-        run: python -m unittest -v test_model
+        run: python -m unittest -v test_model test_conversation_data
