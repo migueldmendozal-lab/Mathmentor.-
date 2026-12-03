@@ -371,5 +371,5 @@ test("knowledge entry schema and example template stay structurally aligned", ()
   }
   assert.ok(Array.isArray(template.source_notes));
   assert.ok(["draft", "needs_review", "reviewed"].includes(template.review_status));
-  assert.match(template.updated_at, /^\\d{4}-\\d{2}-\\d{2}$/);
+  assert.match(template.updated_at, /^\d{4}-\d{2}-\d{2}$/);
 });
