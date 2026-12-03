@@ -155,7 +155,7 @@ function detectQuestionIntent(question, intentData) {
     for (const trigger of intent.triggers || []) {
       const phrase = String(trigger || '').toLowerCase().trim();
       if (!phrase || phrase.length < 3) continue;
-      const escaped = phrase.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\let subjectTaxonomyPromise = null;');
+      if (q.includes(phrase) && phrase.length > bestLength) {
       const pattern = new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)', 'i');
       if (pattern.test(q) && phrase.length > bestLength) {
         best = intent;
