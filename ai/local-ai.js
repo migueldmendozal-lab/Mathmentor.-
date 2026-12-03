@@ -39,6 +39,8 @@ function answerCommonQuestion(question) {
     [/^(how are you|how're you|hows it going)$/, "I'm ready to help and have a conversation. How can I make your day easier?"],
     [/^(who are you|what are you|what is your name|what's your name|whats your name)$/, "I'm MathMentor, a local-first AI learning and general-purpose assistant. I can answer questions, explain concepts, work through problems, and help with writing and coding."],
     [/^(what can you do|what can you help me with|how can you help me)$/, "I can help with school and university subjects, general knowledge, explanations, maths, science, coding, writing, translation, summaries, brainstorming, and study support. I can make mistakes, especially on specialized questions, so important answers should be checked."],
+    [/^(may|can|could|will) (u|you) help me( please)?$/, "Of course! What do you need help with? You can ask me anything, or tell me what's going on."],
+    [/^(help me|i need help|i need some help)( please)?$/, "Of course. What do you need help with? Tell me a little about it and we'll work through it together."],
     [/^(are you human|are you a real person|are you alive)$/, "I'm an AI assistant, not a person. My language model runs in your browser on this device."],
     [/^(are you sentient|do you have feelings|do you have emotions)$/, "I don't have consciousness or feelings. I generate text responses based on the message and the information available to me."],
     [/^(thank you|thanks|thx|ty|thanks a lot)$/, "You're welcome! What would you like to work on next?"],
@@ -154,6 +156,80 @@ function answerEverydayConversation(question) {
   }
   if (/^(are you bored|do you get bored)$/.test(q)) {
     return "I don't get bored, but I can come up with something fun for us to do.";
+  }
+
+  // Broad conversational intents: recognize the purpose, not only one exact sentence.
+  if (/^(may|can|could|will) (u|you) help me( please)?$|^(help me|i need help|i need some help)( please)?$/.test(q)) {
+    return "Of course! What do you need help with? You can ask me anything, or tell me what's going on.";
+  }
+  if (/^(what do you think|your opinion|be honest|honestly what do you think)( about it)?$/.test(q)) {
+    return "I can give you an honest, reasoned take. What would you like my opinion on?";
+  }
+  if (/^(guess what|you'll never guess|u will never guess)$/.test(q)) {
+    return "What happened? Tell me!";
+  }
+  if (/^(i have a question|can i ask you something|may i ask something)$/.test(q)) {
+    return "Of course. Ask away!";
+  }
+  if (/^(i'm back|im back|back again|i am back)$/.test(q)) {
+    return "Welcome back! What would you like to pick up?";
+  }
+  if (/^(wait|hold on|one sec|one moment|brb)$/.test(q)) {
+    return "No rush. I'll be here when you're ready to continue.";
+  }
+  if (/^(i don't understand|i dont understand|i don't get it|i dont get it|what does that mean)$/.test(q)) {
+    return "No problem. Which part should I explain differently? I can use simpler words or an example.";
+  }
+  if (/^(explain it simply|in simple words|make it simpler|explain like i'm new)$/.test(q)) {
+    return "Sure. I'll keep it simple and build it up step by step.";
+  }
+  if (/^(tell me something|surprise me|random fact|give me a fun fact)$/.test(q)) {
+    return "Here's one: octopuses have three hearts. Want another fact, or a different kind of surprise?";
+  }
+  if (/^(i'm lonely|im lonely|i feel alone|i feel left out)$/.test(q)) {
+    return "That can feel difficult. If you want, you can tell me what's been happening. It may also help to reach out to someone you trust.";
+  }
+  if (/^(i'm nervous|im nervous|i'm worried|im worried|i'm anxious|im anxious)$/.test(q)) {
+    return "That sounds uncomfortable. Want to tell me what's making you feel that way? We can think through the next step together.";
+  }
+  if (/^(i'm proud of myself|im proud of myself|i did it|i finally did it)$/.test(q)) {
+    return "That's worth celebrating! What did you accomplish?";
+  }
+  if (/^(i failed|i messed up|i made a mistake|i got it wrong)$/.test(q)) {
+    return "Mistakes happen, and they don't define you. Want to look at what happened and figure out what to try next?";
+  }
+  if (/^(i'm kidding|im kidding|just kidding|jk|i was joking)$/.test(q)) {
+    return "Got it 😄 What did you actually mean?";
+  }
+  if (/^(that's funny|thats funny|so funny|lmao fr|😭 fr)$/.test(q)) {
+    return "😄 What part got you?";
+  }
+  if (/^(i agree|true|exactly|facts|real|frfr)$/.test(q)) {
+    return "Right. Want to add anything to that, or move on to another topic?";
+  }
+  if (/^(i disagree|not true|that's wrong|thats wrong)$/.test(q)) {
+    return "Fair point. Tell me which part you disagree with, and I'll reconsider it.";
+  }
+  if (/^(what should i do|what do i do|any advice|give me advice)$/.test(q)) {
+    return "I can help you think through your options. What's the situation?";
+  }
+  if (/^(recommend something|any recommendations|what do you recommend)$/.test(q)) {
+    return "Sure. What kind of thing are you looking for?";
+  }
+  if (/^(i'm hungry|im hungry|what should i eat)$/.test(q)) {
+    return "Want something quick, something filling, or an easy snack? Tell me what food you have available.";
+  }
+  if (/^(i'm tired|im tired|so sleepy|i need a break)$/.test(q)) {
+    return "Sounds like you could use a breather. If you can, take a short rest and come back when you're ready.";
+  }
+  if (/^(good morning|morning|gm)$/.test(q)) {
+    return "Good morning! Hope today goes well. What's on your plan?";
+  }
+  if (/^(good afternoon|afternoon)$/.test(q)) {
+    return "Good afternoon! How's your day going?";
+  }
+  if (/^(good evening|evening)$/.test(q)) {
+    return "Good evening! What are you up to?";
   }
   return null;
 }
