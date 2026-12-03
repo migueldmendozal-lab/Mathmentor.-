@@ -59,6 +59,7 @@ function answerCommonQuestion(question) {
 function answerEverydayConversation(question) {
   const q = cleanQuestion(question)
     .toLowerCase()
+    .replace(/\brn\b/g, "right now")
     .replace(/[’]/g, "'")
     .replace(/^[\s"'`]+|[\s"'`]+$/g, "")
     .replace(/[.!?,;:]+$/g, "")
