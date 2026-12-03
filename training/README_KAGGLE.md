@@ -4,13 +4,13 @@
 
 1. Open [Kaggle Notebooks](https://www.kaggle.com/code) and create a notebook.
 2. In Notebook settings, set **Accelerator = GPU**. Internet access must be enabled to clone the public repository and download the Hugging Face base model.
-3. Create a **private Kaggle Dataset** containing these two files:
+3. Create a **private Kaggle Dataset** containing either the single supplied `mathmentor_two_uploaded_sources.zip` archive or the two raw files:
    - `mathmentor_verified_unique_sft.jsonl.gz`
    - `all_purpose_natural_training_data(1).jsonl`
 4. Attach that dataset to the notebook using **Add Input**.
 5. Open `training/run_lora_kaggle.ipynb` from this repository in Kaggle (or import the notebook file), then run cells in order.
 
-The notebook checks CUDA before installing dependencies and again afterward. It searches recursively under `/kaggle/input` for the exact two filenames. If either file is missing or duplicated, it stops instead of silently training on incomplete data.
+The notebook checks CUDA before installing dependencies and again afterward. It searches recursively under `/kaggle/input` for the two exact filenames. If only the ZIP is attached, it safely extracts the archive to the working directory and verifies both files. If either source is missing or duplicated, it stops instead of silently training on incomplete data.
 
 ## Outputs
 
