@@ -226,7 +226,7 @@ test("broad human conversation intents receive fast replies before model loading
     ["I did it!", /celebrating/i],
     ["just kidding", /got it/i],
     ["any advice?", /what's the situation/i],
-    ["good morning", /hello/i],
+    ["good morning", /hope today goes well/i],
     ["I'm tired", /breather/i]
   ];
   for (const [message, expected] of cases) {
