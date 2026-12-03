@@ -442,3 +442,35 @@ test("natural-language paraphrases can match a subject topic", async () => {
   assert.equal(result.matchType, "synonym");
 });
 
+test("a paraphrased topic can retrieve its canonical curated lesson locally", async () => {
+  const requested = [];
+  const curatedEntry = {
+    title: "Cell division",
+    core: "Cell division produces new cells from an existing cell.",
+    method: "Describe the stages of the cell cycle and the division process.",
+    misconception: "Mitosis and meiosis are not the same process.",
+    example: "Mitosis produces two daughter cells."
+  };
+  const { api, window } = createHarness({
+    mmDeepMathLocalEngineV6: {
+      subjectNames: ["Biology"],
+      resolveSubject: () => null,
+      getKnowledge: (subject, query) => {
+        requested.push(subject + ":" + query);
+        return query === "Cell division" ? curatedEntry : null;
+      }
+    }
+  });
+
+  const answer = await api.generate([
+    { role: "user", content: "How do cells split into two?" }
+  ]);
+
+  assert.match(answer, /Cell division/);
+  assert.match(answer, /Cell division produces new cells/);
+  assert.match(answer, /Local knowledge match: Biology \\/ Cell division/);
+  assert.ok(requested.includes("Biology:Cell division"));
+  assert.equal(api.isReady(), false);
+  assert.ok(window.mmDeepMathLocalEngineV6);
+});
+
