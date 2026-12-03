@@ -47,7 +47,7 @@ function createHarness(overrides = {}) {
 
 test("assistant prompt establishes MathMentor's original, consistent voice", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
-  assert.match(source, /original open-domain assistant/i);
+  assert.match(source, /original open-domain general-purpose assistant/i);
   assert.match(source, /distinctive idea: make every conversation clearer/i);
   assert.match(source, /MathMentor's voice is clear, curious, practical, quietly confident/i);
   assert.match(source, /Keep casual replies concise and specific/i);
