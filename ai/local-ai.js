@@ -132,7 +132,7 @@ async function loadSubjectTaxonomy() {
   if (subjectTaxonomyPromise) return subjectTaxonomyPromise;
   subjectTaxonomyPromise = (async () => {
     try {
-      const url = new URL('./subject-taxonomy.json', import.meta.url);
+      const url = '/ai/subject-taxonomy.json';
       const response = await fetch(url);
       if (!response.ok) throw new Error('Subject taxonomy request failed: ' + response.status);
       const data = await response.json();
