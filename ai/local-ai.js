@@ -311,7 +311,7 @@ function retrievalSynonymVariants(term) {
 }
 
 function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
-  const term = normalizeRetrievalText(candidate.term);
+  const term = candidate.normalizedTerm || normalizeRetrievalText(candidate.term);
   if (!term) return null;
   const sourceBoost = {
     topic: 5,
@@ -320,7 +320,7 @@ function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
     key_term: 2,
     discipline: 1
   }[candidate.source] || 0;
-  const variants = retrievalSynonymVariants(term);
+  const variants = candidate.variants || retrievalSynonymVariants(term);
   for (const variant of variants) {
     if (variant && (" " + questionNormalized + " ").includes(" " + variant + " ")) {
       const isSynonym = variant !== term;
@@ -332,7 +332,7 @@ function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
     }
   }
 
-  const termTokens = retrievalTokens(term);
+  const termTokens = candidate.tokens || retrievalTokens(term);
   if (!termTokens.length || !questionTokens.length) return null;
   let matched = 0;
   let fuzzyMatches = 0;
@@ -362,6 +362,47 @@ function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
   };
 }
 
+let indexedTaxonomy = null;
+let indexedTaxonomyCandidates = null;
+
+function getTaxonomyRetrievalCandidates(taxonomy) {
+  if (indexedTaxonomy === taxonomy && indexedTaxonomyCandidates) {
+    return indexedTaxonomyCandidates;
+  }
+  const indexed = [];
+  for (const field of taxonomy.fields) {
+    const candidates = [
+      { term: field.name, topic: null, source: "discipline" },
+      ...(field.aliases || []).map(term => ({ term, topic: null, source: "alias" })),
+      ...(field.topics || []).map(term => ({ term, topic: term, source: "topic" })),
+      ...(field.topic_details || []).flatMap(detail => [
+        { term: detail.name, topic: detail.name, topicId: detail.id, source: "topic" },
+        ...(detail.aliases || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "alias" })),
+        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "subtopic" })),
+        ...(detail.key_terms || [])
+          .filter(term => String(term).trim().length >= 8 || String(term).includes(" "))
+          .map(term => ({ term, topic: detail.name, topicId: detail.id, source: "key_term" }))
+      ])
+    ];
+    for (const candidate of candidates) {
+      const raw = String(candidate.term || "").trim();
+      const normalizedTerm = normalizeRetrievalText(raw);
+      const curatedAcronym = /^[A-Z0-9]{2,5}$/.test(raw);
+      if (!normalizedTerm || (normalizedTerm.length < 4 && !curatedAcronym)) continue;
+      indexed.push({
+        ...candidate,
+        field: field.name,
+        normalizedTerm,
+        tokens: retrievalTokens(normalizedTerm),
+        variants: retrievalSynonymVariants(normalizedTerm)
+      });
+    }
+  }
+  indexedTaxonomy = taxonomy;
+  indexedTaxonomyCandidates = indexed;
+  return indexed;
+}
+
 function detectTaxonomyField(question, taxonomy, preferredField) {
   if (!taxonomy || !Array.isArray(taxonomy.fields)) return null;
   const preferredName = String(preferredField || "").trim().toLowerCase();
@@ -384,38 +425,21 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
   const questionTokens = [...new Set(retrievalTokens(normalizedQuestion))];
   const ranked = [];
 
-  for (const field of taxonomy.fields) {
-    const candidates = [
-      { term: field.name, topic: null, source: "discipline" },
-      ...(field.aliases || []).map(term => ({ term, topic: null, source: "alias" })),
-      ...(field.topics || []).map(term => ({ term, topic: term, source: "topic" })),
-      ...(field.topic_details || []).flatMap(detail => [
-        { term: detail.name, topic: detail.name, topicId: detail.id, source: "topic" },
-        ...(detail.aliases || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "alias" })),
-        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "subtopic" })),
-        ...(detail.key_terms || [])
-          .filter(term => String(term).trim().length >= 8 || String(term).includes(" "))
-          .map(term => ({ term, topic: detail.name, topicId: detail.id, source: "key_term" }))
-      ])
-    ];
-
-    for (const candidate of candidates) {
-      const term = normalizeRetrievalText(candidate.term);
-      const curatedAcronym = /^[A-Z0-9]{2,5}$/.test(String(candidate.term || "").trim());
-      if (!term || (term.length < 4 && !curatedAcronym)) continue;
-      const scored = scoreRetrievalTerm(normalizedQuestion, questionTokens, candidate);
-      if (!scored) continue;
-      const preferredBoost = isPreferredField(field) ? 1000 : 0;
-      ranked.push({
-        field: field.name,
-        topic: candidate.topic || null,
-        topicId: candidate.topicId || null,
-        matchedTerm: scored.matchedTerm,
-        matchType: scored.matchType,
-        source: candidate.source,
-        score: scored.score + preferredBoost
-      });
-    }
+  const candidates = getTaxonomyRetrievalCandidates(taxonomy);
+  for (const candidate of candidates) {
+    const scored = scoreRetrievalTerm(normalizedQuestion, questionTokens, candidate);
+    if (!scored) continue;
+    const field = taxonomy.fields.find(item => item.name === candidate.field);
+    const preferredBoost = field && isPreferredField(field) ? 1000 : 0;
+    ranked.push({
+      field: candidate.field,
+      topic: candidate.topic || null,
+      topicId: candidate.topicId || null,
+      matchedTerm: scored.matchedTerm,
+      matchType: scored.matchType,
+      source: candidate.source,
+      score: scored.score + preferredBoost
+    });
   }
 
   // Keep the strongest evidence for each field/topic pair, then rank across
