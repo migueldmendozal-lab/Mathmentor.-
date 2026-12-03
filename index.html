@@ -1150,13 +1150,42 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 
 
 <section id="tutorPage" class="hidden"><div class="tutor-workspace">
+<button class="mm-sidebar-backdrop" type="button" aria-label="Close chat sidebar" onclick="toggleTutorSidebarV1(false)"></button>
 <aside class="tutor-history-panel" aria-label="Chat history">
-<div class="tutor-history-top"><div><span class="tutor-kicker">YOUR WORKSPACE</span><h2>Your chats</h2></div><div class="tutor-history-tools"><button class="tutor-history-tool" type="button" onclick="exportTutorHistoryV32()">Export</button><button class="tutor-history-tool" type="button" onclick="clearTutorHistoryV32()">Clear all</button><button class="tutor-new-chat" type="button" onclick="clearTutorChat()" aria-label="Start a new conversation">＋</button></div></div>
-<div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
-<div class="tutor-history-note">Chats are saved in this browser. Messages are sent to the hosted AI model to generate replies. Avoid sharing passwords or sensitive personal information.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
+ <div class="mm-sidebar-brand">
+  <span class="mm-sidebar-logo">M</span>
+  <strong>MathMentor</strong>
+  <button class="mm-sidebar-close" type="button" onclick="toggleTutorSidebarV1(false)" aria-label="Close sidebar">×</button>
+ </div>
+ <button class="mm-new-chat" type="button" onclick="clearTutorChat()"><span>＋</span> New chat</button>
+ <label class="mm-chat-search">
+  <span aria-hidden="true">⌕</span>
+  <input type="search" placeholder="Search chats" aria-label="Search chats" oninput="filterTutorChatsV1(this.value)">
+  <kbd>⌕</kbd>
+ </label>
+ <div class="mm-sidebar-section">
+  <div class="mm-sidebar-section-heading"><span>YOUR CHATS</span>
+   <div class="tutor-history-tools">
+    <button class="tutor-history-tool" type="button" onclick="exportTutorHistoryV32()" title="Export chat history" aria-label="Export chat history">↧</button>
+    <button class="tutor-history-tool" type="button" onclick="clearTutorHistoryV32()" title="Clear all chats" aria-label="Clear all chats">⋯</button>
+   </div>
+  </div>
+  <div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
+ </div>
+ <div class="mm-sidebar-spacer"></div>
+ <div class="tutor-history-note">Your conversations are saved in this browser. Avoid sharing private or sensitive information.</div>
+ <button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR · ALL-PURPOSE AI</span></div><h1>What can I help with?</h1><p class="lesson-text">Ask about almost anything — learning, writing, coding, science, maths, ideas, planning, or everyday questions. MathMentor can explain, brainstorm, summarize, and help you work through problems.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Free hosted AI · General assistant</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
+<div class="mm-chat-topbar">
+ <div class="mm-chat-topbar-left">
+  <button class="mm-menu-toggle" type="button" onclick="toggleTutorSidebarV1()" aria-label="Toggle chat sidebar" title="Toggle sidebar">☰</button>
+  <span class="mm-topbar-brand">MathMentor</span>
+  <span class="mm-topbar-model">Free AI <i></i></span>
+ </div>
+ <button class="mm-topbar-new" type="button" onclick="clearTutorChat()">＋ New chat</button>
+</div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR · ALL-PURPOSE AI</span></div><h1>What can I help with?</h1><p class="lesson-text">Ask about almost anything — learning, writing, coding, science, maths, ideas, planning, or everyday questions. MathMentor can explain, brainstorm, summarize, and help you work through problems.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ All-purpose assistant</span></div></div>
 <div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain a difficult idea in simple terms and give me an example.')">💡 Explain something</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Help me write a clear, well-organized piece of writing.')">✍️ Help me write</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Help me understand this code and find any bugs: ')">⌘ Code help</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Brainstorm creative ideas for a project about: ')">✦ Brainstorm ideas</button></div>
 <details class="mm-specialist-details"><summary>Optional subject focus</summary><div class="mm-specialist-picker"><label for="tutorModelSelect">Choose a subject focus</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">This focus changes the local fallback only. The hosted AI can answer across subjects in any mode.</p></div></details>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
@@ -1437,6 +1466,7 @@ function updateStats(){
 }
 
 function hideSections(){
+ document.body.classList.remove("mm-chat-mode","mm-sidebar-open");
  ["home","coursePage","lessonPage","practicePage","tutorPage","calculatorPage","quizPage","accountPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
@@ -1749,10 +1779,11 @@ function useTutorPrompt(text){
 function clearTutorImage(){
  tutorImage=null;
  const preview=document.getElementById("tutorImagePreview");
- preview.replaceChildren();
- preview.classList.add("hidden");
- document.getElementById("tutorImageInput").value="";
- document.getElementById("tutorUploadStatus").textContent="";
+ if(preview){preview.replaceChildren();preview.classList.add("hidden");}
+ const imageInput=document.getElementById("tutorImageInput");
+ if(imageInput)imageInput.value="";
+ const status=document.getElementById("tutorUploadStatus");
+ if(status)status.textContent="";
 }
 function showTutorImagePreview(){
  const preview=document.getElementById("tutorImagePreview");
@@ -2220,10 +2251,10 @@ function renderTutorConversationV32(){
  chat.replaceChildren();
  const messages=currentTutorConversationV32?.messages||[];
  const prompts=document.getElementById("tutorPrompts");
+ const panel=document.querySelector("#tutorPage .tutor-main-panel");
+ if(panel)panel.classList.toggle("has-messages",messages.length>0);
  if(prompts)prompts.classList.toggle("hidden",messages.length>0);
- if(!messages.length){
-  appendTutorMessage("assistant","Hi! I'm DeepMath. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
- }else{
+ if(messages.length){
   messages.forEach(message=>appendTutorMessage(message.role,message.content,null,{
    hasImage:message.hasImage,createdAt:message.createdAt
   }));
@@ -2242,10 +2273,11 @@ function loadTutorConversationV32(id){
 }
 function openTutor(){
  hideSections();
+ document.body.classList.add("mm-chat-mode");
  document.getElementById("tutorPage").classList.remove("hidden");
  if(!currentTutorConversationV32)createTutorConversationV32();
- else renderTutorConversationListV32();
- document.getElementById("tutorInput").focus();
+ else renderTutorConversationV32();
+ document.getElementById("tutorInput").focus({preventScroll:true});
 }
 function tutorEscapeHtmlV32(value){
  return String(value).replace(/[&<>"']/g,char=>({
@@ -5059,6 +5091,295 @@ body.light #tutorPage .tutor-compose-hint,body.light #tutorPage .tutor-footnote,
  #tutorPage .tutor-footnote{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#tutorPage *,#tutorPage *:before,#tutorPage *:after{animation:none!important;transition:none!important}}
+</style>
+<script id="mathmentor-chat-layout-controls">
+function toggleTutorSidebarV1(force){
+ const mobile=window.matchMedia("(max-width: 760px)").matches;
+ if(mobile){
+  const open=typeof force==="boolean"?force:!document.body.classList.contains("mm-sidebar-open");
+  document.body.classList.toggle("mm-sidebar-open",open);
+ }else{
+  const collapsed=typeof force==="boolean"?!force:!document.body.classList.contains("mm-sidebar-collapsed");
+  document.body.classList.toggle("mm-sidebar-collapsed",collapsed);
+ }
+}
+function filterTutorChatsV1(query){
+ const term=String(query||"").trim().toLowerCase();
+ document.querySelectorAll("#tutorConversationList .tutor-history-row").forEach(row=>{
+  row.hidden=!!term&&!row.textContent.toLowerCase().includes(term);
+ });
+}
+</script>
+<style id="mathmentor-chatgpt-inspired-layout">
+/* Full-screen, ChatGPT-inspired blue conversation workspace */
+body.mm-chat-mode{overflow:hidden;background:#0c1524}
+body.mm-chat-mode>.app-header,body.mm-chat-mode>footer{display:none!important}
+body.mm-chat-mode>main{width:100%;max-width:none;height:100dvh;margin:0;padding:0}
+#tutorPage:not(.hidden){
+ position:fixed;inset:0;z-index:1000;display:block;overflow:hidden;
+ background:#0c1524;color:#e7eef9;
+}
+#tutorPage .tutor-workspace{
+ position:relative;display:grid;grid-template-columns:268px minmax(0,1fr);
+ width:100%;height:100dvh;min-height:0;margin:0;gap:0;
+ overflow:hidden;background:#0c1524;border:0;border-radius:0;box-shadow:none;
+}
+#tutorPage .tutor-history-panel{
+ position:relative;inset:auto;top:auto;align-self:stretch;width:auto;height:100%;
+ min-width:0;min-height:0;max-height:none;overflow:hidden;
+ display:flex;flex-direction:column;gap:14px;
+ padding:16px 12px 13px;background:#101c2e;border:0;border-right:1px solid #22334b;
+ border-radius:0;box-shadow:none;z-index:6;
+}
+#tutorPage .mm-sidebar-brand{height:40px;display:flex;align-items:center;gap:10px;padding:0 5px;color:#f1f6ff}
+#tutorPage .mm-sidebar-brand strong{font-size:15px;font-weight:750;letter-spacing:-.02em}
+#tutorPage .mm-sidebar-logo{
+ display:grid;place-items:center;width:29px;height:29px;border-radius:10px;
+ color:#fff;font-size:14px;font-weight:850;
+ background:linear-gradient(145deg,#3185f5,#58a7ff);box-shadow:0 4px 14px #2574dd55;
+}
+#tutorPage .mm-sidebar-close{display:none;margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#a8bad2;font-size:22px}
+#tutorPage .mm-new-chat{
+ display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:0 12px;
+ border:1px solid #334e70;border-radius:11px;background:#192b43;color:#e9f2ff;
+ font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer;
+ transition:background .16s,border-color .16s;
+}
+#tutorPage .mm-new-chat:hover{background:#203956;border-color:#4a79b0}
+#tutorPage .mm-new-chat span{font-size:19px;line-height:1;color:#8cbcff}
+#tutorPage .mm-chat-search{
+ display:flex;align-items:center;gap:9px;height:40px;padding:0 11px;
+ border:1px solid #283c57;border-radius:10px;background:#0d192a;color:#8ea5c3;
+}
+#tutorPage .mm-chat-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#e7eef9;font:inherit;font-size:12px}
+#tutorPage .mm-chat-search input::placeholder{color:#8194ad}
+#tutorPage .mm-chat-search kbd{font-size:11px;opacity:.7}
+#tutorPage .mm-sidebar-section{display:flex;flex-direction:column;min-height:0;flex:1}
+#tutorPage .mm-sidebar-section-heading{display:flex;align-items:center;justify-content:space-between;padding:7px 4px;color:#8298b5;font-size:10px;font-weight:800;letter-spacing:.1em}
+#tutorPage .tutor-history-tools{gap:3px}
+#tutorPage .tutor-history-tool{width:27px;height:27px;padding:0;border:0;border-radius:7px;background:transparent;color:#8fa5c1;font-size:16px}
+#tutorPage .tutor-history-tool:hover{background:#1b3049;color:#d6e7ff}
+#tutorPage .tutor-conversation-list{
+ display:grid;align-content:start;gap:3px;min-height:0;overflow-y:auto;padding:5px 0;
+ scrollbar-width:thin;scrollbar-color:#314763 transparent;
+}
+#tutorPage .tutor-history-row{gap:3px}
+#tutorPage .tutor-history-item{
+ min-height:38px;padding:9px 10px;border:1px solid transparent;border-radius:8px;
+ background:transparent;color:#cbd8e9;font-size:12px;
+}
+#tutorPage .tutor-history-item:hover{background:#1a2a40;border-color:transparent}
+#tutorPage .tutor-history-item.active{background:#1d3552;border-color:#2a4d75;color:#f2f7ff}
+#tutorPage .tutor-history-item small{color:#8197b3}
+#tutorPage .tutor-history-delete{flex-basis:28px;width:28px;height:30px;color:#8da4c1}
+#tutorPage .tutor-history-delete:hover{background:#472b39}
+#tutorPage .tutor-history-empty{padding:22px 8px;color:#8da2bd}
+#tutorPage .tutor-history-empty strong{color:#c7d6e8}
+#tutorPage .mm-sidebar-spacer{flex:0 0 auto}
+#tutorPage .tutor-history-note{
+ margin:0;padding:10px;border:1px solid #263b55;border-radius:9px;
+ background:#14243a;color:#9aafc9;font-size:10px;line-height:1.55;
+}
+#tutorPage .tutor-back-home{
+ width:100%;margin:0;padding:10px;border:0;border-radius:8px;
+ background:transparent;color:#a9bfd9;font-size:11px;text-align:left;
+}
+#tutorPage .tutor-back-home:hover{background:#1a2b42;color:#eef5ff}
+#tutorPage .mm-sidebar-backdrop{display:none}
+#tutorPage .tutor-main-panel{
+ display:flex;flex-direction:column;align-items:stretch;
+ width:100%;height:100dvh;min-height:0;min-width:0;overflow:hidden;
+ margin:0;padding:0;border:0;border-radius:0;background:#0c1524;
+ box-shadow:none;
+}
+#tutorPage .mm-chat-topbar{
+ z-index:3;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:0 clamp(15px,3vw,32px);border-bottom:1px solid #1c2c42;
+ background:rgba(12,21,36,.94);backdrop-filter:blur(14px);
+}
+#tutorPage .mm-chat-topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+#tutorPage .mm-menu-toggle{
+ display:grid;place-items:center;width:36px;height:36px;
+ border:1px solid transparent;border-radius:9px;background:transparent;
+ color:#9fb4d0;font-size:18px;cursor:pointer;
+}
+#tutorPage .mm-menu-toggle:hover{background:#1a2b42;border-color:#2b4360;color:#e6f1ff}
+#tutorPage .mm-topbar-brand{font-size:14px;font-weight:750;color:#edf4ff;letter-spacing:-.02em}
+#tutorPage .mm-topbar-model{
+ display:inline-flex;align-items:center;gap:7px;padding:5px 9px;
+ border:1px solid #29496e;border-radius:999px;background:#142842;
+ color:#b8d7ff;font-size:10px;font-weight:650;
+}
+#tutorPage .mm-topbar-model i{width:6px;height:6px;border-radius:50%;background:#58a8ff;box-shadow:0 0 0 3px #3988ff20}
+#tutorPage .mm-topbar-new{display:none}
+#tutorPage .tutor-heading{
+ flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
+ width:min(100% - 36px,760px);margin:0 auto;padding:0;
+ text-align:center;
+}
+#tutorPage .tutor-heading>div:first-child{width:100%}
+#tutorPage .tutor-title-line{justify-content:center;margin-top:clamp(30px,8vh,92px)}
+#tutorPage .tutor-heading h1{
+ margin:13px 0 9px;color:#edf4ff;font-size:clamp(27px,4vw,38px);
+ font-weight:700;letter-spacing:-.045em;line-height:1.15;
+}
+#tutorPage .tutor-heading .lesson-text{max-width:570px;margin:0 auto;color:#9badc5;font-size:13px;line-height:1.7}
+#tutorPage .tutor-heading-actions{display:none}
+#tutorPage .tutor-model-chip{display:none}
+#tutorPage .tutor-prompts{
+ flex:0 0 auto;display:flex;width:min(100% - 36px,760px);
+ justify-content:center;flex-wrap:wrap;gap:9px;margin:20px auto 12px;
+}
+#tutorPage .tutor-chip{
+ min-height:39px;padding:9px 13px;border:1px solid #2a405d;border-radius:11px;
+ background:#13233a;color:#c9d9ef;font-size:11px;
+}
+#tutorPage .tutor-chip:hover{background:#1b3453;border-color:#3f6da4}
+#tutorPage .mm-specialist-details,#tutorPage .mm-engine-details{
+ flex:0 0 auto;width:min(100% - 36px,760px);margin:6px auto;
+ border:1px solid #263d59;border-radius:10px;background:#101f33;color:#b4c7df;
+}
+#tutorPage .mm-specialist-details summary,#tutorPage .mm-engine-details summary{
+ padding:8px 11px;color:#9dbce5;font-size:10px;cursor:pointer;
+}
+#tutorPage .mm-specialist-picker{padding:10px 12px;border-top:1px solid #263d59}
+#tutorPage .tutor-chat{
+ flex:1 1 auto;min-height:0;width:min(100% - 36px,790px);max-width:790px;
+ height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain;
+ margin:15px auto 8px;padding:12px 8px;border:0;border-radius:0;background:transparent;
+ scrollbar-width:thin;scrollbar-color:#344a65 transparent;
+}
+#tutorPage .tutor-message{width:100%;max-width:100%;gap:11px;margin:5px 0}
+#tutorPage .tutor-avatar{
+ width:29px;height:29px;flex:0 0 29px;border-radius:9px;
+ background:linear-gradient(145deg,#347fe8,#69aaff);color:#fff;font-size:11px;
+}
+#tutorPage .tutor-message.user .tutor-avatar{background:#29496e;color:#d9e9ff}
+#tutorPage .tutor-bubble{padding:10px 14px;border:1px solid transparent;border-radius:14px;background:transparent;color:#dce7f6}
+#tutorPage .tutor-message.assistant .tutor-bubble{padding:5px 2px;background:transparent}
+#tutorPage .tutor-message.user{align-self:flex-end;flex-direction:row-reverse;width:auto;max-width:82%}
+#tutorPage .tutor-message.user .tutor-bubble{background:#1c3b60;border:1px solid #2b527f;color:#eff6ff}
+#tutorPage .tutor-bubble strong{color:#91bcf3}
+#tutorPage .tutor-rich-content{font-size:14px;line-height:1.8;color:#e1eaf7}
+#tutorPage .tutor-rich-content h2,#tutorPage .tutor-rich-content h3{color:#f1f6ff}
+#tutorPage .tutor-rich-content code{background:#142b49;border-color:#2c517e;color:#add0ff}
+#tutorPage .tutor-message-actions{border-color:#2b405c}
+#tutorPage .tutor-copy-button{color:#9bb5d5}
+#tutorPage .deepmath-status{
+ flex:0 0 auto;width:min(100% - 36px,760px);margin:0 auto 7px;
+ padding:7px 10px;border:1px solid #263c58;border-radius:9px;
+ background:#101f33;color:#96acc8;font-size:10px;
+}
+#tutorPage .deepmath-status button{display:none}
+#tutorPage .deepmath-status-dot{width:7px;height:7px;flex-basis:7px;background:#5e9ff1;box-shadow:0 0 0 3px #3988ff20}
+#tutorPage .tutor-privacy-note{display:none}
+#tutorPage .mm-engine-details{order:0}
+#tutorPage .tutor-compose-wrap{
+ position:relative;z-index:2;flex:0 0 auto;width:min(100% - 32px,790px);
+ margin:8px auto 0;padding:10px 13px 9px;
+ border:1px solid #2c4565;border-radius:18px;background:#15243a;
+ box-shadow:0 8px 32px #03091455;transition:border-color .18s,box-shadow .18s;
+}
+#tutorPage .tutor-compose-wrap:focus-within{
+ border-color:#518ee0;box-shadow:0 0 0 3px #3988ff24,0 8px 32px #03091455;
+}
+#tutorPage .tutor-compose-wrap textarea{
+ display:block;width:100%;min-height:50px;max-height:180px;padding:6px 4px;
+ resize:vertical;border:0!important;outline:0!important;box-shadow:none!important;
+ background:transparent!important;color:#edf4ff;font:inherit;font-size:14px;line-height:1.6;
+}
+#tutorPage .tutor-compose-wrap textarea::placeholder{color:#8297b3}
+#tutorPage .tutor-compose-footer{display:flex;align-items:center;gap:10px;padding:7px 2px 0;border-top:1px solid #293e5a}
+#tutorPage .tutor-compose-hint{font-size:10px;color:#8196b1}
+#tutorPage .tutor-send-button{
+ display:grid;place-items:center;min-height:35px;min-width:38px;margin-left:auto;
+ padding:8px 13px;border:0;border-radius:10px;background:#3986ed;
+ color:#fff;font-size:11px;font-weight:750;
+}
+#tutorPage .tutor-send-button:hover{background:#5599f5}
+#tutorPage .tutor-send-button:disabled{opacity:.6}
+#tutorPage .tutor-footnote{
+ flex:0 0 auto;width:min(100% - 36px,790px);margin:7px auto 11px;
+ color:#778ca7;font-size:9px;text-align:center;
+}
+#tutorPage .tutor-chat:empty{margin-top:12px}
+#tutorPage .tutor-main-panel:not(.has-messages) .tutor-heading{margin-top:auto}
+#tutorPage .tutor-main-panel:not(.has-messages) .tutor-prompts{margin-bottom:auto}
+#tutorPage .tutor-main-panel.has-messages .tutor-heading,
+#tutorPage .tutor-main-panel.has-messages .tutor-prompts{display:none}
+body.mm-sidebar-collapsed #tutorPage .tutor-workspace{grid-template-columns:0 minmax(0,1fr)}
+body.mm-sidebar-collapsed #tutorPage .tutor-history-panel{width:0;padding-left:0;padding-right:0;visibility:hidden;border:0}
+body.light.mm-chat-mode,#tutorPage.light{background:#f7f9fc}
+body.light #tutorPage:not(.hidden){background:#f7f9fc;color:#17263a}
+body.light #tutorPage .tutor-workspace{background:#f7f9fc}
+body.light #tutorPage .tutor-history-panel{background:#edf2f8;border-right-color:#dbe3ee}
+body.light #tutorPage .mm-sidebar-brand{color:#172b45}
+body.light #tutorPage .mm-new-chat{background:#e1edfc;border-color:#bfd5f2;color:#244d7c}
+body.light #tutorPage .mm-chat-search{background:#f8fbff;border-color:#d5dfeb}
+body.light #tutorPage .mm-chat-search input{color:#1c3048}
+body.light #tutorPage .mm-sidebar-section-heading{color:#72849d}
+body.light #tutorPage .tutor-history-item{color:#334a64}
+body.light #tutorPage .tutor-history-item.active{background:#dceaff;border-color:#b6d1f2;color:#173c66}
+body.light #tutorPage .tutor-history-note{background:#e3edf9;border-color:#d0dfef;color:#647994}
+body.light #tutorPage .tutor-back-home{color:#4e6684}
+body.light #tutorPage .tutor-main-panel{background:#f7f9fc}
+body.light #tutorPage .mm-chat-topbar{background:#f7f9fc;border-color:#e0e6ef}
+body.light #tutorPage .mm-menu-toggle{color:#536a87}
+body.light #tutorPage .mm-topbar-brand{color:#19314f}
+body.light #tutorPage .mm-topbar-model{background:#e8f1fc;border-color:#cfddf0;color:#315b8d}
+body.light #tutorPage .tutor-heading h1{color:#172b45}
+body.light #tutorPage .tutor-heading .lesson-text{color:#61758f}
+body.light #tutorPage .tutor-chip{background:#fff;border-color:#d9e2ee;color:#334e6e}
+body.light #tutorPage .tutor-chip:hover{background:#eaf2fc;border-color:#b4cce9}
+body.light #tutorPage .mm-specialist-details,body.light #tutorPage .mm-engine-details{background:#eef3f9;border-color:#d5e0ec;color:#405773}
+body.light #tutorPage .mm-specialist-details summary,body.light #tutorPage .mm-engine-details summary{color:#315d91}
+body.light #tutorPage .tutor-rich-content{color:#263d58}
+body.light #tutorPage .tutor-rich-content h2,body.light #tutorPage .tutor-rich-content h3{color:#19314e}
+body.light #tutorPage .tutor-message.user .tutor-bubble{background:#e2edfc;border-color:#c5d9f2;color:#203c5f}
+body.light #tutorPage .tutor-avatar{color:#fff}
+body.light #tutorPage .deepmath-status{background:#edf3fa;border-color:#dce5ef;color:#657a94}
+body.light #tutorPage .tutor-compose-wrap{background:#fff;border-color:#d7e1ed}
+body.light #tutorPage .tutor-compose-wrap textarea{color:#1d3049}
+body.light #tutorPage .tutor-compose-wrap textarea::placeholder{color:#8191a5}
+body.light #tutorPage .tutor-compose-footer{border-color:#e0e7f0}
+body.light #tutorPage .tutor-compose-hint,body.light #tutorPage .tutor-footnote{color:#788aa0}
+body.light #tutorPage .tutor-send-button{background:#347fe8;color:#fff}
+@media(max-width:760px){
+ #tutorPage .tutor-workspace{display:block}
+ #tutorPage .tutor-history-panel{
+  position:absolute;z-index:8;left:0;top:0;bottom:0;width:min(84vw,290px);
+  height:100%;min-height:0;max-height:none;transform:translateX(-102%);
+  transition:transform .22s ease;box-shadow:14px 0 45px #020a1877;
+  border-right:1px solid #263d58;
+ }
+ body.mm-sidebar-open #tutorPage .tutor-history-panel{transform:translateX(0)}
+ #tutorPage .mm-sidebar-close{display:block}
+ #tutorPage .mm-sidebar-backdrop{display:block;position:absolute;z-index:7;inset:0;border:0;background:#02081499;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+ body.mm-sidebar-open #tutorPage .mm-sidebar-backdrop{opacity:1;visibility:visible}
+ #tutorPage .mm-topbar-new{display:block;margin-left:auto;padding:8px 11px;border:1px solid #2e4e73;border-radius:9px;background:#173453;color:#dbeafe;font-size:11px}
+ #tutorPage .tutor-main-panel{min-height:100dvh}
+ #tutorPage .tutor-heading{width:calc(100% - 28px)}
+ #tutorPage .tutor-prompts{width:calc(100% - 28px);justify-content:flex-start}
+ #tutorPage .tutor-chat{width:calc(100% - 26px);min-height:0}
+ #tutorPage .tutor-message.user{max-width:92%}
+ #tutorPage .tutor-compose-wrap{width:calc(100% - 22px)}
+ #tutorPage .deepmath-status,#tutorPage .tutor-footnote{width:calc(100% - 26px)}
+}
+@media(max-width:480px){
+ #tutorPage .mm-chat-topbar{flex-basis:54px;padding:0 11px}
+ #tutorPage .mm-topbar-brand{font-size:13px}
+ #tutorPage .tutor-title-line{margin-top:32px}
+ #tutorPage .tutor-heading h1{font-size:27px}
+ #tutorPage .tutor-heading .lesson-text{font-size:12px}
+ #tutorPage .tutor-chip{font-size:10px;padding:9px 10px}
+ #tutorPage .tutor-chat{padding:8px 0}
+ #tutorPage .tutor-rich-content{font-size:13px}
+ #tutorPage .tutor-compose-wrap{margin-top:7px;padding:9px 10px}
+ #tutorPage .tutor-compose-wrap textarea{min-height:46px;font-size:13px}
+ #tutorPage .tutor-compose-hint:first-child{display:none}
+ #tutorPage .tutor-send-button{min-height:34px;padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){#tutorPage *,#tutorPage *:before,#tutorPage *:after{transition:none!important;animation:none!important}}
 </style>
 </body>
 </html>
