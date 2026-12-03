@@ -63,16 +63,23 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 ### User-requested conversational expansion
 
 - [x] Add fast, deterministic replies for common casual messages, greetings, slang, short acknowledgements, social check-ins, and simple mood statements.
+- [x] Expand the generative assistant instructions toward a direct, adaptable, open-domain style: answer first, adapt formality and detail, avoid robotic filler, and remain transparent about being MathMentor.
+- [x] Preserve up to 12 recent chat messages (up to 1,000 characters each) for conversational continuity.
+- [x] Use controlled sampling (temperature 0.7, top-p 0.9) instead of fully greedy decoding to encourage more natural wording; monitor factual quality because sampling can also increase variation.
+- [x] Add the user-supplied five-example JSONL conversation dataset at `training/data/sft_seed_examples.jsonl`.
+- [x] Add a schema validator/exporter and Python tests; identify high-stakes/practical-advice examples that need human review before training.
 - [x] Keep short small-talk replies available without downloading the local language model.
 - [x] Improve the local model's instruction to respond naturally to everyday conversation and use recent chat context.
-- [x] Add regression coverage for everyday messages and unrelated creative-writing prompts; all 28 local-AI tests pass.
+- [x] Add regression coverage for everyday messages, unrelated creative-writing prompts, open-domain style instructions, and natural decoding; all 33 local-AI tests pass.
 - [x] Publish a fresh Vercel Preview from the feature branch; Vercel reports `READY` for code commit `f16799ec19a29717b4098d0a572077ee0c5607c0`.
 - [ ] Verify the protected Preview's chat interface, model loading, and conversation flow, then test on the user's Android device.
 
-**Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The manual Vercel deployment API returned a free-tier daily-quota error, but the Git integration automatically created a fresh READY Preview for commit `f16799ec19a29717b4098d0a572077ee0c5607c0`. The Preview URL is protected by the project's Vercel access settings, so its interactive page and model behavior still need a signed-in user/device check. Production was not changed.
+**Conversation/data status (December 3, 2026):** The user-uploaded JSONL contains 5 messagesets across casual Q&A, factual Q&A, creative writing, coding, and practical advice. The source has no explicit license/provenance metadata. It is stored as SFT seed data, not mixed into the raw 1B pretraining corpus. The validator checks JSONL structure and message roles, and flags practical/high-stakes domains for human review. This does not fine-tune the browser model or create new weights. The runtime still uses SmolLM2-135M-Instruct (4-bit ONNX), which is much smaller than ChatGPT-class models; prompt and decoding improvements are behavior tuning, not a capability-equivalent model upgrade.\n\n**Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The manual Vercel deployment API returned a free-tier daily-quota error, but the Git integration automatically created a fresh READY Preview for commit `f16799ec19a29717b4098d0a572077ee0c5607c0`. The Preview URL is protected by the project's Vercel access settings, so its interactive page and model behavior still need a signed-in user/device check. Production was not changed.
 
 ### Milestone 4 — Better question answering and reasoning
 
+- [x] Add a five-example supervised fine-tuning seed dataset and a validator/exporter for future SFT work.
+- [ ] Build a real supervised fine-tuning stage and enlarge the reviewed dataset before changing any model weights.
 - [ ] Evaluate the local model on a fixed test set covering conversation, school subjects, university topics, and advanced questions.
 - [ ] Improve prompts, context selection, answer checks, and unsupported-answer handling.
 - [ ] Evaluate larger free local models against mobile memory, download size, speed, and answer quality before changing the default.
