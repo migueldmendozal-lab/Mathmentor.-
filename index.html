@@ -5392,6 +5392,17 @@ body.light #tutorPage .tutor-send-button{background:#347fe8;color:#fff}
  body.mm-sidebar-open #tutorPage .mm-sidebar-backdrop{pointer-events:auto}
 }
 </style>
+<script id="mathmentor-open-chat-by-default">
+/* Start visitors in the actual chat workspace, not the older learning dashboard. */
+(()=>{
+ const launch=()=>{
+  if(typeof window.openTutor==="function")window.openTutor();
+  document.body.classList.add("mm-chat-mode");
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",launch,{once:true});
+ else launch();
+})();
+</script>
 </body>
 </html>
 
