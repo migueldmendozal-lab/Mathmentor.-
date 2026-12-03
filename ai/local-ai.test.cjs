@@ -219,6 +219,27 @@ test("a greeting followed by a social question receives one natural reply", asyn
   assert.equal(calls.length, 0);
 });
 
+test("everyday writing and social prompts do not trigger academic retrieval", async () => {
+  const { api } = createHarness();
+  const prompts = [
+    "Write a quick message to my friend.",
+    "Draft an email to say thank you.",
+    "Make this sound more polite.",
+    "Tell me a bedtime story about a dragon.",
+    "Suggest a fun activity for the weekend.",
+    "Give me a name for my new puppy.",
+    "What movie should I watch tonight?",
+    "I had a really busy day today.",
+    "Plan a small birthday party.",
+    "Can you make this paragraph easier to read?",
+    "Create a funny conversation between two aliens."
+  ];
+
+  for (const prompt of prompts) {
+    assert.equal(await api.detectSubject(prompt), null, prompt);
+  }
+});
+
 test("unrelated creative-writing prompts are not forced into an academic subject", async () => {
   const { api } = createHarness();
   const prompts = [
