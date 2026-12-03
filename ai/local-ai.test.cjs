@@ -145,7 +145,7 @@ test("follow-up explanations preserve the built-in tutor path", async () => {
   ];
   const answer = await api.generate([...history, { role: "user", content: "why?" }]);
   assert.match(answer, /conservation rule/);
-  assert.equal(receivedHistory, history.concat([{ role: "user", content: "why?" }]));
+  assert.deepEqual(receivedHistory, history.concat([{ role: "user", content: "why?" }]));
   assert.equal(calls.length, 0);
   assert.equal(api.isReady(), false);
 });
