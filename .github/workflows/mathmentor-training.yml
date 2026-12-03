@@ -32,3 +32,6 @@ jobs:
       - name: Run small-model unit tests
         working-directory: training
         run: python -m unittest -v test_model test_conversation_data
+      - name: Validate and export uploaded conversation examples
+        working-directory: training
+        run: python prepare_conversation_data.py --input data/sft_seed_examples.jsonl --output "${RUNNER_TEMP}/mathmentor_sft_seed_ready.jsonl"
