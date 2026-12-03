@@ -2,7 +2,7 @@ name: MathMentor training checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/mathmentor-1b-training]
     paths:
       - "training/**"
       - ".github/workflows/mathmentor-training.yml"
@@ -35,3 +35,5 @@ jobs:
       - name: Validate and export uploaded conversation examples
         working-directory: training
         run: python prepare_conversation_data.py --input data/sft_seed_examples.jsonl --output "${RUNNER_TEMP}/mathmentor_sft_seed_ready.jsonl"
+      - name: Sanity-check math tutoring SFT dataset
+        run: python training/validate_math_sft.py --input training/data/math_tutoring_sft.jsonl --expected-count 50
