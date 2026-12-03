@@ -3810,6 +3810,16 @@ window.sendTutorMessage=async function(){
   thinking.remove();appendTutorMessage("assistant","I couldn't process that question. Please try writing the equation or topic more clearly.");
  }finally{button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus()}
 };
+window.MathMentorTutorBridgeV1 = {
+ tutorTopicFor,
+ subjectKnowledgeAnswerV5,
+ mmReadLocalLearningV1,
+ mmWriteLocalLearningV1
+};
+window.selectedTutorSubject = selectedTutorSubject;
+window.detectTutorSubject = detectTutorSubject;
+window.explainWithBuiltInTutor = explainWithBuiltInTutor;
+
 })();
 </script>
 
@@ -4182,6 +4192,13 @@ body:not(.light) .tutor-compose-wrap{background:rgba(7,18,37,.3);border-color:rg
 "use strict";
 const KB=window.MM_LOCAL_TRAINED_KNOWLEDGE_V1;
 if(!KB||typeof KB!=="object")throw new Error("The shared local knowledge catalog did not initialize.");
+const tutorBridge=window.MathMentorTutorBridgeV1;
+if(!tutorBridge)throw new Error("The shared tutor helpers did not initialize.");
+let tutorTopicFor=tutorBridge.tutorTopicFor;
+let subjectKnowledgeAnswerV5=tutorBridge.subjectKnowledgeAnswerV5;
+const mmReadLocalLearningV1=tutorBridge.mmReadLocalLearningV1;
+const mmWriteLocalLearningV1=tutorBridge.mmWriteLocalLearningV1;
+if([tutorTopicFor,subjectKnowledgeAnswerV5,mmReadLocalLearningV1,mmWriteLocalLearningV1].some(fn=>typeof fn!=="function"))throw new Error("One or more shared tutor helpers are unavailable.");
 function add(subject,rows){
  if(!KB[subject])KB[subject]=[];
  KB[subject].unshift(...rows);
