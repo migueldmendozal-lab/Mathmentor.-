@@ -299,3 +299,70 @@ test("taxonomy covers all 34 disciplines with structured subtopics", () => {
   );
   assert.equal(subtopicCount, 935);
 });
+
+test("expanded aliases recognize common alternate terminology across disciplines", async () => {
+  const { api } = createHarness();
+  const cases = [
+    ["Explain Newtonian mechanics", "Physics", "Classical mechanics"],
+    ["What are PDEs used for?", "Mathematics", "Partial differential equations"],
+    ["Explain clock arithmetic", "Mathematics", "Modular arithmetic"],
+    ["What is the pH scale in acid base chemistry?", "Chemistry", "Acids and bases"],
+    ["Explain heredity", "Biology", "Genetics"],
+    ["How does mitosis and meiosis work?", "Biology", "Cell division"],
+    ["Explain GIS mapping", "Geography", "Geographic information systems"],
+    ["What are LLMs?", "Artificial Intelligence", "Large language models"],
+    ["Explain RAG systems", "Artificial Intelligence", "Retrieval-augmented generation"],
+    ["What is OOP?", "Computer Science", "Object-oriented programming"],
+    ["Explain Big O time complexity", "Computer Science", "Time complexity"],
+    ["What does GDP measure?", "Economics", "Gross domestic product"],
+    ["Explain city planning", "Architecture and Built Environment", "Urban planning"],
+    ["What is first aid awareness?", "Everyday Knowledge and Practical Skills", "First aid awareness"]
+  ];
+  for (const [question, field, topic] of cases) {
+    const result = await api.detectSubject(question);
+    assert.ok(result, "Expected an alias match for: " + question);
+    assert.equal(result.field, field, question);
+    assert.equal(result.topic, topic, question);
+  }
+});
+
+test("taxonomy topic IDs are globally unique and metadata is valid", () => {
+  const ids = [];
+  const levels = new Set(taxonomy.levels);
+  for (const field of taxonomy.fields) {
+    assert.ok(Array.isArray(field.aliases), field.name + " aliases should be an array");
+    assert.ok(Array.isArray(field.prerequisites) && field.prerequisites.length > 0, field.name + " prerequisites");
+    const detailNames = new Set((field.topic_details || []).map(topic => topic.name));
+    assert.equal(detailNames.size, field.topic_details.length, field.name + " should not repeat topic detail names");
+    for (const topic of field.topic_details || []) {
+      ids.push(topic.id);
+      assert.match(topic.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      assert.equal(field.topics.includes(topic.name), true, field.name + " should list " + topic.name);
+      assert.ok(Array.isArray(topic.aliases) && topic.aliases.length > 0, field.name + " :: " + topic.name + " should have retrieval aliases");
+      assert.ok(Array.isArray(topic.key_terms) && topic.key_terms.includes(topic.name), field.name + " :: " + topic.name + " should include its canonical key term");
+      assert.ok(Array.isArray(topic.subtopics), field.name + " :: " + topic.name + " subtopics");
+      assert.ok(Array.isArray(topic.prerequisites) && topic.prerequisites.length > 0, field.name + " :: " + topic.name + " prerequisites");
+      assert.ok(Array.isArray(topic.learning_levels) && topic.learning_levels.length > 0);
+      assert.ok(topic.learning_levels.every(level => levels.has(level)), field.name + " :: " + topic.name + " has an unknown learning level");
+      assert.equal(new Set(topic.aliases.map(value => value.toLowerCase())).size, topic.aliases.length, field.name + " :: " + topic.name + " duplicate aliases");
+    }
+  }
+  assert.equal(new Set(ids).size, ids.length, "Topic IDs must be globally unique");
+  assert.equal(ids.length, 759);
+});
+
+test("knowledge entry schema and example template stay structurally aligned", () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "knowledge-entry.schema.json"), "utf8"));
+  const template = JSON.parse(fs.readFileSync(path.join(__dirname, "knowledge-entry-template.json"), "utf8"));
+  for (const key of schema.required) assert.ok(Object.hasOwn(template, key), "Template missing " + key);
+  assert.equal(template.schema_version, schema.properties.schema_version.const);
+  assert.match(template.id, new RegExp(schema.properties.id.pattern));
+  assert.ok(schema.properties.entry_type.enum.includes(template.entry_type));
+  assert.ok(template.learning_levels.every(level => schema.properties.learning_levels.items.enum.includes(level)));
+  for (const key of schema.properties.content.required) {
+    assert.equal(typeof template.content[key], "string", "Template content missing " + key);
+  }
+  for (const key of ["steps", "examples", "common_misconceptions", "practice_questions", "formulas", "caveats"]) {
+    assert.ok(Array.isArray(template.content[key]), "Template content." + key + " should be an array");
+  }
+});
