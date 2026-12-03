@@ -57,7 +57,7 @@ def validate(path):
 def main():
     p=argparse.ArgumentParser(description="Validate MathMentor math-tutoring SFT JSONL")
     p.add_argument("--input",default="training/data/math_tutoring_sft.jsonl")
-    p.add_argument("--expected-count",type=int,default=50)
+    p.add_argument("--expected-count",type=int,default=55)
     a=p.parse_args(); count,errors,topics=validate(Path(a.input))
     print(json.dumps({"examples":count,"topics":dict(sorted(topics.items())),"errors":errors,"status":"PASS" if not errors and count==a.expected_count else "FAIL"},indent=2))
     if errors or count!=a.expected_count: raise SystemExit(1)
