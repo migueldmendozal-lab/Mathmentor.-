@@ -176,7 +176,14 @@ test("everyday small talk works without loading the local language model", async
   const { api, calls } = createHarness();
   const cases = [
     ["wyd", /here in this chat/i],
+    ["wyd rn", /here in this chat/i],
     ["what are you doing rn?", /here in this chat/i],
+    ["how are you doing?", /don't experience days|ready to chat/i],
+    ["I'm good", /glad to hear it/i],
+    ["not much", /fair enough/i],
+    ["idk", /that's okay/i],
+    ["wbu", /don't have personal experiences/i],
+    ["nice to meet you", /nice to meet you too/i],
     ["what's up bro", /what's on your mind/i],
     ["how was your day?", /don't experience days|don't experience days like a person/i],
     ["can we talk", /what's on your mind/i],
