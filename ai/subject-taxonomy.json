@@ -1,0 +1,888 @@
+{
+  "version": 1,
+  "description": "Expandable subject taxonomy for routing MathMentor questions. This is a field map, not an encyclopedia or proof that every topic is covered.",
+  "levels": [
+    "beginner",
+    "intermediate",
+    "advanced",
+    "university",
+    "graduate",
+    "research"
+  ],
+  "fields": [
+    {
+      "name": "Mathematics",
+      "description": "Pure and applied mathematics",
+      "topics": [
+        "Arithmetic",
+        "Number theory",
+        "Algebra",
+        "Linear algebra",
+        "Abstract algebra",
+        "Geometry",
+        "Topology",
+        "Trigonometry",
+        "Calculus",
+        "Real analysis",
+        "Complex analysis",
+        "Differential equations",
+        "Partial differential equations",
+        "Discrete mathematics",
+        "Combinatorics",
+        "Graph theory",
+        "Probability",
+        "Statistics",
+        "Mathematical logic",
+        "Set theory",
+        "Numerical analysis",
+        "Optimization",
+        "Operations research",
+        "Mathematical modeling",
+        "Financial mathematics"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Physics",
+      "description": "Theoretical and experimental physics",
+      "topics": [
+        "Classical mechanics",
+        "Kinematics",
+        "Dynamics",
+        "Statics",
+        "Electromagnetism",
+        "Electric circuits",
+        "Optics",
+        "Thermodynamics",
+        "Statistical mechanics",
+        "Waves",
+        "Acoustics",
+        "Quantum mechanics",
+        "Quantum field theory",
+        "Relativity",
+        "General relativity",
+        "Particle physics",
+        "Nuclear physics",
+        "Atomic physics",
+        "Condensed matter",
+        "Plasma physics",
+        "Astrophysics",
+        "Cosmology",
+        "Fluid mechanics"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Chemistry",
+      "description": "Molecular and material sciences",
+      "topics": [
+        "General chemistry",
+        "Inorganic chemistry",
+        "Organic chemistry",
+        "Physical chemistry",
+        "Analytical chemistry",
+        "Biochemistry",
+        "Electrochemistry",
+        "Chemical kinetics",
+        "Thermochemistry",
+        "Quantum chemistry",
+        "Polymer chemistry",
+        "Materials chemistry",
+        "Environmental chemistry",
+        "Medicinal chemistry",
+        "Spectroscopy"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Biology",
+      "description": "Life sciences",
+      "topics": [
+        "Cell biology",
+        "Molecular biology",
+        "Genetics",
+        "Genomics",
+        "Evolution",
+        "Ecology",
+        "Microbiology",
+        "Botany",
+        "Zoology",
+        "Anatomy",
+        "Physiology",
+        "Developmental biology",
+        "Immunology",
+        "Neuroscience",
+        "Marine biology",
+        "Conservation biology",
+        "Biotechnology",
+        "Bioinformatics"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Earth and Environmental Sciences",
+      "description": "Earth systems and environment",
+      "topics": [
+        "Geology",
+        "Mineralogy",
+        "Paleontology",
+        "Meteorology",
+        "Climatology",
+        "Oceanography",
+        "Hydrology",
+        "Soil science",
+        "Seismology",
+        "Volcanology",
+        "Environmental science",
+        "Climate science",
+        "Conservation",
+        "Sustainability",
+        "Natural hazards"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Astronomy and Space Science",
+      "description": "Space and celestial systems",
+      "topics": [
+        "Observational astronomy",
+        "Planetary science",
+        "Stellar astrophysics",
+        "Galaxies",
+        "Cosmology",
+        "Orbital mechanics",
+        "Space exploration",
+        "Exoplanets",
+        "Solar physics"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Computer Science",
+      "description": "Theory and practice of computation",
+      "topics": [
+        "Algorithms",
+        "Data structures",
+        "Programming languages",
+        "Operating systems",
+        "Computer architecture",
+        "Databases",
+        "Computer networks",
+        "Distributed systems",
+        "Compilers",
+        "Theory of computation",
+        "Automata theory",
+        "Human-computer interaction",
+        "Software engineering",
+        "Computer graphics",
+        "Information theory"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Artificial Intelligence",
+      "description": "Machine intelligence and data-driven systems",
+      "topics": [
+        "Machine learning",
+        "Deep learning",
+        "Neural networks",
+        "Natural language processing",
+        "Computer vision",
+        "Reinforcement learning",
+        "Robotics",
+        "Knowledge representation",
+        "Search and planning",
+        "AI evaluation",
+        "Responsible AI",
+        "Data mining"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Cybersecurity",
+      "description": "Security and privacy of digital systems",
+      "topics": [
+        "Network security",
+        "Application security",
+        "Cryptography",
+        "Digital forensics",
+        "Privacy engineering",
+        "Security governance",
+        "Threat modeling",
+        "Identity and access management",
+        "Secure software design"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Engineering",
+      "description": "Applied design and systems",
+      "topics": [
+        "Civil engineering",
+        "Mechanical engineering",
+        "Electrical engineering",
+        "Electronic engineering",
+        "Chemical engineering",
+        "Aerospace engineering",
+        "Biomedical engineering",
+        "Environmental engineering",
+        "Industrial engineering",
+        "Materials engineering",
+        "Computer engineering",
+        "Mechatronics",
+        "Control systems",
+        "Structural engineering",
+        "Manufacturing"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Medicine and Health Sciences",
+      "description": "Health education and clinical sciences",
+      "topics": [
+        "Anatomy",
+        "Physiology",
+        "Pathology",
+        "Pharmacology",
+        "Microbiology",
+        "Epidemiology",
+        "Public health",
+        "Medical terminology",
+        "Diagnostics education",
+        "Nursing",
+        "Dentistry",
+        "Medical ethics",
+        "Health informatics",
+        "Rehabilitation science"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Psychology",
+      "description": "Mind and behavior",
+      "topics": [
+        "Cognitive psychology",
+        "Developmental psychology",
+        "Social psychology",
+        "Clinical psychology",
+        "Behavioral psychology",
+        "Neuropsychology",
+        "Educational psychology",
+        "Personality",
+        "Psychometrics",
+        "Research methods"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Economics",
+      "description": "Markets and economic systems",
+      "topics": [
+        "Microeconomics",
+        "Macroeconomics",
+        "Econometrics",
+        "Development economics",
+        "International economics",
+        "Behavioral economics",
+        "Public economics",
+        "Monetary economics",
+        "Game theory",
+        "Labor economics",
+        "Environmental economics"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Business and Management",
+      "description": "Organizations and enterprise",
+      "topics": [
+        "Accounting",
+        "Finance",
+        "Marketing",
+        "Operations management",
+        "Human resources",
+        "Entrepreneurship",
+        "Strategy",
+        "Project management",
+        "Supply chains",
+        "Business analytics",
+        "Organizational behavior",
+        "Management information systems"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Law and Legal Studies",
+      "description": "Legal systems and reasoning",
+      "topics": [
+        "Constitutional law",
+        "Civil law",
+        "Criminal law",
+        "Contract law",
+        "International law",
+        "Administrative law",
+        "Human rights",
+        "Legal research",
+        "Jurisprudence",
+        "Intellectual property",
+        "Environmental law"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Political Science and Government",
+      "description": "Political systems and public affairs",
+      "topics": [
+        "Political theory",
+        "Comparative politics",
+        "Public policy",
+        "Public administration",
+        "International relations",
+        "Political economy",
+        "Public law",
+        "Governance",
+        "Civic education"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Sociology and Anthropology",
+      "description": "Societies and cultures",
+      "topics": [
+        "Social theory",
+        "Social institutions",
+        "Social inequality",
+        "Cultural anthropology",
+        "Archaeology",
+        "Linguistic anthropology",
+        "Human evolution",
+        "Ethnography",
+        "Demography",
+        "Migration studies"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "History",
+      "description": "Past societies and events",
+      "topics": [
+        "Ancient history",
+        "Medieval history",
+        "Modern history",
+        "Contemporary history",
+        "World history",
+        "Philippine history",
+        "Asian history",
+        "European history",
+        "African history",
+        "Historiography",
+        "Military history",
+        "Economic history",
+        "History of science"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Geography",
+      "description": "Places, people, and spatial systems",
+      "topics": [
+        "Physical geography",
+        "Human geography",
+        "Cartography",
+        "Geographic information systems",
+        "Urban geography",
+        "Economic geography",
+        "Population geography",
+        "Political geography",
+        "Cultural geography",
+        "Regional geography"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Philosophy and Ethics",
+      "description": "Foundations of knowledge, reality, and values",
+      "topics": [
+        "Logic",
+        "Epistemology",
+        "Metaphysics",
+        "Ethics",
+        "Political philosophy",
+        "Aesthetics",
+        "Philosophy of science",
+        "Philosophy of mind",
+        "Applied ethics",
+        "Eastern philosophy",
+        "Western philosophy"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Languages and Linguistics",
+      "description": "Language structure and use",
+      "topics": [
+        "Grammar",
+        "Syntax",
+        "Semantics",
+        "Pragmatics",
+        "Phonetics",
+        "Phonology",
+        "Morphology",
+        "Sociolinguistics",
+        "Psycholinguistics",
+        "Historical linguistics",
+        "Translation",
+        "Language acquisition",
+        "Writing systems"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Literature and Writing",
+      "description": "Texts, storytelling, and communication",
+      "topics": [
+        "Literary analysis",
+        "Poetry",
+        "Drama",
+        "Fiction",
+        "Nonfiction",
+        "Rhetoric",
+        "Creative writing",
+        "Academic writing",
+        "Technical writing",
+        "Editing",
+        "Comparative literature"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Education",
+      "description": "Learning, teaching, and assessment",
+      "topics": [
+        "Pedagogy",
+        "Curriculum design",
+        "Educational psychology",
+        "Assessment",
+        "Instructional design",
+        "Special education",
+        "Educational technology",
+        "Classroom management",
+        "Learning sciences"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Arts and Design",
+      "description": "Visual, performing, and applied arts",
+      "topics": [
+        "Drawing",
+        "Painting",
+        "Sculpture",
+        "Photography",
+        "Graphic design",
+        "Industrial design",
+        "Fashion design",
+        "Architecture",
+        "Music theory",
+        "Composition",
+        "Theatre",
+        "Dance",
+        "Film studies",
+        "Animation"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Agriculture and Food Science",
+      "description": "Food systems and agricultural practice",
+      "topics": [
+        "Agronomy",
+        "Horticulture",
+        "Animal science",
+        "Plant pathology",
+        "Agricultural economics",
+        "Fisheries",
+        "Forestry",
+        "Food chemistry",
+        "Food safety",
+        "Food technology",
+        "Soil management"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Architecture and Built Environment",
+      "description": "Buildings, cities, and spaces",
+      "topics": [
+        "Architectural design",
+        "Building science",
+        "Urban planning",
+        "Landscape architecture",
+        "Construction management",
+        "Housing",
+        "Sustainable design",
+        "Building materials"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Communication and Media",
+      "description": "Information, journalism, and media systems",
+      "topics": [
+        "Journalism",
+        "Mass communication",
+        "Public relations",
+        "Media studies",
+        "Digital media",
+        "Advertising",
+        "Interpersonal communication",
+        "Science communication"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Sports and Exercise Science",
+      "description": "Movement, performance, and sport",
+      "topics": [
+        "Exercise physiology",
+        "Biomechanics",
+        "Sport psychology",
+        "Training theory",
+        "Motor learning",
+        "Sports nutrition",
+        "Physical education",
+        "Sport management"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Religion and Theology",
+      "description": "Religious traditions and study",
+      "topics": [
+        "Comparative religion",
+        "Theology",
+        "Religious history",
+        "Scripture studies",
+        "Philosophy of religion",
+        "Ethics and religion",
+        "Ritual and culture"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Hospitality and Tourism",
+      "description": "Travel, service, and visitor economies",
+      "topics": [
+        "Tourism management",
+        "Hotel operations",
+        "Event management",
+        "Culinary arts",
+        "Travel geography",
+        "Service management"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Library and Information Science",
+      "description": "Knowledge organization and information services",
+      "topics": [
+        "Cataloging",
+        "Metadata",
+        "Information retrieval",
+        "Digital libraries",
+        "Archives",
+        "Records management",
+        "Information literacy"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Statistics and Data Science",
+      "description": "Data analysis and inference",
+      "topics": [
+        "Descriptive statistics",
+        "Statistical inference",
+        "Regression",
+        "Bayesian statistics",
+        "Experimental design",
+        "Causal inference",
+        "Data visualization",
+        "Data engineering",
+        "Big data"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Research Methods",
+      "description": "Methods for systematic inquiry",
+      "topics": [
+        "Research design",
+        "Literature reviews",
+        "Qualitative methods",
+        "Quantitative methods",
+        "Mixed methods",
+        "Sampling",
+        "Measurement",
+        "Ethics review",
+        "Citation methods",
+        "Reproducibility"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    },
+    {
+      "name": "Everyday Knowledge and Practical Skills",
+      "description": "General questions and practical life information",
+      "topics": [
+        "Communication",
+        "Time management",
+        "Consumer literacy",
+        "Digital literacy",
+        "Personal organization",
+        "Basic finance",
+        "Cooking fundamentals",
+        "Travel planning",
+        "Problem solving",
+        "Media literacy"
+      ],
+      "levels": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "university",
+        "graduate",
+        "research"
+      ]
+    }
+  ]
+}
