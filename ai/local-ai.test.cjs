@@ -103,6 +103,29 @@ test("subject detector resolves subtopics across major disciplines", async () =>
   }
 });
 
+test("selected subject focus disambiguates overlapping concepts", async () => {
+  const cases = [
+    ["Explain game theory", "Economics", "Game theory"],
+    ["Explain game theory", "Mathematics", "Game theory"],
+    ["Explain cosmology", "Astronomy and Space Science", "Cosmology"],
+    ["Explain cosmology", "Physics", "Cosmology"],
+    ["Explain anatomy", "Medicine and Health Sciences", "Anatomy"],
+    ["Explain anatomy", "Biology", "Anatomy"],
+    ["Explain educational psychology", "Education", "Educational psychology"],
+    ["Explain educational psychology", "Psychology", "Educational psychology"],
+    ["Explain media literacy", "Communication and Media", "Media literacy"],
+    ["Explain media literacy", "Everyday Knowledge and Practical Skills", "Media literacy"]
+  ];
+
+  for (const [question, selected, expectedTopic] of cases) {
+    const { api } = createHarness({ selectedTutorSubject: () => selected });
+    const detected = await api.detectSubject(question);
+    assert.ok(detected, "Expected a selected-field match for: " + question);
+    assert.equal(detected.field, selected, question + " with focus " + selected);
+    assert.equal(detected.topic, expectedTopic, question + " with focus " + selected);
+  }
+});
+
 test("subject detector leaves unrelated writing prompts unforced", async () => {
   const { api } = createHarness();
   assert.equal(await api.detectSubject("Write a short story about a lost robot"), null);
