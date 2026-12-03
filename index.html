@@ -1466,7 +1466,7 @@ function updateStats(){
 }
 
 function hideSections(){
- document.body.classList.remove("mm-chat-mode","mm-sidebar-open");
+ document.body.classList.remove("mm-chat-mode","mm-sidebar-open","mm-sidebar-collapsed");
  ["home","coursePage","lessonPage","practicePage","tutorPage","calculatorPage","quizPage","accountPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
@@ -4553,6 +4553,8 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   }
   conversation.messages.push({role:"user",content:question,createdAt,hasImage:attached});
   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("user",question,null,{createdAt,hasImage:attached});
+  document.querySelector("#tutorPage .tutor-main-panel")?.classList.add("has-messages");
+  document.getElementById("tutorPrompts")?.classList.add("hidden");
   const previous=Array.isArray(tutorHistory)?tutorHistory.slice(-11):[];
   tutorHistory=[...previous,{role:"user",content:question}].slice(-12);
   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
@@ -5380,6 +5382,15 @@ body.light #tutorPage .tutor-send-button{background:#347fe8;color:#fff}
  #tutorPage .tutor-send-button{min-height:34px;padding:7px 10px}
 }
 @media(prefers-reduced-motion:reduce){#tutorPage *,#tutorPage *:before,#tutorPage *:after{transition:none!important;animation:none!important}}
+</style>
+<style id="mathmentor-chat-empty-state-fix">
+#tutorPage .tutor-main-panel:not(.has-messages) .tutor-chat{display:none}
+#tutorPage .tutor-main-panel.has-messages .tutor-chat{display:flex}
+#tutorPage .tutor-main-panel:not(.has-messages) .mm-specialist-details{margin-bottom:12px}
+@media(max-width:760px){
+ #tutorPage .mm-sidebar-backdrop{pointer-events:none}
+ body.mm-sidebar-open #tutorPage .mm-sidebar-backdrop{pointer-events:auto}
+}
 </style>
 </body>
 </html>
