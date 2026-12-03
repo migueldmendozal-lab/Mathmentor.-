@@ -399,3 +399,46 @@ test("equal-strength overlapping concepts are returned as ambiguous without subj
   assert.equal(focused.field, "Economics");
   assert.equal(focused.ambiguous, false);
 });
+
+test("ranked retrieval recognizes a curated synonym phrase and reports its evidence", async () => {
+  const { api } = createHarness();
+  const result = await api.detectSubject("What do inherited traits have to do with offspring?");
+  assert.ok(result);
+  assert.equal(result.field, "Biology");
+  assert.equal(result.topic, "Genetics");
+  assert.equal(result.matchType, "synonym");
+  assert.ok(result.matchedTerm);
+  assert.ok(result.score > 0);
+});
+
+test("ranked retrieval tolerates a common one-character topic typo", async () => {
+  const { api } = createHarness();
+  const result = await api.detectSubject("Explain quantum entanglemnt in simple terms");
+  assert.ok(result);
+  assert.equal(result.field, "Physics");
+  assert.equal(result.topic, "Quantum mechanics");
+  assert.equal(result.matchType, "fuzzy");
+  assert.equal(result.matchedTerm, "Quantum entanglement");
+});
+
+test("ranked retrieval returns related topics without replacing the strongest match", async () => {
+  const { api } = createHarness();
+  const result = await api.detectSubject("Explain differentiation and calculus");
+  assert.ok(result);
+  assert.equal(result.field, "Mathematics");
+  assert.equal(result.topic, "Differentiation");
+  assert.ok(Array.isArray(result.relatedTopics));
+  assert.ok(result.relatedTopics.some(item =>
+    item.field === "Mathematics" && item.topic === "Calculus"
+  ));
+});
+
+test("natural-language paraphrases can match a subject topic", async () => {
+  const { api } = createHarness();
+  const result = await api.detectSubject("How do cells split into two?");
+  assert.ok(result);
+  assert.equal(result.field, "Biology");
+  assert.equal(result.topic, "Cell division");
+  assert.equal(result.matchType, "synonym");
+});
+
