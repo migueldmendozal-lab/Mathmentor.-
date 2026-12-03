@@ -28,25 +28,83 @@
   "content": {
     "short_answer": "Photosynthesis converts light energy into chemical energy stored in organic molecules.",
     "explanation": "In plants, photosynthesis occurs mainly in chloroplasts. Light-dependent reactions capture energy, and the Calvin cycle uses that energy to help build carbohydrates from carbon dioxide.",
-    "steps": [],
-    "examples": [],
+    "steps": [
+      "Chlorophyll and other pigments in photosynthetic tissues absorb light energy.",
+      "The light-dependent reactions convert light energy into chemical energy carriers (ATP and NADPH); water is used and oxygen is released.",
+      "The Calvin cycle uses ATP and NADPH to incorporate carbon dioxide into organic molecules.",
+      "The resulting carbon compounds can be used to build carbohydrates and support plant growth."
+    ],
+    "examples": [
+      {
+        "prompt": "A green plant is supplied with light, water, and carbon dioxide. Which gas is released as a product of photosynthesis?",
+        "answer": "Oxygen (O₂).",
+        "working": [
+          "Water is used in the light-dependent reactions.",
+          "Those reactions release oxygen as water molecules are split.",
+          "The plant also uses carbon dioxide to build carbon-containing organic molecules."
+        ]
+      },
+      {
+        "prompt": "Why can a plant continue releasing oxygen for a time when carbon dioxide is available but light intensity is very low?",
+        "answer": "Oxygen release depends on the light-dependent reactions, so it decreases when there is too little light.",
+        "working": [
+          "Light energy drives the light-dependent reactions.",
+          "These reactions split water and release oxygen.",
+          "Carbon dioxide is used in the Calvin cycle, but it does not replace the need for light energy."
+        ]
+      }
+    ],
     "common_misconceptions": [
       {
-        "claim": "Plants get most of their mass directly from soil.",
-        "correction": "Much of a plant's dry mass comes from carbon incorporated from carbon dioxide during photosynthesis."
+        "claim": "Plants get most of their dry mass directly from soil.",
+        "correction": "Much of a plant's dry mass comes from carbon incorporated from carbon dioxide during photosynthesis. Soil supplies water and mineral nutrients, but it is not the main source of the carbon in plant biomass."
+      },
+      {
+        "claim": "Photosynthesis happens only in leaves.",
+        "correction": "Leaves are major photosynthetic organs in many plants, but other green tissues can photosynthesize when they contain suitable photosynthetic machinery."
+      },
+      {
+        "claim": "Plants photosynthesize instead of carrying out cellular respiration.",
+        "correction": "Plants carry out both photosynthesis and cellular respiration. Photosynthesis stores energy in organic molecules, while cellular respiration releases usable energy from those molecules."
       }
     ],
     "practice_questions": [
       {
         "question": "Which gas supplies the carbon atoms incorporated into sugars?",
-        "hint": "Consider the inputs to the Calvin cycle.",
-        "answer": "Carbon dioxide.",
+        "hint": "Consider the carbon input to the Calvin cycle.",
+        "answer": "Carbon dioxide (CO₂).",
         "difficulty": "beginner"
+      },
+      {
+        "question": "What are the main roles of ATP and NADPH in the Calvin cycle?",
+        "hint": "Think about energy and reducing power.",
+        "answer": "ATP supplies energy and NADPH supplies reducing power for reactions that convert fixed carbon into carbohydrate precursors.",
+        "difficulty": "intermediate"
+      },
+      {
+        "question": "Why is the overall photosynthesis equation a summary rather than a complete description of every reaction?",
+        "hint": "Compare the light-dependent reactions with the Calvin cycle.",
+        "answer": "It summarizes net inputs and outputs but hides the multiple reaction steps, intermediates, energy transfers, and regulation involved.",
+        "difficulty": "advanced"
       }
     ],
-    "formulas": [],
+    "formulas": [
+      {
+        "expression": "6 CO₂ + 6 H₂O + light energy → C₆H₁₂O₆ + 6 O₂",
+        "meaning": "A simplified net equation for oxygenic photosynthesis. It summarizes the overall stoichiometry; it is not a single-step reaction.",
+        "variables": {
+          "CO₂": "Carbon dioxide, the carbon source fixed into organic molecules",
+          "H₂O": "Water, consumed in the light-dependent reactions",
+          "light energy": "Energy captured by photosynthetic pigments",
+          "C₆H₁₂O₆": "Glucose, used here as a simplified carbohydrate product",
+          "O₂": "Oxygen released as a product"
+        }
+      }
+    ],
     "caveats": [
-      "This is a high-level overview; details vary across plant types and photosynthetic pathways."
+      "The equation is a simplified net summary; photosynthesis proceeds through multiple light-dependent and carbon-fixation reactions.",
+      "The exact pathways, cell structures, and environmental adaptations differ among plants, algae, and photosynthetic bacteria.",
+      "Do not infer a fixed rate of photosynthesis from this equation alone; light, carbon dioxide, temperature, water availability, and physiology all matter."
     ]
   },
   "source_notes": [],
