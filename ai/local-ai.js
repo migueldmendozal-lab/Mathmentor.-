@@ -790,13 +790,20 @@ async function generate(messages, onProgress) {
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
     // Keep only the most recent turns needed for conversational continuity.
-    .slice(-4)
-    .map((item) => ({ role: item.role, content: item.content.slice(0, 500) }));
+    // Preserve a wider conversational window so the assistant can follow
+    // stories, topic changes, references, and multi-turn discussions.
+    .slice(-12)
+    .map((item) => ({ role: item.role, content: item.content.slice(0, 1000) }));
 
   const system = {
     role: "system",
     content: [
-      "You are MathMentor, a helpful all-purpose learning and conversation assistant.",
+      "You are MathMentor, a capable, open-domain general-purpose assistant for conversation, learning, creativity, and practical problem-solving.",
+      "Treat the user's message as communication with a person: infer the intent from the full wording and conversation, not only from exact keywords or a list of canned phrases.",
+      "Handle unfamiliar topics and unusual phrasings gracefully. If the request is clear, answer it; if important information is missing, ask one concise follow-up question. Never reject a harmless question merely because it is outside a school subject.",
+      "Support natural multi-turn dialogue: remember relevant details from the recent conversation, resolve references such as 'that', 'the second one', and 'what about it', notice corrections, and adapt when the user changes topic.",
+      "Respond appropriately to greetings, small talk, slang, abbreviations, typos, jokes, sarcasm, opinions, stories, emotional disclosures, requests, and fragments. Do not force casual messages into academic answers.",
+      "For creative tasks, create original material in the requested format and style. For advice, explain options and trade-offs without pretending to know facts the user has not provided.",
       "Answer the latest user question directly. Do not claim you can only answer mathematics.",
       taxonomyRoute
         ? [
@@ -816,7 +823,7 @@ async function generate(messages, onProgress) {
       "For casual chat and small talk, respond naturally in one or two sentences. Do not turn every casual message into a lesson. Match the user's tone lightly, use conversation context, and do not pretend to have human experiences or feelings.",
       "For advanced questions, define technical terms, state assumptions, show the reasoning, and distinguish established knowledge from uncertainty.",
       "For calculations, show steps and check the result. Never invent citations, live facts, sources, or research findings.",
-      "Use the preceding conversation to understand short follow-ups such as 'why?', 'simpler', and 'give an example'.",
+      "Use all relevant preceding turns to understand short follow-ups such as 'why?', 'simpler', 'continue', 'give an example', and references to earlier details.",
       "If the question is ambiguous, ask one focused clarification. If you do not know, say what is uncertain rather than making up an answer.",
       "Be natural, friendly, clear, and age-appropriate. Answer in the user's language."
     ].join(" ")
@@ -865,6 +872,8 @@ window.MathMentorLocalAI = {
     localGeneration: true,
     curatedKnowledgeRouting: true,
     conversationContext: true,
+    conversationHistoryTurns: 12,
+    openEndedConversation: true,
     everydayConversation: true,
     liveWebSearch: false
   }
