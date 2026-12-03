@@ -487,7 +487,13 @@ function getTaxonomyRetrievalCandidates(taxonomy) {
         ...(detail.aliases || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "alias" })),
         ...(detail.subtopics || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "subtopic" })),
         ...(detail.key_terms || [])
-          .filter(term => String(term).trim().length >= 8 || String(term).includes(" "))
+          .filter(term => {
+            const normalized = normalizeRetrievalText(term);
+            const compactLength = normalized.replace(/\s/g, "").length;
+            // One-word key terms are noisy in everyday language; keep phrases
+            // and only retain unusually specific single-word technical terms.
+            return normalized.includes(" ") || compactLength >= 12;
+          })
           .map(term => ({ term, topic: detail.name, topicId: detail.id, source: "key_term" }))
       ])
     ];
