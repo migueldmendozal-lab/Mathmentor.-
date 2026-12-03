@@ -210,6 +210,32 @@ test("everyday small talk works without loading the local language model", async
   assert.equal(api.capabilities.everydayConversation, true);
 });
 
+test("broad human conversation intents receive fast replies before model loading", async () => {
+  const { api } = createHarness();
+  const cases = [
+    ["May u help me?", /of course/i],
+    ["Can you help me?", /of course/i],
+    ["I need help", /what do you need help with/i],
+    ["Can I ask you something?", /ask away/i],
+    ["Guess what", /what happened/i],
+    ["I'm back", /welcome back/i],
+    ["brb", /no rush/i],
+    ["I don't get it", /explain differently/i],
+    ["Surprise me", /octopuses/i],
+    ["I'm nervous", /what's making you feel that way/i],
+    ["I did it!", /celebrating/i],
+    ["just kidding", /got it/i],
+    ["any advice?", /what's the situation/i],
+    ["good morning", /good morning/i],
+    ["I'm tired", /breather/i]
+  ];
+  for (const [message, expected] of cases) {
+    const answer = await api.generate([{ role: "user", content: message }]);
+    assert.match(answer, expected, "Unexpected response for: " + message);
+  }
+  assert.equal(api.isReady(), false, "Common conversation intents should not require model loading.");
+});
+
 test("a greeting followed by a social question receives one natural reply", async () => {
   const { api, calls } = createHarness();
   const answer = await api.generate([
