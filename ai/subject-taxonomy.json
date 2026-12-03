@@ -1495,7 +1495,15 @@
         {
           "id": "quantum-mechanics",
           "name": "Quantum mechanics",
-          "subtopics": [],
+          "subtopics": [
+            "Quantum superposition",
+            "Quantum entanglement",
+            "Quantum tunnelling",
+            "Quantum decoherence",
+            "Quantum measurement",
+            "Spin and angular momentum",
+            "Bell's theorem"
+          ],
           "aliases": [],
           "key_terms": [
             "Quantum mechanics",
