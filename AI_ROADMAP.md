@@ -55,12 +55,14 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Additional Day 3 regression hardening (December 3, 2026):** The first expanded negative tests exposed false subject matches from generic single-word key terms such as “messages,” “fictional,” and “dialogue.” The retrieval index now excludes low-specificity standalone key terms while keeping multiword key-term phrases and unusually specific technical words. The expanded suite passes **27/27 tests** (0 failed) on commit `403087e75236e953701b42e8ae490071e3560bdb`. This extends the Day 3 retrieval baseline; it does not claim embedding-based semantic search.
 
+**Further Day 3 false-positive audit (December 3, 2026):** Added 11 unrelated writing and everyday-message cases. This exposed a fuzzy-match collision between “conversation” and “conservation” caused by allowing two-character edits in long words. The matcher now accepts one-character corrections for words of at least five characters; the existing “entanglemnt” typo test still passes. The expanded GitHub Actions suite passes **28/28 tests** (0 failed) on commit `50c75c01bdd27fe9b3fb25a8087e411dac2bffa5`.
+
 ### User-requested conversational expansion
 
 - [x] Add fast, deterministic replies for common casual messages, greetings, slang, short acknowledgements, social check-ins, and simple mood statements.
 - [x] Keep short small-talk replies available without downloading the local language model.
 - [x] Improve the local model's instruction to respond naturally to everyday conversation and use recent chat context.
-- [x] Add regression coverage for everyday messages and unrelated creative-writing prompts; all 27 local-AI tests pass.
+- [x] Add regression coverage for everyday messages and unrelated creative-writing prompts; all 28 local-AI tests pass.
 - [ ] Verify the updated interface and conversation flow in a fresh Vercel Preview and on the user's Android device.
 
 **Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The current deployment API quota prevented creating a fresh preview during this run; production was not changed.
