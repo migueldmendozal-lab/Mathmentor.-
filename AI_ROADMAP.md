@@ -42,12 +42,16 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Day 2 verification note:** The catalog contains 34 disciplines, 759 topic records, and 935 subtopic hints. Each topic has at least one alternate search phrase (1,566 alias phrases total). All 759 topic IDs are unique. Some phrases intentionally overlap across fields or topics; the router now reports equal-strength matches as ambiguous, and the selected subject focus can resolve them. The taxonomy and aliases are routing aids, not 759 complete lessons or 935 fully written lessons. The example knowledge entry demonstrates a reusable lesson structure, but the library still needs more independently reviewed lesson content. The local-AI GitHub checks pass 19/19 tests. Prerequisites and learning levels are structurally consistent but are not a fully validated prerequisite graph.
 
-### Day 3 — Stronger local retrieval
+### Day 3 — Stronger local retrieval <complete>
 
-- [ ] Add normalized text matching, synonym support, and ranked retrieval across subject libraries.
-- [ ] Handle paraphrases and common misspellings without relying only on exact question wording.
-- [ ] Add related-topic retrieval and disambiguation when several fields match.
-- [ ] Keep useful metadata with curated entries so the app can identify the basis of a response.
+- [x] Add normalized text matching, curated synonym support, and ranked retrieval across the subject taxonomy.
+- [x] Handle tested paraphrases and common misspellings without relying only on exact question wording.
+- [x] Return related-topic candidates and preserve equal-strength cross-discipline matches for disambiguation.
+- [x] Attach retrieval metadata (matched phrase, match type, catalog source, and topic) to the answer context.
+- [x] Cache the normalized taxonomy candidate index so it is prepared once after the catalog loads rather than rebuilt per question.
+- [x] Use a clear taxonomy match to retry the local curated knowledge library by its canonical topic name when direct wording does not match.
+
+**Day 3 verification note:** The GitHub Actions local-AI workflow passed syntax checking and all 24 tests (24 passed, 0 failed; test suite duration about 10.5 seconds) on commit `c82a5383ff1e037a29ec30a22c590b2f8b70b705`. Tests cover the pre-existing routing suite plus typo tolerance, curated synonym matches, related topics, cross-discipline ambiguity, and paraphrase-to-curated-entry retrieval without loading the generative model. Matching uses normalization, a small curated synonym map, ranked token evidence, and bounded edit distance; it is not embedding-based semantic search. Retrieval results are routing evidence, not proof that an answer is correct, and the catalog still does not contain a full lesson for every topic.
 
 ### Day 4 — Better question answering and reasoning
 
