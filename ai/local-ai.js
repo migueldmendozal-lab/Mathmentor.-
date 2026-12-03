@@ -153,14 +153,20 @@ function detectTaxonomyField(question, taxonomy) {
   let best = null;
   let bestScore = 0;
   for (const field of taxonomy.fields) {
-    for (const candidate of [field.name, ...(field.topics || [])]) {
-      const term = String(candidate || '').toLowerCase();
+    const candidates = [
+      { term: field.name, topic: null },
+      ...(field.aliases || []).map(term => ({ term, topic: null })),
+      ...(field.topics || []).map(topic => ({ term: topic, topic })),
+      ...(field.topic_details || []).flatMap(detail => (detail.aliases || []).map(term => ({ term, topic: detail.name })))
+    ];
+    for (const candidate of candidates) {
+      const term = String(candidate.term || '').toLowerCase();
       if (term.length < 4) continue;
       const pattern = new RegExp('(^|[^a-z0-9])' + term.replaceAll('.', '\\.') + '([^a-z0-9]|$)', 'i');
       if (!pattern.test(normalized)) continue;
       const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0);
       if (score > bestScore) {
-        best = { field: field.name, topic: term === String(field.name).toLowerCase() ? null : candidate };
+        best = { field: field.name, topic: candidate.topic };
         bestScore = score;
       }
     }
@@ -285,7 +291,7 @@ window.MathMentorLocalAI = {
   model: MODEL_ID,
   getSubjectCatalog: async () => {
     const data = await loadSubjectTaxonomy();
-    return data ? data.fields.map(field => ({ name: field.name, description: field.description, topics: field.topics.slice() })) : [];
+    return data ? data.fields.map(field => ({ name: field.name, description: field.description, aliases: (field.aliases || []).slice(), prerequisites: (field.prerequisites || []).slice(), topics: field.topics.slice(), topicDetails: (field.topic_details || []).map(topic => ({ ...topic, subtopics: (topic.subtopics || []).slice(), aliases: (topic.aliases || []).slice(), key_terms: (topic.key_terms || []).slice(), prerequisites: (topic.prerequisites || []).slice() })) })) : [];
   },
   detectSubject: async question => detectTaxonomyField(question, await loadSubjectTaxonomy()),
   capabilities: {
