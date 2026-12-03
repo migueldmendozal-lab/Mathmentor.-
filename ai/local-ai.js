@@ -334,7 +334,12 @@ const RETRIEVAL_STOP_WORDS = new Set([
   "tell", "me", "about", "show", "give", "find", "help", "with", "for",
   "to", "of", "in", "on", "at", "by", "from", "into", "and", "or", "but",
   "it", "its", "this", "that", "these", "those", "i", "you", "we", "they",
-  "my", "your", "our", "their", "as", "if", "then", "than", "there"
+  "my", "your", "our", "their", "as", "if", "then", "than", "there",
+  // Generic creative-writing and social words are not reliable evidence of an academic topic.
+  "message", "messages", "birthday", "friend", "friends", "write", "writing",
+  "draft", "poem", "poems", "story", "stories", "dialogue", "fictional",
+  "character", "characters", "rainy", "afternoon", "dog", "skateboard",
+  "funny", "short"
 ]);
 
 const RETRIEVAL_SYNONYM_GROUPS = [
