@@ -32,9 +32,15 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 - [x] Establish a hierarchical catalog across 34 subject disciplines, with 759 topic entries and detailed topic records.
 - [x] Extend subtopic matching so the router can recognize narrower concepts under their parent topics.
-- [ ] Expand high-frequency concepts, aliases, key terms, prerequisites, and learning levels across remaining subjects.
-- [ ] Audit ambiguous topics that appear in multiple disciplines.
+- [x] Add 935 structured subtopics across all 34 disciplines, spanning 759 detailed topic entries.
+- [x] Add a 36-case subject-routing test covering all 34 disciplines and cross-topic examples.
+- [x] Resolve the tested information-retrieval versus AI-evaluation routing ambiguity.
+- [ ] Expand high-frequency aliases and key terms across the remaining topic entries.
+- [ ] Audit overlapping concepts and topic IDs across disciplines beyond the initial 36-case test.
+- [ ] Review prerequisites and learning-level metadata for consistency.
 - [ ] Expand reusable knowledge entries for definitions, explanations, methods, examples, misconceptions, and practice.
+
+**Day 2 progress note:** The 935 subtopics are taxonomy and retrieval hints, not 935 fully written lessons. The generative model still handles topics without a curated lesson, and its answers need the quality evaluation scheduled for Day 4.
 
 ### Day 3 — Stronger local retrieval
 
