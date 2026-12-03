@@ -189,6 +189,20 @@ async function loadSubjectTaxonomy() {
 
 function detectTaxonomyField(question, taxonomy, preferredField) {
   if (!taxonomy || !Array.isArray(taxonomy.fields)) return null;
+  const preferredName = String(preferredField || '').trim().toLowerCase();
+  const preferredFieldGroups = {
+    'business and economics': ['Business and Management', 'Economics'],
+    'health and medical sciences': ['Medicine and Health Sciences'],
+    'information technology': ['Computer Science', 'Cybersecurity'],
+    'advanced physics': ['Physics']
+  };
+  const preferredCandidates = [
+    preferredField,
+    ...(preferredFieldGroups[preferredName] || [])
+  ].filter(Boolean).map(value => String(value).toLowerCase());
+  const isPreferredField = field =>
+    preferredCandidates.includes(String(field.name).toLowerCase()) ||
+    (field.aliases || []).some(alias => preferredCandidates.includes(String(alias).toLowerCase()));
   const normalized = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   let best = null;
   let bestScore = 0;
@@ -210,7 +224,7 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
       if (term.length < 4) continue;
       const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
-      const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0) + (preferredField === field.name ? 1000 : 0);
+      const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0) + (isPreferredField(field) ? 1000 : 0);
       if (score > bestScore) {
         best = { field: field.name, topic: candidate.topic };
         bestScore = score;
