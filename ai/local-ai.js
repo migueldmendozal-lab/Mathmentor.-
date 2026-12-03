@@ -56,6 +56,89 @@ function answerCommonQuestion(question) {
   return null;
 }
 
+function answerEverydayConversation(question) {
+  const q = cleanQuestion(question)
+    .toLowerCase()
+    .replace(/[’]/g, "'")
+    .replace(/^[\s"'`]+|[\s"'`]+$/g, "")
+    .replace(/[.!?,;:]+$/g, "")
+    .replace(/\s+/g, " ");
+  if (!q) return null;
+
+  // Handle mixed greetings naturally, not only one-word greetings.
+  if (/^(hi|hello|hey|hiya|howdy)( there)?[,\s]+(how are you|how're you|hows it going|what's up|whats up)\b/.test(q)) {
+    return "Hey! I'm here and ready to chat. How are you doing?";
+  }
+
+  if (/^(wyd|what are you doing( right now)?|what're you doing( right now)?|what are you up to( right now)?|what're you up to( right now)?)$/.test(q)) {
+    return "I'm here in this chat, ready to talk or help with something. What are you up to?";
+  }
+  if (/^(wya|where are you|where are you at)$/.test(q)) {
+    return "I'm here in this chat rather than in a physical place. What's up?";
+  }
+  if (/^(yo|sup|wassup|what'?s up|whats up)( (bro|dude|man|there|mathmentor))*$/.test(q)) {
+    return "Hey! I'm here. What's on your mind?";
+  }
+  if (/^(how('?s| is) your day( going)?|how was your day|how have you been|how are things)$/.test(q)) {
+    return "I don't experience days like a person does, but I'm here and ready to chat. How has your day been?";
+  }
+  if (/^(can we talk|talk to me|i need someone to talk to|are you free to chat)$/.test(q)) {
+    return "Of course. What's on your mind?";
+  }
+  if (/^(are you there|you there|hello\??)$/.test(q)) {
+    return "Yep, I'm here. What's up?";
+  }
+  if (/^(i'?m bored|im bored|bored rn|i have nothing to do)$/.test(q)) {
+    return "We can fix that. Want a quick word game, a random interesting fact, or just a casual chat?";
+  }
+  if (/^(lol+|lmao+|haha+|hehe+|😂+|😭+)$/.test(q)) {
+    return "Haha 😄 What happened?";
+  }
+  if (/^(bruh|bro|dude|nah bro|no way)$/.test(q)) {
+    return "What's going on? 😄";
+  }
+  if (/^(ok|okay|alright|alr|got it|cool|nice|sure|yep|yeah|yup|sounds good)$/.test(q)) {
+    return "Sounds good. What should we tackle next?";
+  }
+  if (/^(nah|nope|not really)$/.test(q)) {
+    return "No worries. What would you rather do?";
+  }
+  if (/^(good night|night|gn)$/.test(q)) {
+    return "Good night! Hope you get some good rest.";
+  }
+  if (/^(i'?m confused|im confused|i am confused|this is confusing)$/.test(q)) {
+    return "That's okay. Tell me which part is confusing, and I'll explain it in a different way.";
+  }
+  if (/^(i'?m bored|im bored)$/.test(q)) {
+    return "Want to play a quick word game, hear a random fact, or just chat?";
+  }
+  if (/^(i had a bad day|today was rough|my day was awful)$/.test(q)) {
+    return "I'm sorry it was a rough day. Want to talk about what happened, or would a distraction be better?";
+  }
+  if (/^(i'?m sad|im sad|i feel sad|i feel down)$/.test(q)) {
+    return "I'm sorry you're feeling down. Do you want to tell me what's been going on?";
+  }
+  if (/^(i'?m stressed|im stressed|i feel stressed|i'm overwhelmed|im overwhelmed)$/.test(q)) {
+    return "That sounds like a lot to deal with. We can sort through what's on your mind one small step at a time.";
+  }
+  if (/^(i'?m happy|im happy|i feel great|today was great)$/.test(q)) {
+    return "That's great to hear! What made your day so good?";
+  }
+  if (/^(i'?m excited|im excited|i can't wait|im looking forward to it)$/.test(q)) {
+    return "That's exciting! What are you looking forward to?";
+  }
+  if (/^(sorry|my bad|oops|i apologize)$/.test(q)) {
+    return "No worries. You're okay—what would you like to do next?";
+  }
+  if (/^(you're welcome|ur welcome|anytime)$/.test(q)) {
+    return "Anytime! What else is on your mind?";
+  }
+  if (/^(that's crazy|thats crazy|that's wild|thats wild|for real\??|fr\??)$/.test(q)) {
+    return "Right? What part stands out to you?";
+  }
+  return null;
+}
+
 function selectedSubject() {
   try {
     if (typeof window.selectedTutorSubject === "function") {
@@ -553,6 +636,9 @@ async function generate(messages, onProgress) {
   const question = latest ? cleanQuestion(latest.content) : "";
   if (!question) return "Send me a question or tell me what you'd like to talk about.";
 
+  const conversationalAnswer = answerEverydayConversation(question);
+  if (conversationalAnswer) return conversationalAnswer;
+
   const commonAnswer = answerCommonQuestion(question);
   if (commonAnswer) return commonAnswer;
 
@@ -589,6 +675,7 @@ async function generate(messages, onProgress) {
       questionIntent ? ("Likely request intent: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the user's intended response format from the wording and conversation.",
       "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
       "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
+      "For casual chat and small talk, respond naturally in one or two sentences. Do not turn every casual message into a lesson. Match the user's tone lightly, use conversation context, and do not pretend to have human experiences or feelings.",
       "For advanced questions, define technical terms, state assumptions, show the reasoning, and distinguish established knowledge from uncertainty.",
       "For calculations, show steps and check the result. Never invent citations, live facts, sources, or research findings.",
       "Use the preceding conversation to understand short follow-ups such as 'why?', 'simpler', and 'give an example'.",
@@ -640,6 +727,7 @@ window.MathMentorLocalAI = {
     localGeneration: true,
     curatedKnowledgeRouting: true,
     conversationContext: true,
+    everydayConversation: true,
     liveWebSearch: false
   }
 };
