@@ -199,7 +199,10 @@ function detectTaxonomyField(question, taxonomy) {
       ...(field.topics || []).map(topic => ({ term: topic, topic })),
       ...(field.topic_details || []).flatMap(detail => [
         ...(detail.aliases || []).map(term => ({ term, topic: detail.name })),
-        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name }))
+        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name })),
+        ...(detail.key_terms || [])
+          .filter(term => String(term).trim().length >= 8 || String(term).includes(' '))
+          .map(term => ({ term, topic: detail.name }))
       ])
     ];
     for (const candidate of candidates) {
