@@ -4561,7 +4561,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
   const chosen=typeof window.selectedTutorSubject==="function"?window.selectedTutorSubject():"auto";
   const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"General");
-  statusV1("MathMentor · connecting to the free all-purpose AI…");
+  statusV1("MathMentor · checking local knowledge and preparing an answer…");
   const thinking=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant","Thinking through your question…"):null;
   // Handle simple greetings deterministically; tiny local models often misread them as context-dependent questions.
   const isSimpleGreeting=/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|what's up|whats up)(\\s+(there|mathmentor))?[.!?\\s]*$/i.test(question);
@@ -4624,7 +4624,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    conversation.messages=conversation.messages.slice(-60);
    tutorHistory=[...tutorHistory,{role:"assistant",content:answer}].slice(-12);
    const row=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant",answer,null,{createdAt:assistantTime}):null;
-   if(!cloudUsed&&typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
+   if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
    statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":"Local maths tools replied · the language model needs attention.");
