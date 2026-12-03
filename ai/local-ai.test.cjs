@@ -45,9 +45,11 @@ function createHarness(overrides = {}) {
   return { api: window.MathMentorLocalAI, window, calls };
 }
 
-test("assistant prompt uses a direct, adaptive ChatGPT-like style without claiming identity", () => {
+test("assistant prompt establishes MathMentor's original, consistent voice", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
-  assert.match(source, /ChatGPT-like assistant style/i);
+  assert.match(source, /original open-domain assistant/i);
+  assert.match(source, /distinctive idea: make every conversation clearer/i);
+  assert.match(source, /quietly confident/i);
   assert.match(source, /Sound like a thoughtful conversation partner, not a script/i);
   assert.match(source, /Avoid canned openings/i);
   assert.match(source, /Do not imitate a specific person or claim to be ChatGPT/i);
@@ -618,3 +620,41 @@ test("a paraphrased topic can retrieve its canonical curated lesson locally", as
   assert.ok(window.mmDeepMathLocalEngineV6);
 });
 
+
+
+test("contextual short replies are understood as real follow-ups", async () => {
+  const { api, calls } = createHarness();
+  const answer = await api.generate([
+    { role: "user", content: "Can you help me?" },
+    { role: "assistant", content: "Of course! What do you need help with? You can ask me anything, or tell me what's going on." },
+    { role: "user", content: "On math" }
+  ]);
+  assert.match(answer, /Math it is/i);
+  assert.match(answer, /Send the exact problem/i);
+  assert.match(answer, /show the steps/i);
+  assert.equal(calls.length, 0, "A contextual short reply should not need a model download.");
+});
+
+test("topic fragments work even when they arrive without a long sentence", async () => {
+  const { api } = createHarness();
+  const cases = [
+    ["math", /Math it is/i],
+    ["for science", /Science it is/i],
+    ["on coding", /Coding, then/i],
+    ["writing", /Writing it is/i],
+    ["history", /History, got it/i]
+  ];
+  for (const [message, expected] of cases) {
+    assert.match(await api.generate([{ role: "user", content: message }]), expected, message);
+  }
+});
+
+test("MathMentor resolves a user's selection from its previous suggestions", async () => {
+  const { api } = createHarness();
+  const answer = await api.generate([
+    { role: "assistant", content: "Want a quick word game, a random interesting fact, or just a casual chat?" },
+    { role: "user", content: "the first one" }
+  ]);
+  assert.match(answer, /word chain/i);
+  assert.match(answer, /planet/i);
+});
