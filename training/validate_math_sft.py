@@ -4,7 +4,7 @@ This deterministic checker validates declared arithmetic expressions, answer val
 and (where supplied) all accepted roots. It cannot judge teaching quality by itself.
 """
 from __future__ import annotations
-import argparse, ast, json, math, operator
+import argparse, ast, json, math, operator, unicodedata
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
@@ -45,7 +45,7 @@ def same_number(actual, expected):
     return abs(float(actual - target)) <= 1e-8 * max(1.0, abs(float(target)))
 
 def validate(path):
-    errors, topics, count = [], Counter(), 0
+    errors, topics, count, seen_prompts = [], Counter(), 0, set()
     for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
@@ -62,6 +62,10 @@ def validate(path):
             if any(not isinstance(m.get("content"), str) or not m["content"].strip() for m in messages):
                 raise ValueError("message content must be non-empty text")
             system, user, assistant = (m["content"] for m in messages)
+            normalized_user = " ".join(unicodedata.normalize("NFKC", user).casefold().split())
+            if normalized_user in seen_prompts:
+                raise ValueError("duplicate normalized user prompt")
+            seen_prompts.add(normalized_user)
             if any(term not in system for term in REQUIRED):
                 raise ValueError("system prompt is missing a tutoring instruction")
             if "Final answer:" not in assistant:
@@ -105,17 +109,18 @@ def validate(path):
             errors.append(f"line {line_no}: {exc}")
     if count == 0:
         errors.append("dataset is empty")
-    return count, errors, topics
+    return count, errors, topics, len(seen_prompts)
 
 def main():
     parser = argparse.ArgumentParser(description="Validate MathMentor math-tutoring SFT JSONL")
     parser.add_argument("--input", default="training/data/math_tutoring_sft.jsonl")
     parser.add_argument("--expected-count", type=int, default=55)
     args = parser.parse_args()
-    count, errors, topics = validate(Path(args.input))
-    passed = not errors and count == args.expected_count
-    print(json.dumps({"examples": count, "topics": dict(sorted(topics.items())),
-                      "errors": errors, "status": "PASS" if passed else "FAIL"}, indent=2))
+    count, errors, topics, unique_prompts = validate(Path(args.input))
+    passed = not errors and count == args.expected_count and unique_prompts == count
+    print(json.dumps({"examples": count, "unique_prompts": unique_prompts,
+                      "topics": dict(sorted(topics.items())), "errors": errors,
+                      "status": "PASS" if passed else "FAIL"}, indent=2))
     if not passed:
         raise SystemExit(1)
 

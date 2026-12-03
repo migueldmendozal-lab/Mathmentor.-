@@ -62,6 +62,19 @@ This writes `training/data/processed/sft_ready.jsonl` and reports its domain/ton
 
 The five examples are a seed set, not enough data to teach broad language ability or make the 1B model ChatGPT-like. The uploaded examples do not include license/provenance details, so confirm you have permission to use and redistribute their content before combining them with a larger public training corpus. The current from-scratch pretraining loop is not supervised fine-tuning; a dedicated, carefully evaluated SFT stage is still needed.
 
+
+### Supplementary unique math-tutoring batch
+
+A second, original SFT source is stored as `training/data/math_tutoring_unique_100.jsonl.gz` to keep the repository compact. It contains **100 curated examples**, **93 topic labels**, and a difficulty mix of 32 beginner, 48 intermediate, and 20 advanced examples. The user prompts are unique within this batch and were checked for exact normalized prompt overlap against the previously uploaded 4,596-example maths corpus.
+
+Validate it in CI, or prepare a local SFT-ready copy with:
+
+    gzip -dc training/data/math_tutoring_unique_100.jsonl.gz > /tmp/mathmentor_math_unique_100.jsonl
+    python training/validate_math_sft.py --input /tmp/mathmentor_math_unique_100.jsonl --expected-count 100
+    python training/prepare_conversation_data.py --input /tmp/mathmentor_math_unique_100.jsonl --output training/data/processed/math_tutoring_unique_100_ready.jsonl
+
+The arithmetic checker evaluates the declared verification expressions and checks accepted final answers; it does not prove that every explanation is pedagogically complete. This is prepared training data, **not trained model weights**. The repository's current 1B trainer is a from-scratch text pretrainer; a dedicated supervised fine-tuning stage is still required to learn from these conversations.
+
 ## 4. Run a pipeline smoke test
 
 A smoke test swaps in a tiny 2-layer, 128-wide model and checks the data/training/checkpoint path. It is **not** a 1B run and its loss is not a quality result:

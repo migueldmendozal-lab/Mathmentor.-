@@ -1,0 +1,26 @@
+{
+  "dataset_name": "MathMentor Original Unique Math Tutoring Extension",
+  "version": "1.0.0",
+  "file": "math_tutoring_unique_100.jsonl.gz",
+  "format": "gzip-compressed UTF-8 JSONL, OpenAI Chat Completions messages",
+  "record_count": 100,
+  "unique_user_prompts": 100,
+  "topic_labels": 93,
+  "difficulty_distribution": {
+    "beginner": 32,
+    "intermediate": 48,
+    "advanced": 20
+  },
+  "declared_numeric_verification_expressions": 103,
+  "validation": {
+    "jsonl_and_message_structure": "PASS",
+    "unique_prompts_within_batch": "PASS",
+    "normalized_exact_prompt_overlap_with_uploaded_4596_corpus": 0,
+    "declared_numeric_expressions": "PASS",
+    "accepted_answers_present": "PASS"
+  },
+  "provenance": "Original synthetic examples authored for MathMentor in this project session.",
+  "note": "Automated arithmetic checks validate declared expressions and answer strings. They do not certify every explanation's teaching quality and do not constitute model training.",
+  "sha256_uncompressed": "e363216c2561abb34ed8ea15788426c8db043bef3ce48907cbb206cbe29e5fb2",
+  "sha256_gzip": "f0c0b426edde49ce248e2f30f6ce42581f6561a503af8a30d7313aca11d38517"
+}
