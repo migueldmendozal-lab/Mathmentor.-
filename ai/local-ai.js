@@ -86,7 +86,7 @@ function answerEverydayConversation(question) {
   if (/^(can we talk|talk to me|i need someone to talk to|are you free to chat)$/.test(q)) {
     return "Of course. What's on your mind?";
   }
-  if (/^(are you there|you there|hello\??)$/.test(q)) {
+  if (/^(are you there|you there)$/.test(q)) {
     return "Yep, I'm here. What's up?";
   }
   if (/^(i'?m bored|im bored|bored rn|i have nothing to do)$/.test(q)) {
