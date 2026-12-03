@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "id": "photosynthesis-overview",
+  "field": "Biology",
+  "topic": "Photosynthesis",
+  "subtopic": "Light-dependent reactions",
+  "title": "Photosynthesis: overview",
+  "entry_type": "explanation",
+  "learning_levels": [
+    "beginner",
+    "intermediate",
+    "university"
+  ],
+  "key_terms": [
+    "photosynthesis",
+    "chloroplast",
+    "chlorophyll",
+    "light-dependent reactions",
+    "Calvin cycle"
+  ],
+  "prerequisites": [
+    "Cell structure",
+    "Energy"
+  ],
+  "aliases": [
+    "how plants make food"
+  ],
+  "content": {
+    "short_answer": "Photosynthesis converts light energy into chemical energy stored in organic molecules.",
+    "explanation": "In plants, photosynthesis occurs mainly in chloroplasts. Light-dependent reactions capture energy, and the Calvin cycle uses that energy to help build carbohydrates from carbon dioxide.",
+    "steps": [],
+    "examples": [],
+    "common_misconceptions": [
+      {
+        "claim": "Plants get most of their mass directly from soil.",
+        "correction": "Much of a plant's dry mass comes from carbon incorporated from carbon dioxide during photosynthesis."
+      }
+    ],
+    "practice_questions": [
+      {
+        "question": "Which gas supplies the carbon atoms incorporated into sugars?",
+        "hint": "Consider the inputs to the Calvin cycle.",
+        "answer": "Carbon dioxide.",
+        "difficulty": "beginner"
+      }
+    ],
+    "formulas": [],
+    "caveats": [
+      "This is a high-level overview; details vary across plant types and photosynthetic pathways."
+    ]
+  },
+  "source_notes": [],
+  "review_status": "draft",
+  "updated_at": "2026-12-03"
+}
