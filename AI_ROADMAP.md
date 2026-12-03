@@ -1,67 +1,78 @@
-# MathMentor: 8-Day Build Roadmap
+# MathMentor: 7-Day Build Roadmap
 
-**Target window:** December 3–10, 2026  
+**Target window:** December 3–9, 2026  
 **Working branch:** `feature/mathmentor-1b-training`  
 **Deployment target:** Vercel Preview only; production remains untouched.
 
 ## Product goal
 
-Build a capable, free, local-first all-purpose assistant that can hold natural conversations and answer questions across school subjects, university disciplines, professional fields, and everyday topics. It must answer questions directly, support advanced questions where reliable knowledge is available, explain its reasoning, use specialist tools, and acknowledge uncertainty.
+Build a capable, free, local-first all-purpose assistant that can hold natural conversations and answer questions across school subjects, university disciplines, professional fields, and everyday topics. It should answer directly, explain its reasoning, use specialist tools, and acknowledge uncertainty.
 
 "All subjects known to humanity" is an open-ended scope, not a finite checklist. The first release should provide broad subject routing and a scalable way to add knowledge, not claim complete knowledge or perfect expert reasoning.
 
-## Eight-day plan
+## Seven-day plan
 
-### Day 1 — Conversation and answer routing
+### Day 1 — Conversation and answer routing <complete>
+
 - [x] Handle common greetings, thanks, introductions, capability questions, and casual chat.
-- [x] Route supported questions through built-in mathematics and physics solvers before the small language model.
-- [x] Route matching questions into the existing curated subject libraries.
+- [x] Route supported questions through built-in mathematics and physics solvers before generic generation.
+- [x] Route matching questions into the curated subject libraries.
 - [x] Preserve conversation context for built-in follow-up explanations.
-- [x] Fix the chat feedback path so it does not depend on an undefined cloud-state variable.
-- [x] Document the current model limits and local-first behavior.
+- [x] Fix the local tutor initialization bug: the knowledge catalog and helper functions were private to one script but consumed by another.
+- [x] Expose the deterministic math and physics solvers to the local AI module and built-in diagnostics.
+- [x] Add 12 dependency-free automated checks and a GitHub Actions workflow.
+- [x] Pass 14/14 in-app diagnostics in Chromium.
+- [x] Browser-test a greeting, a solved linear equation, a curated quantum-physics answer, a contextual follow-up, and a general-knowledge answer from the actual local model.
+- [x] Verify the narrow-screen layout at a 390 px viewport with no horizontal overflow.
+- [x] Confirm the Vercel Preview deployment is READY.
+
+**Day 1 verification note:** The browser test loaded the 4-bit local language model and generated a general-knowledge answer with no page errors or failed requests. The 390 px test is a viewport simulation, not a measurement on every physical Android phone. Model speed and memory use still need checking on the user's actual device during later release testing.
 
 ### Day 2 — Subject taxonomy and knowledge coverage
-- [ ] Create a hierarchical catalog of academic, university, professional, creative, and practical disciplines.
-- [ ] Organize every subject into fields, topics, subtopics, key terms, prerequisites, and learning levels.
-- [ ] Expand reusable knowledge-entry schemas for definitions, explanations, methods, examples, misconceptions, and practice.
-- [ ] Prioritize high-frequency cross-disciplinary concepts and common question forms.
+
+- [x] Establish a hierarchical catalog across 34 subject disciplines, with 759 topic entries and detailed topic records.
+- [x] Extend subtopic matching so the router can recognize narrower concepts under their parent topics.
+- [ ] Expand high-frequency concepts, aliases, key terms, prerequisites, and learning levels across remaining subjects.
+- [ ] Audit ambiguous topics that appear in multiple disciplines.
+- [ ] Expand reusable knowledge entries for definitions, explanations, methods, examples, misconceptions, and practice.
 
 ### Day 3 — Stronger local retrieval
-- [ ] Add normalized text matching, synonym support, and ranked retrieval across all subject libraries.
-- [ ] Handle paraphrases and misspellings without depending on exact question wording.
+
+- [ ] Add normalized text matching, synonym support, and ranked retrieval across subject libraries.
+- [ ] Handle paraphrases and common misspellings without relying only on exact question wording.
 - [ ] Add related-topic retrieval and disambiguation when several fields match.
-- [ ] Keep metadata with curated entries so the app can identify the basis of a response.
+- [ ] Keep useful metadata with curated entries so the app can identify the basis of a response.
 
 ### Day 4 — Better question answering and reasoning
+
 - [ ] Evaluate the local model on a fixed test set covering conversation, school subjects, university topics, and advanced questions.
 - [ ] Improve prompts, context selection, answer checks, and unsupported-answer handling.
-- [ ] Evaluate possible larger free local models against mobile memory, download size, speed, and quality before changing the default.
-- [ ] Do not introduce a paid API or silently send user messages to a cloud provider.
+- [ ] Evaluate larger free local models against mobile memory, download size, speed, and answer quality before changing the default.
+- [ ] Keep user messages out of paid AI APIs and undisclosed cloud inference.
 
 ### Day 5 — Specialist tools
-- [ ] Improve math and science solving paths with checked steps and unit handling.
+
+- [ ] Improve maths and science solving with checked steps and unit handling.
 - [ ] Add reusable writing, translation, summarization, coding, and research helpers.
 - [ ] Add quiz, flashcard, study-note, and practice-question generation.
 - [ ] Test each tool against known examples and edge cases.
 
-### Day 6 — Personal assistant features
-- [ ] Add local task and reminder records.
-- [ ] Add conversation context controls, saved notes, and chat organization.
-- [ ] Add study plans and user-controlled learning preferences.
-- [ ] Test notification behavior on supported browsers; clearly explain when a reminder only works while the app is open.
+### Day 6 — Personal assistant and interface
 
-### Day 7 — Interface and accessibility
 - [ ] Refine the blue, ChatGPT-inspired chat experience without copying protected branding or assets.
-- [ ] Improve Android and small-screen layouts.
+- [ ] Improve Android and small-screen layouts, accessibility, labels, and keyboard support.
 - [ ] Polish loading, progress, error, empty, and offline states.
-- [ ] Add accessible labels, keyboard support, and readable response formatting.
+- [ ] Add local task and reminder records, saved notes, and chat organization.
+- [ ] Add study plans and user-controlled learning preferences.
+- [ ] Explain clearly when reminders only work while the app is open.
 
-### Day 8 — Integration and release checks
-- [ ] Test normal conversation and follow-up questions.
-- [ ] Test representative questions from every major subject family.
+### Day 7 — Integration and release checks
+
+- [ ] Test normal conversation, follow-ups, and representative questions from every major subject family.
 - [ ] Test advanced questions, ambiguity, false premises, and unknown topics.
 - [ ] Verify the app does not fabricate sources or live information.
 - [ ] Verify local privacy claims, first-download messaging, and low-memory behavior.
+- [ ] Test model load and response speed on a real Android device.
 - [ ] Fix release-blocking errors and deploy a Vercel Preview.
 - [ ] Keep production untouched unless separately authorized.
 
@@ -69,13 +80,13 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 - The chat responds to ordinary greetings and everyday messages.
 - A recognized subject question reaches the relevant knowledge entry or specialist solver before generic generation.
-- Follow-up questions use the previous conversation where available.
-- Unrecognized questions still receive a best-effort local model response when the model is loaded.
+- Follow-up questions use previous conversation context where available.
+- Unrecognized questions receive a best-effort local-model response when the model is loaded.
 - Unsupported, live, or uncertain facts are not presented as verified.
-- The app explains that its model and knowledge coverage have limits.
-- No paid AI service is required, and prompts remain on-device in the local model path.
-- The preview passes the release test set on a supported device.
+- The app explains that model size and curated knowledge coverage have limits.
+- No paid AI service is required, and prompts remain on-device in the local language-model path.
+- The preview passes the release test set on supported devices.
 
 ## Important technical reality
 
-The existing 135M-parameter browser model is small. A larger local model may improve answer quality but increases download, memory, and speed requirements, particularly on phones. More stored questions do not make a model reason better by themselves. The project combines curated knowledge, retrieval, deterministic specialist tools, and a generative model; all components need separate tests.
+The current browser language model is SmolLM2-135M-Instruct in 4-bit ONNX format. It is small. A larger local model may improve answer quality but increases download, memory, and speed requirements, particularly on phones. More stored questions do not make a model reason better by themselves. MathMentor combines curated knowledge, retrieval, deterministic specialist tools, and a generative model; each component needs separate tests.
