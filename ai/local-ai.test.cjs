@@ -315,6 +315,14 @@ test("subject catalog returns the complete structured hierarchy", async () => {
 });
 
 
+test("local model has optional WebGPU acceleration with CPU/WASM fallback", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /navigator\.gpu/);
+  assert.match(source, /device:\s*"webgpu"/);
+  assert.match(source, /switching to CPU mode/);
+  assert.match(source, /if \(!pipe\)\s*\{\s*pipe = await pipeline\("text-generation", MODEL_ID, pipelineOptions\);/);
+});
+
 test("main page scripts parse and the chat is wired to the local module", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];

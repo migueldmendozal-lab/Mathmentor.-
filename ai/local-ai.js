@@ -628,7 +628,7 @@ async function load() {
           : 1;
       }
 
-      const pipe = await pipeline("text-generation", MODEL_ID, {
+      const pipelineOptions = {
         dtype: "q4",
         progress_callback: (event) => {
           if (!event || !event.status) return;
@@ -640,10 +640,40 @@ async function load() {
             setStatus("Downloading local AI model files…");
           }
         }
-      });
+      };
+
+      let pipe = null;
+      let executionMode = "CPU/WASM";
+      // Use WebGPU only when the browser exposes an adapter. Some phones and
+      // integrated GPUs cannot run every ONNX graph on WebGPU, so any failure
+      // falls back to the established CPU/WASM path without changing the model.
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.gpu &&
+        typeof navigator.gpu.requestAdapter === "function"
+      ) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter();
+          if (adapter) {
+            setStatus("Trying graphics acceleration for the local AI…");
+            pipe = await pipeline("text-generation", MODEL_ID, {
+              ...pipelineOptions,
+              device: "webgpu"
+            });
+            executionMode = "WebGPU";
+          }
+        } catch (webgpuError) {
+          pipe = null;
+          setStatus("Graphics acceleration is unavailable; switching to CPU mode…");
+        }
+      }
+
+      if (!pipe) {
+        pipe = await pipeline("text-generation", MODEL_ID, pipelineOptions);
+      }
 
       generator = pipe;
-      setStatus("Local AI ready · responses run on this device.");
+      setStatus("Local AI ready · " + executionMode + " · responses run on this device.");
       const button = document.getElementById("mmLoadLocalAI");
       if (button) {
         button.textContent = "Local AI ready";
