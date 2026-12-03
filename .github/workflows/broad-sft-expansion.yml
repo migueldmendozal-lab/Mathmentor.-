@@ -1,0 +1,19 @@
+name: MathMentor broad SFT expansion validation
+on:
+  push:
+    branches: [feature/mathmentor-1b-training]
+    paths: ["training/data/*additional_*.jsonl", "training/validate_sft_expansion.py", ".github/workflows/broad-sft-expansion.yml"]
+  pull_request:
+    branches: [feature/mathmentor-1b-training]
+    paths: ["training/data/*additional_*.jsonl", "training/validate_sft_expansion.py", ".github/workflows/broad-sft-expansion.yml"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate expansion
+        run: |
+          python training/validate_sft_expansion.py --conversation training/data/general_conversation_sft_additional_4000_part01.jsonl training/data/general_conversation_sft_additional_4000_part02.jsonl training/data/general_conversation_sft_additional_4000_part03.jsonl training/data/general_conversation_sft_additional_4000_part04.jsonl --subject training/data/subject_sft_additional_7000_part01.jsonl training/data/subject_sft_additional_7000_part02.jsonl training/data/subject_sft_additional_7000_part03.jsonl training/data/subject_sft_additional_7000_part04.jsonl

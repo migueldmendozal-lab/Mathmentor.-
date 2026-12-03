@@ -1,0 +1,38 @@
+{
+  "dataset": "MathMentor broad SFT",
+  "version": 2,
+  "total_examples": 15000,
+  "general_conversation_examples": 5000,
+  "subject_examples": 10000,
+  "baseline_examples": {
+    "conversation": 1000,
+    "subject": 3000
+  },
+  "new_examples": {
+    "conversation": 4000,
+    "subject": 7000
+  },
+  "conversation_intent_patterns": 50,
+  "additional_subject_topic_labels": 140,
+  "total_subject_topic_labels_including_baseline": 260,
+  "added_subject_distribution": {
+    "mathematics": 500,
+    "science_technology": 500,
+    "history_geography": 500,
+    "computer_science": 500,
+    "language_literature": 500,
+    "writing_creativity": 500,
+    "everyday_practical": 500,
+    "education_learning": 500,
+    "critical_thinking": 500,
+    "arts_culture": 500,
+    "business_economics": 500,
+    "health_wellbeing_education": 500,
+    "environment_sustainability": 500,
+    "civics_law_society": 500
+  },
+  "unique_normalized_primary_user_prompts_in_new_files": 11000,
+  "provenance": "Original synthetic training drafts generated for MathMentor.",
+  "quality_note": "Automated validation checks structure and exact normalized primary-prompt uniqueness only. It does not establish semantic uniqueness, factual correctness, or expert teaching quality. Human review and held-out evaluation remain necessary.",
+  "model_status": "Dataset preparation only; the live model has not learned these examples. Fine-tuning, evaluation, and deployment remain separate."
+}
