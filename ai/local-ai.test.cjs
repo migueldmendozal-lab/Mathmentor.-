@@ -180,6 +180,11 @@ test("main page scripts parse and the chat is wired to the local module", () => 
   assert.match(html, /<script\s+type="module"\s+src="\/ai\/local-ai\.js"><\/script>/);
   assert.match(html, /window\.sendTutorMessage\s*=\s*async function/);
   assert.match(html, /window\.MathMentorLocalAI\.generate/);
+  assert.match(html, /window\.MM_LOCAL_TRAINED_KNOWLEDGE_V1\s*=\s*MM_LOCAL_TRAINED_KNOWLEDGE_V1/);
+  assert.match(html, /window\.MathMentorTutorBridgeV1\s*=\s*\{/);
+  assert.match(html, /const KB=window\.MM_LOCAL_TRAINED_KNOWLEDGE_V1/);
+  assert.match(html, /window\.explain\s*=\s*explain/);
+  assert.match(html, /window\.solvePhysicsProblem\s*=\s*solvePhysicsProblem/);
   assert.match(html, /id="mmLoadLocalAI"/);
 });
 
