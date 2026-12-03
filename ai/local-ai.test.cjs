@@ -245,3 +245,16 @@ test("health endpoint reports the local-first architecture honestly", () => {
   assert.equal(health.ai, "browser-local");
   assert.equal(health.externalAiProvider, false);
 });
+
+test("taxonomy covers all 34 disciplines with structured subtopics", () => {
+  assert.equal(taxonomy.fields.length, 34);
+  assert.equal(taxonomy.fields.reduce((sum, field) => sum + (field.topics || []).length, 0), 759);
+  assert.equal(taxonomy.fields.reduce((sum, field) => sum + (field.topic_details || []).length, 0), 759);
+  assert.ok(taxonomy.fields.every((field) =>
+    (field.topic_details || []).some((detail) => (detail.subtopics || []).length > 0)
+  ), "Every discipline should have at least one detailed subtopic");
+  const subtopicCount = taxonomy.fields.reduce((sum, field) =>
+    sum + (field.topic_details || []).reduce((count, detail) => count + (detail.subtopics || []).length, 0), 0
+  );
+  assert.equal(subtopicCount, 935);
+});
