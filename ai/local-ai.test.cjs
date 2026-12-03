@@ -189,6 +189,8 @@ function invokeHandler(relativePath, method) {
   vm.runInNewContext(source, { module: handlerModule, URL, JSON }, { filename: relativePath });
   const result = { statusCode: 200, headers: {}, body: "" };
   const response = {
+    get statusCode() { return result.statusCode; },
+    set statusCode(value) { result.statusCode = value; },
     setHeader(name, value) { result.headers[name.toLowerCase()] = value; },
     end(body) { result.body = String(body || ""); }
   };
