@@ -6,10 +6,14 @@
       "id": "define",
       "label": "Definition",
       "triggers": [
+        "what are",
         "what is",
+        "what does",
+        "definition of",
         "define",
         "meaning of",
-        "what does"
+        "what do you mean by",
+        "what is meant by"
       ],
       "response": "Give a concise definition first, then clarify scope and key terms."
     },
@@ -19,8 +23,14 @@
       "triggers": [
         "explain",
         "how does",
+        "how do",
+        "how can",
         "why does",
-        "teach me"
+        "why do",
+        "why is",
+        "why are",
+        "teach me",
+        "walk me through"
       ],
       "response": "Build from prerequisites, explain the mechanism or idea, and add an example."
     },
@@ -30,6 +40,7 @@
       "triggers": [
         "compare",
         "difference between",
+        "differentiate between",
         "versus",
         "vs"
       ],
@@ -43,7 +54,9 @@
         "calculate",
         "evaluate",
         "find",
-        "compute"
+        "compute",
+        "work out",
+        "how much is"
       ],
       "response": "Show the method, intermediate steps, assumptions, units, and a check."
     },
@@ -98,7 +111,8 @@
       "triggers": [
         "give an example",
         "examples",
-        "illustrate"
+        "illustrate",
+        "show me an example"
       ],
       "response": "Give a simple example first, then a more challenging one when useful."
     },
