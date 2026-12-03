@@ -4025,7 +4025,12 @@
         {
           "id": "geology",
           "name": "Geology",
-          "subtopics": [],
+          "subtopics": [
+            "Minerals and mineral identification",
+            "Igneous, sedimentary, and metamorphic rocks",
+            "Geological time scale",
+            "Geological maps and cross-sections"
+          ],
           "aliases": [],
           "key_terms": [
             "Geology"
@@ -4091,7 +4096,13 @@
         {
           "id": "meteorology",
           "name": "Meteorology",
-          "subtopics": [],
+          "subtopics": [
+            "Atmospheric layers and composition",
+            "Air pressure systems",
+            "Weather fronts and air masses",
+            "Weather maps and forecasting",
+            "Severe weather processes"
+          ],
           "aliases": [],
           "key_terms": [
             "Meteorology"
@@ -4113,7 +4124,13 @@
         {
           "id": "climatology",
           "name": "Climatology",
-          "subtopics": [],
+          "subtopics": [
+            "Climate classification systems",
+            "Climate variability and cycles",
+            "Paleoclimate evidence",
+            "Climate feedback mechanisms",
+            "Regional climate patterns"
+          ],
           "aliases": [],
           "key_terms": [
             "Climatology"
@@ -4135,7 +4152,13 @@
         {
           "id": "oceanography",
           "name": "Oceanography",
-          "subtopics": [],
+          "subtopics": [
+            "Surface and deep ocean currents",
+            "Tides and tidal forces",
+            "Ocean waves and swell",
+            "Seawater chemistry and salinity",
+            "Ocean-atmosphere interactions"
+          ],
           "aliases": [],
           "key_terms": [
             "Oceanography"
@@ -4157,7 +4180,13 @@
         {
           "id": "hydrology",
           "name": "Hydrology",
-          "subtopics": [],
+          "subtopics": [
+            "Watersheds and drainage basins",
+            "Surface runoff and infiltration",
+            "Groundwater and aquifers",
+            "Streamflow and hydrographs",
+            "Flood and drought processes"
+          ],
           "aliases": [],
           "key_terms": [
             "Hydrology"
@@ -4667,7 +4696,13 @@
         {
           "id": "observational-astronomy",
           "name": "Observational astronomy",
-          "subtopics": [],
+          "subtopics": [
+            "Optical, radio, and infrared telescopes",
+            "Electromagnetic spectrum in astronomy",
+            "Angular resolution and sensitivity",
+            "Apparent and absolute magnitude",
+            "Astronomical imaging and spectroscopy"
+          ],
           "aliases": [],
           "key_terms": [
             "Observational astronomy",
@@ -4691,7 +4726,13 @@
         {
           "id": "planetary-science",
           "name": "Planetary science",
-          "subtopics": [],
+          "subtopics": [
+            "Formation and migration of planets",
+            "Planetary interiors and differentiation",
+            "Planetary atmospheres and weather",
+            "Comparative planet geology",
+            "Planetary habitability indicators"
+          ],
           "aliases": [],
           "key_terms": [
             "Planetary science",
@@ -4715,7 +4756,13 @@
         {
           "id": "stellar-astrophysics",
           "name": "Stellar astrophysics",
-          "subtopics": [],
+          "subtopics": [
+            "Hydrostatic equilibrium in stars",
+            "Nuclear fusion in stellar cores",
+            "Hertzsprung-Russell diagram",
+            "Main-sequence stellar evolution",
+            "Red giants, white dwarfs, and supernovae"
+          ],
           "aliases": [],
           "key_terms": [
             "Stellar astrophysics",
@@ -4739,7 +4786,13 @@
         {
           "id": "galaxies",
           "name": "Galaxies",
-          "subtopics": [],
+          "subtopics": [
+            "Galaxy classification and morphology",
+            "Star formation in galaxies",
+            "Galactic rotation curves",
+            "Dark matter halos",
+            "Galaxy mergers and interactions"
+          ],
           "aliases": [],
           "key_terms": [
             "Galaxies"
@@ -4761,7 +4814,13 @@
         {
           "id": "cosmology",
           "name": "Cosmology",
-          "subtopics": [],
+          "subtopics": [
+            "Expansion of the universe",
+            "Cosmological redshift",
+            "Cosmic microwave background",
+            "Large-scale structure formation",
+            "Dark energy and cosmic acceleration"
+          ],
           "aliases": [],
           "key_terms": [
             "Cosmology"
@@ -6608,7 +6667,13 @@
         {
           "id": "network-security",
           "name": "Network security",
-          "subtopics": [],
+          "subtopics": [
+            "Firewalls and packet filtering",
+            "Intrusion detection and prevention",
+            "Network segmentation",
+            "Transport-layer security",
+            "Secure wireless networking"
+          ],
           "aliases": [],
           "key_terms": [
             "Network security",
@@ -6632,7 +6697,13 @@
         {
           "id": "application-security",
           "name": "Application security",
-          "subtopics": [],
+          "subtopics": [
+            "Input validation and output encoding",
+            "Session management",
+            "Secure authentication flows",
+            "API security controls",
+            "Common web application vulnerabilities"
+          ],
           "aliases": [],
           "key_terms": [
             "Application security",
@@ -6656,7 +6727,13 @@
         {
           "id": "cryptography",
           "name": "Cryptography",
-          "subtopics": [],
+          "subtopics": [
+            "Symmetric and asymmetric encryption",
+            "Key exchange and key management",
+            "Cryptographic hashes and message authentication",
+            "Digital signatures and certificates",
+            "Public key infrastructure"
+          ],
           "aliases": [],
           "key_terms": [
             "Cryptography"
@@ -6750,7 +6827,13 @@
         {
           "id": "threat-modeling",
           "name": "Threat modeling",
-          "subtopics": [],
+          "subtopics": [
+            "Assets and security objectives",
+            "Threat actors and capabilities",
+            "Attack surfaces and trust boundaries",
+            "Risk likelihood and impact",
+            "Security mitigations and residual risk"
+          ],
           "aliases": [],
           "key_terms": [
             "Threat modeling",
@@ -6774,7 +6857,13 @@
         {
           "id": "identity-and-access-management",
           "name": "Identity and access management",
-          "subtopics": [],
+          "subtopics": [
+            "Multi-factor authentication",
+            "Role-based access control",
+            "Attribute-based access control",
+            "Least privilege and access reviews",
+            "Identity federation and single sign-on"
+          ],
           "aliases": [],
           "key_terms": [
             "Identity and access management",
@@ -7115,7 +7204,13 @@
         {
           "id": "civil-engineering",
           "name": "Civil engineering",
-          "subtopics": [],
+          "subtopics": [
+            "Surveying and site measurement",
+            "Structural loads and load combinations",
+            "Geotechnical foundations",
+            "Transportation engineering",
+            "Water resources engineering"
+          ],
           "aliases": [],
           "key_terms": [
             "Civil engineering",
@@ -7139,7 +7234,13 @@
         {
           "id": "mechanical-engineering",
           "name": "Mechanical engineering",
-          "subtopics": [],
+          "subtopics": [
+            "Thermodynamic cycles",
+            "Fluid mechanics in machines",
+            "Machine elements and mechanisms",
+            "Engineering materials selection",
+            "Manufacturing processes"
+          ],
           "aliases": [],
           "key_terms": [
             "Mechanical engineering",
@@ -7163,7 +7264,13 @@
         {
           "id": "electrical-engineering",
           "name": "Electrical engineering",
-          "subtopics": [],
+          "subtopics": [
+            "Circuit analysis methods",
+            "AC and DC power systems",
+            "Electrical machines and transformers",
+            "Instrumentation and measurement",
+            "Protection and fault analysis"
+          ],
           "aliases": [],
           "key_terms": [
             "Electrical engineering",
@@ -7401,7 +7508,13 @@
         {
           "id": "control-systems",
           "name": "Control systems",
-          "subtopics": [],
+          "subtopics": [
+            "Open-loop and closed-loop control",
+            "Transfer functions and block diagrams",
+            "Stability and transient response",
+            "PID controller behavior",
+            "State-space models"
+          ],
           "aliases": [],
           "key_terms": [
             "Control systems",
@@ -7425,7 +7538,13 @@
         {
           "id": "structural-engineering",
           "name": "Structural engineering",
-          "subtopics": [],
+          "subtopics": [
+            "Load paths in structures",
+            "Beam bending and shear",
+            "Column buckling",
+            "Structural serviceability",
+            "Earthquake-resistant design principles"
+          ],
           "aliases": [],
           "key_terms": [
             "Structural engineering",
@@ -7775,7 +7894,13 @@
         {
           "id": "anatomy",
           "name": "Anatomy",
-          "subtopics": [],
+          "subtopics": [
+            "Anatomical planes and directional terms",
+            "Tissues and histology",
+            "Skeletal system organization",
+            "Muscular system structure",
+            "Nervous system anatomy"
+          ],
           "aliases": [],
           "key_terms": [
             "Anatomy"
@@ -7797,7 +7922,13 @@
         {
           "id": "physiology",
           "name": "Physiology",
-          "subtopics": [],
+          "subtopics": [
+            "Homeostasis and feedback loops",
+            "Cardiovascular physiology",
+            "Respiratory gas exchange",
+            "Renal filtration and fluid balance",
+            "Endocrine regulation"
+          ],
           "aliases": [],
           "key_terms": [
             "Physiology"
@@ -7885,7 +8016,13 @@
         {
           "id": "epidemiology",
           "name": "Epidemiology",
-          "subtopics": [],
+          "subtopics": [
+            "Incidence and prevalence",
+            "Relative risk and odds ratios",
+            "Confounding and effect modification",
+            "Cohort and case-control studies",
+            "Outbreak investigation principles"
+          ],
           "aliases": [],
           "key_terms": [
             "Epidemiology"
@@ -7907,7 +8044,13 @@
         {
           "id": "public-health",
           "name": "Public health",
-          "subtopics": [],
+          "subtopics": [
+            "Health promotion frameworks",
+            "Social determinants of health",
+            "Public health surveillance",
+            "Levels of disease prevention",
+            "Health equity and access"
+          ],
           "aliases": [],
           "key_terms": [
             "Public health",
@@ -8023,7 +8166,13 @@
         {
           "id": "medical-ethics",
           "name": "Medical ethics",
-          "subtopics": [],
+          "subtopics": [
+            "Autonomy and informed consent",
+            "Beneficence and non-maleficence",
+            "Justice in health systems",
+            "Confidentiality and privacy",
+            "Ethical review of clinical research"
+          ],
           "aliases": [],
           "key_terms": [
             "Medical ethics",
@@ -8438,7 +8587,13 @@
         {
           "id": "cognitive-psychology",
           "name": "Cognitive psychology",
-          "subtopics": [],
+          "subtopics": [
+            "Selective and divided attention",
+            "Working memory and long-term memory",
+            "Problem solving and reasoning",
+            "Judgment and decision making",
+            "Cognitive development"
+          ],
           "aliases": [],
           "key_terms": [
             "Cognitive psychology",
@@ -8462,7 +8617,13 @@
         {
           "id": "developmental-psychology",
           "name": "Developmental psychology",
-          "subtopics": [],
+          "subtopics": [
+            "Attachment and early relationships",
+            "Language development",
+            "Adolescent development",
+            "Adult development and aging",
+            "Major developmental theories"
+          ],
           "aliases": [],
           "key_terms": [
             "Developmental psychology",
@@ -8486,7 +8647,13 @@
         {
           "id": "social-psychology",
           "name": "Social psychology",
-          "subtopics": [],
+          "subtopics": [
+            "Attribution and social perception",
+            "Attitudes and attitude change",
+            "Conformity and obedience",
+            "Group dynamics and group decision making",
+            "Stereotypes and intergroup relations"
+          ],
           "aliases": [],
           "key_terms": [
             "Social psychology",
@@ -8626,7 +8793,13 @@
         {
           "id": "psychometrics",
           "name": "Psychometrics",
-          "subtopics": [],
+          "subtopics": [
+            "Reliability and measurement error",
+            "Construct and criterion validity",
+            "Standardization and norming",
+            "Norm-referenced and criterion-referenced tests",
+            "Measurement bias and fairness"
+          ],
           "aliases": [],
           "key_terms": [
             "Psychometrics"
@@ -8672,7 +8845,13 @@
         {
           "id": "learning-and-conditioning",
           "name": "Learning and conditioning",
-          "subtopics": [],
+          "subtopics": [
+            "Classical conditioning",
+            "Operant conditioning",
+            "Reinforcement schedules",
+            "Observational and social learning",
+            "Extinction and spontaneous recovery"
+          ],
           "aliases": [],
           "key_terms": [
             "Learning and conditioning",
@@ -9552,7 +9731,13 @@
         {
           "id": "accounting",
           "name": "Accounting",
-          "subtopics": [],
+          "subtopics": [
+            "Double-entry bookkeeping",
+            "Accrual and cash accounting",
+            "Income statements",
+            "Balance sheets",
+            "Cash-flow statements"
+          ],
           "aliases": [],
           "key_terms": [
             "Accounting"
@@ -9574,7 +9759,13 @@
         {
           "id": "finance",
           "name": "Finance",
-          "subtopics": [],
+          "subtopics": [
+            "Time value of money",
+            "Risk and return",
+            "Diversification and portfolio basics",
+            "Capital budgeting",
+            "Financial statement ratios"
+          ],
           "aliases": [],
           "key_terms": [
             "Finance"
@@ -9596,7 +9787,13 @@
         {
           "id": "marketing",
           "name": "Marketing",
-          "subtopics": [],
+          "subtopics": [
+            "Segmentation, targeting, and positioning",
+            "Marketing mix and the 4Ps",
+            "Consumer decision processes",
+            "Market research methods",
+            "Brand equity and brand positioning"
+          ],
           "aliases": [],
           "key_terms": [
             "Marketing"
@@ -9618,7 +9815,13 @@
         {
           "id": "operations-management",
           "name": "Operations management",
-          "subtopics": [],
+          "subtopics": [
+            "Process design and capacity planning",
+            "Inventory control",
+            "Quality management systems",
+            "Lean operations principles",
+            "Supply chain coordination"
+          ],
           "aliases": [],
           "key_terms": [
             "Operations management",
@@ -9710,7 +9913,13 @@
         {
           "id": "project-management",
           "name": "Project management",
-          "subtopics": [],
+          "subtopics": [
+            "Scope and requirements",
+            "Scheduling and critical path",
+            "Risk registers and mitigation",
+            "Stakeholder communication",
+            "Project monitoring and change control"
+          ],
           "aliases": [],
           "key_terms": [
             "Project management",
@@ -10144,7 +10353,13 @@
         {
           "id": "constitutional-law",
           "name": "Constitutional law",
-          "subtopics": [],
+          "subtopics": [
+            "Separation of powers",
+            "Fundamental rights and liberties",
+            "Judicial review",
+            "Federal and unitary structures",
+            "Constitutional interpretation"
+          ],
           "aliases": [
             "constitutional rights and government"
           ],
@@ -10192,7 +10407,13 @@
         {
           "id": "criminal-law",
           "name": "Criminal law",
-          "subtopics": [],
+          "subtopics": [
+            "Elements of an offence",
+            "Intent and culpability",
+            "Defences and legal justifications",
+            "Due process protections",
+            "Sentencing principles"
+          ],
           "aliases": [],
           "key_terms": [
             "Criminal law",
@@ -10215,7 +10436,13 @@
         {
           "id": "contract-law",
           "name": "Contract law",
-          "subtopics": [],
+          "subtopics": [
+            "Offer and acceptance",
+            "Consideration and exchange",
+            "Contract terms and interpretation",
+            "Breach and available remedies",
+            "Capacity and consent"
+          ],
           "aliases": [],
           "key_terms": [
             "Contract law",
@@ -10238,7 +10465,13 @@
         {
           "id": "international-law",
           "name": "International law",
-          "subtopics": [],
+          "subtopics": [
+            "Treaties and customary international law",
+            "State jurisdiction",
+            "State responsibility",
+            "International human rights obligations",
+            "Peaceful dispute resolution"
+          ],
           "aliases": [],
           "key_terms": [
             "International law",
@@ -10356,7 +10589,13 @@
         {
           "id": "intellectual-property",
           "name": "Intellectual property",
-          "subtopics": [],
+          "subtopics": [
+            "Copyright and related rights",
+            "Trademarks and distinctiveness",
+            "Patents and invention criteria",
+            "Trade secrets and confidentiality",
+            "Fair use and fair dealing concepts"
+          ],
           "aliases": [],
           "key_terms": [
             "Intellectual property",
@@ -10696,7 +10935,13 @@
         {
           "id": "political-theory",
           "name": "Political theory",
-          "subtopics": [],
+          "subtopics": [
+            "Political legitimacy and authority",
+            "Sovereignty and the state",
+            "Liberty and equality",
+            "Democratic theories",
+            "Political ideologies"
+          ],
           "aliases": [],
           "key_terms": [
             "Political theory",
@@ -10720,7 +10965,13 @@
         {
           "id": "comparative-politics",
           "name": "Comparative politics",
-          "subtopics": [],
+          "subtopics": [
+            "Democratic and authoritarian regimes",
+            "Political institutions",
+            "Electoral system design",
+            "Party systems",
+            "State capacity and governance"
+          ],
           "aliases": [],
           "key_terms": [
             "Comparative politics",
@@ -10744,7 +10995,13 @@
         {
           "id": "public-policy",
           "name": "Public policy",
-          "subtopics": [],
+          "subtopics": [
+            "Problem definition and agenda setting",
+            "Policy instruments and design",
+            "Policy implementation",
+            "Policy monitoring and evaluation",
+            "Cost-benefit and impact analysis"
+          ],
           "aliases": [],
           "key_terms": [
             "Public policy",
@@ -10792,7 +11049,13 @@
         {
           "id": "international-relations",
           "name": "International relations",
-          "subtopics": [],
+          "subtopics": [
+            "Realism, liberalism, and constructivism",
+            "Diplomacy and negotiation",
+            "Security dilemmas",
+            "International organizations",
+            "Conflict prevention and cooperation"
+          ],
           "aliases": [],
           "key_terms": [
             "International relations",
@@ -10979,7 +11242,13 @@
         {
           "id": "elections",
           "name": "Elections",
-          "subtopics": [],
+          "subtopics": [
+            "Electoral systems and representation",
+            "Voter behavior and turnout",
+            "Political parties and competition",
+            "Campaign communication",
+            "Election integrity and administration"
+          ],
           "aliases": [],
           "key_terms": [
             "Elections"
@@ -11198,7 +11467,13 @@
         {
           "id": "social-theory",
           "name": "Social theory",
-          "subtopics": [],
+          "subtopics": [
+            "Structural functionalism",
+            "Conflict theory",
+            "Symbolic interactionism",
+            "Social constructionism",
+            "Agency and social structure"
+          ],
           "aliases": [],
           "key_terms": [
             "Social theory",
@@ -11246,7 +11521,13 @@
         {
           "id": "social-inequality",
           "name": "Social inequality",
-          "subtopics": [],
+          "subtopics": [
+            "Social class and stratification",
+            "Social mobility",
+            "Poverty measurement",
+            "Intersectionality as an analytical framework",
+            "Inequality in education and work"
+          ],
           "aliases": [],
           "key_terms": [
             "Social inequality",
@@ -11270,7 +11551,13 @@
         {
           "id": "cultural-anthropology",
           "name": "Cultural anthropology",
-          "subtopics": [],
+          "subtopics": [
+            "Ethnographic fieldwork",
+            "Cultural relativism",
+            "Kinship and family systems",
+            "Material culture",
+            "Ritual and symbolic meaning"
+          ],
           "aliases": [],
           "key_terms": [
             "Cultural anthropology",
@@ -11386,7 +11673,13 @@
         {
           "id": "demography",
           "name": "Demography",
-          "subtopics": [],
+          "subtopics": [
+            "Fertility and birth rates",
+            "Mortality and life expectancy",
+            "Population age structures",
+            "Demographic transition",
+            "Population projections"
+          ],
           "aliases": [],
           "key_terms": [
             "Demography"
@@ -11408,7 +11701,13 @@
         {
           "id": "migration-studies",
           "name": "Migration studies",
-          "subtopics": [],
+          "subtopics": [
+            "Push and pull factors",
+            "Diaspora communities",
+            "Migration and integration",
+            "Remittances and transnational ties",
+            "Forced displacement and refugee studies"
+          ],
           "aliases": [],
           "key_terms": [
             "Migration studies",
