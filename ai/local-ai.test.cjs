@@ -126,6 +126,24 @@ test("selected subject focus disambiguates overlapping concepts", async () => {
   }
 });
 
+test("UI subject-focus labels map to the right taxonomy disciplines", async () => {
+  const cases = [
+    ["Explain double-entry bookkeeping", "Business and Economics", "Business and Management", "Accounting"],
+    ["Explain demand-pull inflation", "Business and Economics", "Economics", "Inflation"],
+    ["Explain cardiovascular system", "Health and Medical Sciences", "Medicine and Health Sciences", "Human body systems"],
+    ["Explain encryption", "Information Technology", "Cybersecurity", "Cryptography"],
+    ["Explain quantum entanglement", "Advanced Physics", "Physics", "Quantum mechanics"]
+  ];
+
+  for (const [question, selected, expectedField, expectedTopic] of cases) {
+    const { api } = createHarness({ selectedTutorSubject: () => selected });
+    const detected = await api.detectSubject(question);
+    assert.ok(detected, "Expected a match for: " + question);
+    assert.equal(detected.field, expectedField, question + " with focus " + selected);
+    assert.equal(detected.topic, expectedTopic, question + " with focus " + selected);
+  }
+});
+
 test("subject detector leaves unrelated writing prompts unforced", async () => {
   const { api } = createHarness();
   assert.equal(await api.detectSubject("Write a short story about a lost robot"), null);
