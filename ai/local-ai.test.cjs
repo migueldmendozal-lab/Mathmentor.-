@@ -49,9 +49,8 @@ test("assistant prompt establishes MathMentor's original, consistent voice", () 
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
   assert.match(source, /original open-domain assistant/i);
   assert.match(source, /distinctive idea: make every conversation clearer/i);
-  assert.match(source, /quietly confident/i);
-  assert.match(source, /Sound like a thoughtful conversation partner, not a script/i);
-  assert.match(source, /Avoid canned openings/i);
+  assert.match(source, /MathMentor's voice is clear, curious, practical, quietly confident/i);
+  assert.match(source, /Keep casual replies concise and specific/i);
   assert.match(source, /Do not imitate a specific person or claim to be ChatGPT/i);
   assert.match(source, /adaptiveResponseStyle:\s*true/);
 });
@@ -66,9 +65,8 @@ test("generation uses controlled sampling for more natural language", () => {
 
 test("open-domain conversation prompt and extended history are enabled", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
-  assert.match(source, /open-domain general-purpose assistant/i);
-  assert.match(source, /infer the intent from the full wording and conversation/i);
-  assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
+  assert.match(source, /original open-domain assistant/i);
+  assert.match(source, /Understand the whole message and recent conversation/i);
   assert.match(source, /Support natural multi-turn dialogue/i);
   assert.match(source, /\.slice\(-12\)/);
   assert.match(source, /content\.slice\(0, 1000\)/);
