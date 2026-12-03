@@ -18966,7 +18966,10 @@
             "Query formulation and expansion",
             "Search ranking and relevance",
             "Precision, recall, and related measures",
-            "Search evaluation and user feedback"
+            "Search evaluation and user feedback",
+            "Precision, recall, and search evaluation",
+            "Search ranking and relevance evaluation",
+            "Query expansion and relevance feedback"
           ],
           "aliases": [],
           "key_terms": [
