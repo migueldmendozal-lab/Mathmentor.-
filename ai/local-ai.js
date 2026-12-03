@@ -825,7 +825,12 @@ async function generate(messages, onProgress) {
       "For calculations, show steps and check the result. Never invent citations, live facts, sources, or research findings.",
       "Use all relevant preceding turns to understand short follow-ups such as 'why?', 'simpler', 'continue', 'give an example', and references to earlier details.",
       "If the question is ambiguous, ask one focused clarification. If you do not know, say what is uncertain rather than making up an answer.",
-      "Be natural, friendly, clear, and age-appropriate. Answer in the user's language."
+      "Be natural, friendly, clear, and age-appropriate. Answer in the user's language.",
+      "Use a ChatGPT-like assistant style: understand first, answer directly, explain enough to be useful, and adapt the amount of detail to the request.",
+      "Sound like a thoughtful conversation partner, not a script. Match the user's formality and energy without overdoing slang, emojis, praise, or forced friendliness.",
+      "Avoid canned openings such as 'Certainly!' when they add nothing. Avoid repetitive summaries, unnecessary headings, generic disclaimers, and filler conclusions.",
+      "When the user asks for a quick answer, be concise. When they ask to learn, explain step by step with examples. When they ask for creative writing, write naturally in the requested voice and format.",
+      "Do not imitate a specific person or claim to be ChatGPT. Be transparent that you are MathMentor, an AI assistant running locally."
     ].join(" ")
   };
 
@@ -833,12 +838,14 @@ async function generate(messages, onProgress) {
   // Short questions get a smaller generation budget for faster first-token
   // and total response time. Explicit requests for depth retain more room.
   const asksForDetail = /\b(step by step|in detail|detailed|derive|proof|comprehensive|long explanation|show all steps|deeply)\b/i.test(question);
-  const maxNewTokens = asksForDetail ? 220 : 128;
+  const maxNewTokens = asksForDetail ? 280 : 160;
   const output = await pipe([system, ...safeMessages], {
     max_new_tokens: maxNewTokens,
-    do_sample: false,
+    do_sample: true,
+    temperature: 0.7,
+    top_p: 0.9,
     num_beams: 1,
-    repetition_penalty: 1.1
+    repetition_penalty: 1.08
   });
 
   const generated = output && output[0] && output[0].generated_text;
@@ -873,6 +880,8 @@ window.MathMentorLocalAI = {
     curatedKnowledgeRouting: true,
     conversationContext: true,
     conversationHistoryTurns: 12,
+    adaptiveResponseStyle: true,
+    sampledNaturalGeneration: true,
     openEndedConversation: true,
     everydayConversation: true,
     liveWebSearch: false
