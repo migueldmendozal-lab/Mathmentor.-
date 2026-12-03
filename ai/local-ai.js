@@ -424,13 +424,15 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
   if (!normalizedQuestion) return null;
   const questionTokens = [...new Set(retrievalTokens(normalizedQuestion))];
   const ranked = [];
+  const preferredFieldNames = new Set(
+    taxonomy.fields.filter(isPreferredField).map(field => field.name)
+  );
 
   const candidates = getTaxonomyRetrievalCandidates(taxonomy);
   for (const candidate of candidates) {
     const scored = scoreRetrievalTerm(normalizedQuestion, questionTokens, candidate);
     if (!scored) continue;
-    const field = taxonomy.fields.find(item => item.name === candidate.field);
-    const preferredBoost = field && isPreferredField(field) ? 1000 : 0;
+    const preferredBoost = preferredFieldNames.has(candidate.field) ? 1000 : 0;
     ranked.push({
       field: candidate.field,
       topic: candidate.topic || null,
