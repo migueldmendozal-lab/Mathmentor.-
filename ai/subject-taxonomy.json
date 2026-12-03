@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "description": "Versioned, expandable academic and practical subject map. Curated aliases and key terms support retrieval; discipline-scoped IDs distinguish concepts that legitimately appear in multiple fields. Taxonomy metadata guides routing and does not imply complete lesson coverage.",
   "levels": [
     "beginner",
@@ -4349,8 +4349,7 @@
           "name": "Zoology",
           "subtopics": [],
           "aliases": [
-            "animal biology",
-            "animal science"
+            "animal biology"
           ],
           "key_terms": [
             "Zoology",
@@ -7376,7 +7375,6 @@
           "name": "Computer graphics",
           "subtopics": [],
           "aliases": [
-            "CG",
             "computer-generated graphics"
           ],
           "key_terms": [
@@ -13140,7 +13138,6 @@
           "name": "Strategy",
           "subtopics": [],
           "aliases": [
-            "business strategy",
             "strategic management"
           ],
           "key_terms": [
