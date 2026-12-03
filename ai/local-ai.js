@@ -200,7 +200,7 @@ const RETRIEVAL_STOP_WORDS = new Set([
 const RETRIEVAL_SYNONYM_GROUPS = [
   ["cell division", "cells split", "cell splitting", "cells dividing", "mitosis and meiosis"],
   ["genetics", "heredity", "inheritance", "inherited traits"],
-  ["inflation", "rising prices", "prices going up", "price increases", "rising price levels"],
+  ["inflation", "rising prices", "prices going up", "prices keep going up", "prices keep rising", "price increases", "rising price levels"],
   ["photosynthesis", "plants make food from sunlight", "how plants make food"],
   ["differentiation", "derivatives", "finding derivatives", "rate of change", "slope at a point"],
   ["integration", "integrals", "antiderivatives", "area under a curve", "adding up area"],
@@ -287,7 +287,7 @@ function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
     if (variant && (" " + questionNormalized + " ").includes(" " + variant + " ")) {
       const isSynonym = variant !== term;
       return {
-        score: 130 + Math.min(variant.length, 60) * 0.22 + sourceBoost + (isSynonym ? 1 : 0),
+        score: 130 + Math.min(variant.length, 60) * 0.22 + sourceBoost - (isSynonym ? 8 : 0),
         matchType: isSynonym ? "synonym" : "exact",
         matchedTerm: candidate.term
       };
@@ -313,7 +313,7 @@ function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
     if (found) matched++;
   }
   const coverage = matched / termTokens.length;
-  const minimumCoverage = termTokens.length >= 3 ? 0.67 : 0.5;
+  const minimumCoverage = termTokens.length >= 3 ? 0.67 : 1;
   if (!matched || coverage < minimumCoverage) return null;
 
   const matchType = fuzzyMatches ? "fuzzy" : "ranked";
@@ -398,11 +398,11 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
   const best = results[0];
   const candidates = results.filter(match =>
     match.field + "::" + (match.topic || "") !== best.field + "::" + (best.topic || "") &&
-    Math.abs(match.score - best.score) <= 0.75
+    Math.abs(match.score - best.score) <= 3
   ).slice(0, 6);
   const relatedTopics = results.filter(match =>
     match.field + "::" + (match.topic || "") !== best.field + "::" + (best.topic || "") &&
-    match.score >= Math.max(48, best.score * 0.48)
+    match.score >= Math.max(65, best.score * 0.55)
   ).slice(0, 5);
 
   return {
