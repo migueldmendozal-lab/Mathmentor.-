@@ -3676,6 +3676,7 @@ const MM_LOCAL_TRAINED_KNOWLEDGE_V1={
   [/\b(quantum mechanics|wavefunction|uncertainty principle|superposition)\b/,"Quantum mechanics","Quantum mechanics describes physical systems using quantum states and probabilities. Superposition means a state can be a combination of possible measurement outcomes, with probabilities determined by the state.","Use the wavefunction or state vector to calculate probabilities for measurement outcomes. The uncertainty principle constrains the spread of certain pairs of observables.","Uncertainty is not just a limitation of imperfect instruments; it is built into the mathematical structure of quantum theory.","For position and momentum, ΔxΔp ≥ ℏ/2."]
  ]
 };
+window.MM_LOCAL_TRAINED_KNOWLEDGE_V1 = MM_LOCAL_TRAINED_KNOWLEDGE_V1;
 
 /* Expanded curated local curriculum: Mathematics plus deeper coverage
    across the specialist subjects. These are authored reference patterns,
@@ -4179,7 +4180,8 @@ body:not(.light) .tutor-compose-wrap{background:rgba(7,18,37,.3);border-color:rg
    All reasoning and reference content run in the browser; no API or model weights. */
 (function(){
 "use strict";
-const KB=MM_LOCAL_TRAINED_KNOWLEDGE_V1;
+const KB=window.MM_LOCAL_TRAINED_KNOWLEDGE_V1;
+if(!KB||typeof KB!=="object")throw new Error("The shared local knowledge catalog did not initialize.");
 function add(subject,rows){
  if(!KB[subject])KB[subject]=[];
  KB[subject].unshift(...rows);
