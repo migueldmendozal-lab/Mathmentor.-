@@ -45,6 +45,18 @@ function createHarness(overrides = {}) {
   return { api: window.MathMentorLocalAI, window, calls };
 }
 
+test("open-domain conversation prompt and extended history are enabled", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /open-domain general-purpose assistant/i);
+  assert.match(source, /infer the intent from the full wording and conversation/i);
+  assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
+  assert.match(source, /Support natural multi-turn dialogue/i);
+  assert.match(source, /\.slice\(-12\)/);
+  assert.match(source, /content\.slice\(0, 1000\)/);
+  assert.match(source, /openEndedConversation:\s*true/);
+  assert.match(source, /conversationHistoryTurns:\s*12/);
+});
+
 test("local module exposes its local-first capability contract", () => {
   const { api } = createHarness();
   assert.equal(api.capabilities.localGeneration, true);
