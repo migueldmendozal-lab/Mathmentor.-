@@ -1,7 +1,6 @@
-/* MathMentor on-device language model.
- * First load downloads a quantized model (~181 MB) from Hugging Face.
- * Generation then runs in this browser using ONNX Runtime WebAssembly.
- * No prompts or conversation messages are sent to an AI provider.
+/* MathMentor on-device answer engine.
+ * The curated teaching libraries are checked before the small generative model.
+ * Generation stays in this browser; no prompts are sent to an AI provider.
  */
 const MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX";
 let generatorPromise = null;
@@ -13,12 +12,124 @@ function setStatus(message) {
   if (node) node.textContent = message;
 }
 
+function latestUserMessage(messages) {
+  return (Array.isArray(messages) ? messages : [])
+    .filter(item => item && item.role === "user" && typeof item.content === "string")
+    .slice(-1)[0] || null;
+}
+
+function cleanQuestion(value) {
+  return String(value || "").trim().replace(/\s+/g, " ");
+}
+
+function isUsableBuiltInAnswer(value) {
+  const answer = String(value || "").trim();
+  if (answer.length < 35) return false;
+  return !/(I want to make sure I explain the right idea|couldn't confidently match|could not confidently match|please include the exact math topic|ask me a math or physics question)/i.test(answer);
+}
+
+function answerCommonQuestion(question) {
+  const q = cleanQuestion(question).toLowerCase().replace(/[.!?]+$/, "");
+  if (!q) return null;
+
+  const exact = [
+    [/^(hi|hello|hey|hiya|howdy)( there)?$/, "Hey! I'm MathMentor. What would you like to explore today? I can explain topics, solve problems, help with coding and writing, or just chat."],
+    [/^(good morning|good afternoon|good evening)$/, "Hello! I hope your day is going well. What can I help you with?"],
+    [/^(what's up|whats up|sup)$/, "I'm here and ready to help. What's on your mind?"],
+    [/^(how are you|how're you|hows it going)$/, "I'm ready to help and have a conversation. How can I make your day easier?"],
+    [/^(who are you|what are you|what is your name|what's your name|whats your name)$/, "I'm MathMentor, a local-first AI learning and general-purpose assistant. I can answer questions, explain concepts, work through problems, and help with writing and coding."],
+    [/^(what can you do|what can you help me with|how can you help me)$/, "I can help with school and university subjects, general knowledge, explanations, maths, science, coding, writing, translation, summaries, brainstorming, and study support. I can make mistakes, especially on specialized questions, so important answers should be checked."],
+    [/^(are you human|are you a real person|are you alive)$/, "I'm an AI assistant, not a person. My language model runs in your browser on this device."],
+    [/^(are you sentient|do you have feelings|do you have emotions)$/, "I don't have consciousness or feelings. I generate text responses based on the message and the information available to me."],
+    [/^(thank you|thanks|thx|ty|thanks a lot)$/, "You're welcome! What would you like to work on next?"],
+    [/^(bye|goodbye|see you|see ya|talk later)$/, "See you! Come back whenever you have another question."],
+    [/^(tell me a joke|make me laugh|joke please)$/, "Why did the math book look worried? It had too many problems. 😄"],
+    [/^(are you free|does this cost money|is this free)$/, "This version is designed to use a local model in your browser without a paid AI API. The first model download needs internet data, and the browser needs enough storage and memory."],
+    [/^(can you answer advanced questions|can you answer expert questions|can you answer university questions)$/, "I can use MathMentor's subject libraries and local model to help with advanced and university-level topics. My coverage and accuracy are not unlimited, though. For frontier research or highly specialized problems, I'll try to explain what I can and identify uncertainty instead of pretending to know."],
+    [/^(do you use the internet|are you browsing|can you browse the web)$/, "This local chat engine does not currently browse the web. Its generated answers run on this device, using the built-in knowledge available in MathMentor."],
+    [/^(what is your model|which model are you using)$/, "The current local language model is SmolLM2-135M-Instruct in 4-bit ONNX format. MathMentor also has separate curated knowledge and specialist solving tools."]
+  ];
+
+  for (const [pattern, answer] of exact) {
+    if (pattern.test(q)) return answer;
+  }
+  return null;
+}
+
+function selectedSubject() {
+  try {
+    if (typeof window.selectedTutorSubject === "function") {
+      const value = window.selectedTutorSubject();
+      if (value && value !== "auto") return value;
+    }
+  } catch (error) {}
+  return null;
+}
+
+function answerFromKnowledge(question, history) {
+  const q = cleanQuestion(question);
+  const followUp = /^(why|how so|explain that|what do you mean|i don't get it|i dont get it|again|continue|more|more detail|simpler|make it easier|give an example|another example|show steps|step by step|quiz me|practice me|harder|next one|go deeper)[.!? ]*$/i.test(q);
+
+  if (followUp && typeof window.explainWithBuiltInTutor === "function") {
+    try {
+      const answer = window.explainWithBuiltInTutor(q, history);
+      if (isUsableBuiltInAnswer(answer)) return answer;
+    } catch (error) {}
+  }
+
+  const mathIntent = /\b(solve|calculate|evaluate|compute|simplify|differentiate|derivative|integrate|integral|factor|expand|matrix|determinant|probability|statistics|equation|quadratic|linear system|acceleration|velocity|force|momentum|energy|circuit|ohm's law)\b|(?:\d\s*[+\-*/^=]\s*\d)/i.test(q);
+  if (mathIntent && typeof window.explain === "function") {
+    try {
+      const answer = window.explain(q);
+      if (isUsableBuiltInAnswer(answer)) return answer;
+    } catch (error) {}
+  }
+
+  const engine = window.mmDeepMathLocalEngineV6;
+  if (engine && typeof engine.getKnowledge === "function") {
+    const preferred = selectedSubject();
+    let detected = null;
+    try {
+      if (typeof engine.resolveSubject === "function") detected = engine.resolveSubject(q);
+    } catch (error) {}
+
+    const candidates = [];
+    if (preferred) candidates.push(preferred);
+    if (detected && detected.subject && !candidates.includes(detected.subject)) {
+      candidates.push(detected.subject);
+    }
+
+    for (const subject of candidates) {
+      try {
+        const entry = engine.getKnowledge(subject, q);
+        if (entry && entry.core) {
+          let answer = entry.title + "\n\n" + entry.core;
+          if (entry.method) answer += "\n\nHow to apply it\n" + entry.method;
+          if (entry.misconception) answer += "\n\nCommon misunderstanding\n" + entry.misconception;
+          if (entry.example) answer += "\n\nWorked example\n" + entry.example;
+          answer += "\n\nI can go deeper into the assumptions, derivation, applications, or limitations of this topic.";
+          return answer;
+        }
+      } catch (error) {}
+    }
+  }
+
+  if (typeof window.explainWithBuiltInTutor === "function") {
+    try {
+      const answer = window.explainWithBuiltInTutor(q, history);
+      if (isUsableBuiltInAnswer(answer)) return answer;
+    } catch (error) {}
+  }
+
+  return null;
+}
+
 async function load() {
   if (generator) return generator;
   if (generatorPromise) return generatorPromise;
 
   loading = true;
-  setStatus("Loading local AI model (~181 MB). Keep this page open; first download needs internet…");
+  setStatus("Loading local AI model (~181 MB). The first download needs internet…");
 
   generatorPromise = (async () => {
     try {
@@ -26,7 +137,6 @@ async function load() {
         "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1"
       );
 
-      // Browser Cache API stores downloaded model files when supported.
       env.useBrowserCache = true;
       env.allowRemoteModels = true;
       if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
@@ -46,8 +156,9 @@ async function load() {
           }
         }
       });
+
       generator = pipe;
-      setStatus("Local AI ready · answers run on this device.");
+      setStatus("Local AI ready · responses run on this device.");
       const button = document.getElementById("mmLoadLocalAI");
       if (button) {
         button.textContent = "Local AI ready";
@@ -67,64 +178,43 @@ async function load() {
   return generatorPromise;
 }
 
-function answerCommonQuestion(messages) {
-  const latest = (Array.isArray(messages) ? messages : [])
-    .filter(item => item && item.role === "user" && typeof item.content === "string")
-    .slice(-1)[0];
-  const q = latest ? latest.content.trim().toLowerCase().replace(/[.!?]+$/,"") : "";
-  if (!q) return null;
-
-  const exact = [
-    [/^(hi|hello|hey|hiya|howdy)( there)?$/, "Hey! 👋 I'm MathMentor. What would you like to explore today? I can help with maths, science, coding, writing, and general questions."],
-    [/^(good morning|good afternoon|good evening)$/, "Good day! 👋 What can I help you with today?"],
-    [/^(how are you|how're you|hows it going)$/, "I'm ready to help! What are you working on or curious about today?"],
-    [/^(who are you|what are you|what is your name|whats your name)$/, "I'm MathMentor, a learning and general-purpose assistant. I can explain concepts, help solve problems, support writing and coding, and answer everyday questions."],
-    [/^(what can you do|what can you help me with|how can you help me)$/, "I can help explain school topics, work through maths and science problems, understand code, brainstorm ideas, summarize text, and answer general questions. I may make mistakes, so important facts should be checked."],
-    [/^(thank you|thanks|thx|ty)$/, "You're welcome! Let me know what you'd like help with next."],
-    [/^(bye|goodbye|see you|see ya)$/, "See you! Come back whenever you have another question."],
-    [/^(tell me a joke|make me laugh)$/, "Why did the computer go to the doctor? Because it had a virus. 😄"],
-    [/^(are you human|are you a real person)$/, "I'm an AI assistant, not a person. I generate responses using a small model running in your browser."],
-    [/^(are you free|does this cost money|is this free)$/, "MathMentor's current local AI is designed to run in your browser without a paid AI API. The first model download uses internet data, and browser storage is needed to cache it."]
-  ];
-  for (const [pattern, answer] of exact) if (pattern.test(q)) return answer;
-
-  const definitions = [
-    [/^(what is|whats|define) (photosynthesis)$/, "Photosynthesis is the process plants use to make sugars from water and carbon dioxide using energy from sunlight. It releases oxygen as a by-product."],
-    [/^(what is|whats|define) (gravity)$/, "Gravity is the attraction between objects that have mass. Earth's gravity pulls objects toward its centre and keeps us on the ground."],
-    [/^(what is|whats|define) (artificial intelligence|ai)$/, "Artificial intelligence (AI) is technology that lets computers perform tasks that usually require human-like abilities, such as understanding language, recognizing patterns, and solving problems."],
-    [/^(what is|whats|define) (a computer)$/, "A computer is an electronic device that takes in data, processes it according to instructions, can store information, and produces results."],
-    [/^(what is|whats|define) (the internet)$/, "The internet is a worldwide network of connected computer networks that exchange information using shared communication standards."],
-    [/^(what is|whats|define) (an atom)$/, "An atom is the basic unit of a chemical element. It has a nucleus containing protons and usually neutrons, with electrons around the nucleus."],
-    [/^(what is|whats|define) (energy)$/, "Energy is the capacity to cause change or do work. It appears in forms such as motion, heat, light, chemical energy, and electrical energy."],
-    [/^(what is|whats|define) (democracy)$/, "Democracy is a system of government in which people have a role in choosing leaders and influencing decisions, often through voting."],
-    [/^(what is|whats|define) (climate change)$/, "Climate change means long-term changes in Earth's temperatures and weather patterns. Recent global warming is mainly driven by human activities that release greenhouse gases."],
-    [/^(what is|whats|define) (a fraction)$/, "A fraction represents part of a whole. Its top number (numerator) tells how many parts are selected, and its bottom number (denominator) tells how many equal parts make the whole."]
-  ];
-  for (const [pattern, answer] of definitions) if (pattern.test(q)) return answer;
-
-  return null;
-}
-
 async function generate(messages, onProgress) {
-  const commonAnswer = answerCommonQuestion(messages);
+  const latest = latestUserMessage(messages);
+  const question = latest ? cleanQuestion(latest.content) : "";
+  if (!question) return "Send me a question or tell me what you'd like to talk about.";
+
+  const commonAnswer = answerCommonQuestion(question);
   if (commonAnswer) return commonAnswer;
+
+  const builtInAnswer = answerFromKnowledge(question, messages);
+  if (builtInAnswer) return builtInAnswer;
 
   const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
-    .slice(-8)
-    .map((item) => ({ role: item.role, content: item.content.slice(0, 1200) }));
+    .slice(-6)
+    .map((item) => ({ role: item.role, content: item.content.slice(0, 650) }));
 
   const system = {
     role: "system",
-    content: "You are MathMentor, a helpful all-purpose assistant for students. Respond directly to the latest message. Treat greetings and simple social messages naturally. For ordinary questions, answer the question first, then briefly explain. Use simple, clear language and examples when useful. For maths, show correct steps and check the result. For science and general knowledge, distinguish facts from guesses. Never invent sources, live information, or personal experiences. If the question is unclear, ask one focused follow-up. If you do not know, say so rather than giving an unrelated answer. Keep the response useful and concise. Be respectful and age-appropriate."
+    content: [
+      "You are MathMentor, a helpful all-purpose learning and conversation assistant.",
+      "Answer the latest user question directly. Do not claim you can only answer mathematics.",
+      "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
+      "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
+      "For advanced questions, define technical terms, state assumptions, show the reasoning, and distinguish established knowledge from uncertainty.",
+      "For calculations, show steps and check the result. Never invent citations, live facts, sources, or research findings.",
+      "Use the preceding conversation to understand short follow-ups such as 'why?', 'simpler', and 'give an example'.",
+      "If the question is ambiguous, ask one focused clarification. If you do not know, say what is uncertain rather than making up an answer.",
+      "Be natural, friendly, clear, and age-appropriate. Answer in the user's language."
+    ].join(" ")
   };
 
   if (typeof onProgress === "function") onProgress("Thinking locally on your device…");
   const output = await pipe([system, ...safeMessages], {
-    max_new_tokens: 240,
+    max_new_tokens: 300,
     do_sample: false,
-    repetition_penalty: 1.12
+    repetition_penalty: 1.1
   });
 
   const generated = output && output[0] && output[0].generated_text;
@@ -135,6 +225,7 @@ async function generate(messages, onProgress) {
   } else if (typeof generated === "string") {
     answer = generated;
   }
+
   answer = answer.trim();
   if (!answer) throw new Error("The local model returned an empty answer.");
   return answer;
@@ -145,5 +236,11 @@ window.MathMentorLocalAI = {
   generate,
   isReady: () => !!generator,
   isLoading: () => loading,
-  model: MODEL_ID
+  model: MODEL_ID,
+  capabilities: {
+    localGeneration: true,
+    curatedKnowledgeRouting: true,
+    conversationContext: true,
+    liveWebSearch: false
+  }
 };
