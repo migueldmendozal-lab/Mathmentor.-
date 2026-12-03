@@ -1502,7 +1502,12 @@
             "Quantum decoherence",
             "Quantum measurement",
             "Spin and angular momentum",
-            "Bell's theorem"
+            "Bell's theorem",
+            "Wavefunctions",
+            "Born rule and probability density",
+            "Schrodinger equation",
+            "Double-slit experiment",
+            "Heisenberg uncertainty principle"
           ],
           "aliases": [],
           "key_terms": [
@@ -2855,7 +2860,16 @@
             "pH and pOH",
             "Strong and weak acids",
             "Conjugate acid-base pairs",
-            "Buffers"
+            "Buffers",
+            "pH scale",
+            "Calculating pH",
+            "pOH and pKw",
+            "Acid dissociation constant Ka",
+            "Base dissociation constant Kb",
+            "Neutralization reactions",
+            "Acid-base titration curves",
+            "Buffer capacity",
+            "Strong acid and weak acid calculations"
           ],
           "aliases": [
             "acid base chemistry",
@@ -5168,7 +5182,16 @@
         {
           "id": "algorithms",
           "name": "Algorithms",
-          "subtopics": [],
+          "subtopics": [
+            "Time complexity",
+            "Space complexity",
+            "Big O notation",
+            "Divide and conquer",
+            "Greedy algorithms",
+            "Dynamic programming",
+            "Backtracking",
+            "Algorithm correctness"
+          ],
           "aliases": [
             "algorithm design"
           ],
@@ -5191,7 +5214,17 @@
         {
           "id": "data-structures",
           "name": "Data structures",
-          "subtopics": [],
+          "subtopics": [
+            "Arrays and dynamic arrays",
+            "Linked lists",
+            "Stacks and queues",
+            "Hash tables",
+            "Trees and binary search trees",
+            "Heaps and priority queues",
+            "Graphs",
+            "Tries",
+            "Sets and maps"
+          ],
           "aliases": [
             "data structure concepts"
           ],
@@ -5562,7 +5595,14 @@
         {
           "id": "functions-and-recursion",
           "name": "Functions and recursion",
-          "subtopics": [],
+          "subtopics": [
+            "Base case and recursive case",
+            "Call stack",
+            "Recursion depth",
+            "Tail recursion",
+            "Memoization",
+            "Recursive tree traversal"
+          ],
           "aliases": [],
           "key_terms": [
             "Functions and recursion",
@@ -5632,7 +5672,17 @@
         {
           "id": "sorting-algorithms",
           "name": "Sorting algorithms",
-          "subtopics": [],
+          "subtopics": [
+            "Bubble sort",
+            "Selection sort",
+            "Insertion sort",
+            "Merge sort",
+            "Quicksort",
+            "Heapsort",
+            "Counting sort",
+            "Radix sort",
+            "Stable and in-place sorting"
+          ],
           "aliases": [],
           "key_terms": [
             "Sorting algorithms",
@@ -5655,7 +5705,14 @@
         {
           "id": "searching-algorithms",
           "name": "Searching algorithms",
-          "subtopics": [],
+          "subtopics": [
+            "Linear search",
+            "Binary search",
+            "Depth-first search",
+            "Breadth-first search",
+            "Search trees",
+            "Hash-based lookup"
+          ],
           "aliases": [],
           "key_terms": [
             "Searching algorithms",
@@ -18454,7 +18511,17 @@
         {
           "id": "descriptive-statistics",
           "name": "Descriptive statistics",
-          "subtopics": [],
+          "subtopics": [
+            "Mean and median",
+            "Mode and range",
+            "Variance",
+            "Standard deviation",
+            "Sample and population standard deviation",
+            "Quartiles and interquartile range",
+            "Outlier detection",
+            "Skewness and kurtosis",
+            "Z-scores and standardization"
+          ],
           "aliases": [],
           "key_terms": [
             "Descriptive statistics",
@@ -18502,7 +18569,16 @@
         {
           "id": "regression",
           "name": "Regression",
-          "subtopics": [],
+          "subtopics": [
+            "Simple linear regression",
+            "Multiple linear regression",
+            "Nonlinear regression",
+            "Residual analysis",
+            "Coefficient interpretation",
+            "R-squared and adjusted R-squared",
+            "Regression assumptions",
+            "Prediction and extrapolation"
+          ],
           "aliases": [],
           "key_terms": [
             "Regression"
@@ -18786,7 +18862,16 @@
         {
           "id": "linear-regression",
           "name": "Linear regression",
-          "subtopics": [],
+          "subtopics": [
+            "Least-squares estimation",
+            "Slope and intercept",
+            "Residual plots",
+            "Coefficient of determination",
+            "Confidence intervals for coefficients",
+            "Prediction intervals",
+            "Multicollinearity",
+            "Regularization"
+          ],
           "aliases": [],
           "key_terms": [
             "Linear regression",
