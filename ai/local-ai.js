@@ -156,8 +156,7 @@ function detectTaxonomyField(question, taxonomy) {
     for (const candidate of [field.name, ...(field.topics || [])]) {
       const term = String(candidate || '').toLowerCase();
       if (term.length < 4) continue;
-      const escaped = term.replace(/[.*+?^$()|[\]\\]/g, '\\async function load() {');
-      const pattern = new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)', 'i');
+      const pattern = new RegExp('(^|[^a-z0-9])' + term.replaceAll('.', '\\.') + '([^a-z0-9]|$)', 'i');
       if (!pattern.test(normalized)) continue;
       const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0);
       if (score > bestScore) {
