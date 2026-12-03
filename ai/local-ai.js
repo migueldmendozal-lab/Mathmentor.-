@@ -189,7 +189,7 @@ async function loadSubjectTaxonomy() {
 
 function detectTaxonomyField(question, taxonomy) {
   if (!taxonomy || !Array.isArray(taxonomy.fields)) return null;
-  const normalized = cleanQuestion(question).toLowerCase().replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const normalized = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   let best = null;
   let bestScore = 0;
   for (const field of taxonomy.fields) {
@@ -202,8 +202,8 @@ function detectTaxonomyField(question, taxonomy) {
     for (const candidate of candidates) {
       const term = String(candidate.term || '').toLowerCase();
       if (term.length < 4) continue;
-      const pattern = new RegExp('(^|[^a-z0-9])' + term.replaceAll('.', '\\.') + '([^a-z0-9]|$)', 'i');
-      if (!pattern.test(normalized)) continue;
+      const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
       const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0);
       if (score > bestScore) {
         best = { field: field.name, topic: candidate.topic };
