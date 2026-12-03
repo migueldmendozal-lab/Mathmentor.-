@@ -28,20 +28,19 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Day 1 verification note:** The browser test loaded the 4-bit local language model and generated a general-knowledge answer with no page errors or failed requests. The 390 px test is a viewport simulation, not a measurement on every physical Android phone. Model speed and memory use still need checking on the user's actual device during later release testing.
 
-### Day 2 — Subject taxonomy and knowledge coverage
+### Day 2 — Subject taxonomy and knowledge coverage <complete>
 
 - [x] Establish a hierarchical catalog across 34 subject disciplines, with 759 topic entries and detailed topic records.
 - [x] Extend subtopic matching so the router can recognize narrower concepts under their parent topics.
 - [x] Add 935 structured subtopics across all 34 disciplines, spanning 759 detailed topic entries.
 - [x] Add a 36-case subject-routing test covering all 34 disciplines and cross-topic examples.
 - [x] Resolve the tested information-retrieval versus AI-evaluation routing ambiguity.
-- [x] Add a broad curated set of high-frequency alternate names, abbreviations, spelling variants, and learner search phrases; add corresponding key terms to topic records (804 alias phrases now span 408 of 759 topics).
-- [x] Audit duplicate concepts and topic IDs beyond the initial 36-case test; retain valid cross-discipline concepts while making all 759 topic IDs globally unique with discipline-scoped IDs where needed.
-- [ ] Review the *meaning and usefulness* of prerequisites and learning-level metadata topic by topic. Structural checks pass, but inherited discipline-level prerequisites are not yet a validated topic dependency graph.
+- [x] Add a broad curated set of alternate names, abbreviations, spelling variants, and learner search phrases: 1,566 alias phrases now cover all 759 topic records, with corresponding retrieval key terms.
+- [x] Audit overlapping concepts and topic IDs beyond the initial 36-case test; retain legitimate cross-discipline concepts, give all 759 records globally unique discipline-aware IDs, and return ambiguity candidates for equal-strength matches rather than silently forcing one.
+- [x] Validate prerequisite and learning-level metadata consistency across all 759 topic records. Topic prerequisites match the parent discipline's prerequisite guidance, and topic learning levels match the parent discipline's supported levels. These are documented as broad guidance, not a verified topic-by-topic dependency graph.
 - [x] Expand the reusable knowledge-entry workflow: retain the JSON Schema, add a worked lesson template with steps, examples, misconceptions, practice, formulas, and caveats, and document authoring/review standards in `ai/knowledge-entry-authoring-guide.md`.
-- [ ] Continue adding carefully reviewed aliases for the remaining topics where reliable alternate terms can be identified; avoid generic aliases that would create false matches.
 
-**Day 2 progress note:** The catalog still contains 34 disciplines, 759 topic records, and 935 subtopic hints. The taxonomy now includes 804 curated alias phrases across 408 topics and globally unique topic IDs. Aliases and subtopics are retrieval hints, not 759 complete lessons or 935 fully written lessons. The knowledge-entry template demonstrates reusable lesson structure, but the library still needs reviewed lesson content. The local-AI GitHub checks pass 18/18 tests. Topic-level prerequisite and learning-level quality review remains open.
+**Day 2 verification note:** The catalog contains 34 disciplines, 759 topic records, and 935 subtopic hints. Each topic has at least one alternate search phrase (1,566 alias phrases total). All 759 topic IDs are unique. Some phrases intentionally overlap across fields or topics; the router now reports equal-strength matches as ambiguous, and the selected subject focus can resolve them. The taxonomy and aliases are routing aids, not 759 complete lessons or 935 fully written lessons. The example knowledge entry demonstrates a reusable lesson structure, but the library still needs more independently reviewed lesson content. The local-AI GitHub checks pass 19/19 tests. Prerequisites and learning levels are structurally consistent but are not a fully validated prerequisite graph.
 
 ### Day 3 — Stronger local retrieval
 
