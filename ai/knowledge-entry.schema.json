@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathmentor.local/schemas/knowledge-entry.schema.json",
+  "title": "MathMentor Knowledge Entry",
+  "description": "Reusable structured reference entry for local retrieval and answer generation. Entries should contain checked content and honest source notes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "field",
+    "topic",
+    "title",
+    "entry_type",
+    "learning_levels",
+    "key_terms",
+    "content"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "field": {
+      "type": "string",
+      "minLength": 2
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 2
+    },
+    "subtopic": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "entry_type": {
+      "enum": [
+        "definition",
+        "explanation",
+        "method",
+        "worked_example",
+        "comparison",
+        "misconception",
+        "formula",
+        "timeline",
+        "case_study",
+        "practice_set",
+        "faq"
+      ]
+    },
+    "learning_levels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced",
+          "university",
+          "graduate",
+          "research"
+        ]
+      }
+    },
+    "key_terms": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "short_answer",
+        "explanation"
+      ],
+      "properties": {
+        "short_answer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "prompt",
+              "answer"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "prompt": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string"
+              },
+              "working": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "common_misconceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "claim",
+              "correction"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "claim": {
+                "type": "string"
+              },
+              "correction": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "practice_questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "question"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "question": {
+                "type": "string"
+              },
+              "hint": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string"
+              },
+              "difficulty": {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced",
+                  "university",
+                  "graduate",
+                  "research"
+                ]
+              }
+            }
+          }
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "expression",
+              "meaning"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "expression": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              },
+              "variables": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "caveats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "source_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "accessed_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "needs_review",
+        "reviewed"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}
