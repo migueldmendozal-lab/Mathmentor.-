@@ -187,7 +187,7 @@ async function loadSubjectTaxonomy() {
   return subjectTaxonomyPromise;
 }
 
-function detectTaxonomyField(question, taxonomy) {
+function detectTaxonomyField(question, taxonomy, preferredField) {
   if (!taxonomy || !Array.isArray(taxonomy.fields)) return null;
   const normalized = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   let best = null;
@@ -210,7 +210,7 @@ function detectTaxonomyField(question, taxonomy) {
       if (term.length < 4) continue;
       const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
-      const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0);
+      const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0) + (preferredField === field.name ? 1000 : 0);
       if (score > bestScore) {
         best = { field: field.name, topic: candidate.topic };
         bestScore = score;
@@ -285,7 +285,7 @@ async function generate(messages, onProgress) {
   if (builtInAnswer) return builtInAnswer;
 
   const [taxonomy, intentData] = await Promise.all([loadSubjectTaxonomy(), loadQuestionIntents()]);
-  const taxonomyRoute = detectTaxonomyField(question, taxonomy);
+  const taxonomyRoute = detectTaxonomyField(question, taxonomy, selectedSubject());
   const questionIntent = detectQuestionIntent(question, intentData);
   const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
@@ -341,7 +341,7 @@ window.MathMentorLocalAI = {
     const data = await loadSubjectTaxonomy();
     return data ? data.fields.map(field => ({ name: field.name, description: field.description, aliases: (field.aliases || []).slice(), prerequisites: (field.prerequisites || []).slice(), topics: field.topics.slice(), topicDetails: (field.topic_details || []).map(topic => ({ ...topic, subtopics: (topic.subtopics || []).slice(), aliases: (topic.aliases || []).slice(), key_terms: (topic.key_terms || []).slice(), prerequisites: (topic.prerequisites || []).slice() })) })) : [];
   },
-  detectSubject: async question => detectTaxonomyField(question, await loadSubjectTaxonomy()),
+  detectSubject: async question => detectTaxonomyField(question, await loadSubjectTaxonomy(), selectedSubject()),
   detectIntent: async question => detectQuestionIntent(question, await loadQuestionIntents()),
   capabilities: {
     broadSubjectTaxonomy: true,
