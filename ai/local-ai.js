@@ -187,14 +187,151 @@ async function loadSubjectTaxonomy() {
   return subjectTaxonomyPromise;
 }
 
+const RETRIEVAL_STOP_WORDS = new Set([
+  "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+  "what", "which", "who", "when", "where", "why", "how", "does", "do",
+  "did", "can", "could", "would", "should", "please", "explain", "describe",
+  "tell", "me", "about", "show", "give", "find", "help", "with", "for",
+  "to", "of", "in", "on", "at", "by", "from", "into", "and", "or", "but",
+  "it", "its", "this", "that", "these", "those", "i", "you", "we", "they",
+  "my", "your", "our", "their", "as", "if", "then", "than", "there"
+]);
+
+const RETRIEVAL_SYNONYM_GROUPS = [
+  ["cell division", "cells split", "cell splitting", "cells dividing", "mitosis and meiosis"],
+  ["genetics", "heredity", "inheritance", "inherited traits"],
+  ["inflation", "rising prices", "prices going up", "price increases", "rising price levels"],
+  ["photosynthesis", "plants make food from sunlight", "how plants make food"],
+  ["differentiation", "derivatives", "finding derivatives", "rate of change", "slope at a point"],
+  ["integration", "integrals", "antiderivatives", "area under a curve", "adding up area"],
+  ["classical mechanics", "Newtonian mechanics", "motion and forces"],
+  ["kinematics", "description of motion", "describing motion"],
+  ["cryptography", "encryption", "secure encoding"],
+  ["global warming", "climate change", "planet warming"],
+  ["programming", "coding", "writing software"],
+  ["machine learning", "learning algorithms", "machines learning from data"]
+];
+
+function normalizeRetrievalText(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9+#. ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeRetrievalToken(value) {
+  let token = normalizeRetrievalText(value).replace(/[+#.]/g, "");
+  if (token.length > 5 && token.endsWith("ies")) token = token.slice(0, -3) + "y";
+  else if (token.length > 4 && token.endsWith("s") && !token.endsWith("ss")) token = token.slice(0, -1);
+  return token;
+}
+
+function retrievalTokens(value) {
+  return normalizeRetrievalText(value)
+    .split(" ")
+    .map(normalizeRetrievalToken)
+    .filter(token => token.length > 1 && !RETRIEVAL_STOP_WORDS.has(token));
+}
+
+function editDistanceWithin(left, right, limit) {
+  if (left === right) return 0;
+  if (Math.abs(left.length - right.length) > limit) return limit + 1;
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let row = 1; row <= left.length; row++) {
+    const current = [row];
+    let rowMinimum = current[0];
+    for (let column = 1; column <= right.length; column++) {
+      const cost = left[row - 1] === right[column - 1] ? 0 : 1;
+      current[column] = Math.min(
+        current[column - 1] + 1,
+        previous[column] + 1,
+        previous[column - 1] + cost
+      );
+      rowMinimum = Math.min(rowMinimum, current[column]);
+    }
+    if (rowMinimum > limit) return limit + 1;
+    previous = current;
+  }
+  return previous[right.length];
+}
+
+function retrievalSynonymVariants(term) {
+  const normalized = normalizeRetrievalText(term);
+  const variants = new Set([normalized]);
+  for (const group of RETRIEVAL_SYNONYM_GROUPS) {
+    const normalizedGroup = group.map(normalizeRetrievalText);
+    if (normalizedGroup.includes(normalized)) {
+      for (const variant of normalizedGroup) variants.add(variant);
+    }
+  }
+  return [...variants];
+}
+
+function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
+  const term = normalizeRetrievalText(candidate.term);
+  if (!term) return null;
+  const sourceBoost = {
+    topic: 5,
+    alias: 4,
+    subtopic: 3,
+    key_term: 2,
+    discipline: 1
+  }[candidate.source] || 0;
+  const variants = retrievalSynonymVariants(term);
+  for (const variant of variants) {
+    if (variant && (" " + questionNormalized + " ").includes(" " + variant + " ")) {
+      const isSynonym = variant !== term;
+      return {
+        score: 130 + Math.min(variant.length, 60) * 0.22 + sourceBoost + (isSynonym ? 1 : 0),
+        matchType: isSynonym ? "synonym" : "exact",
+        matchedTerm: candidate.term
+      };
+    }
+  }
+
+  const termTokens = retrievalTokens(term);
+  if (!termTokens.length || !questionTokens.length) return null;
+  let matched = 0;
+  let fuzzyMatches = 0;
+  for (const token of termTokens) {
+    let found = questionTokens.includes(token);
+    if (!found) {
+      const limit = token.length >= 9 ? 2 : token.length >= 5 ? 1 : 0;
+      if (limit) {
+        found = questionTokens.some(questionToken =>
+          Math.abs(questionToken.length - token.length) <= limit &&
+          editDistanceWithin(token, questionToken, limit) <= limit
+        );
+        if (found) fuzzyMatches++;
+      }
+    }
+    if (found) matched++;
+  }
+  const coverage = matched / termTokens.length;
+  const minimumCoverage = termTokens.length >= 3 ? 0.67 : 0.5;
+  if (!matched || coverage < minimumCoverage) return null;
+
+  const matchType = fuzzyMatches ? "fuzzy" : "ranked";
+  return {
+    score: 42 + coverage * 34 + Math.min(matched, 3) * 2 + sourceBoost - fuzzyMatches * 4,
+    matchType,
+    matchedTerm: candidate.term
+  };
+}
+
 function detectTaxonomyField(question, taxonomy, preferredField) {
   if (!taxonomy || !Array.isArray(taxonomy.fields)) return null;
-  const preferredName = String(preferredField || '').trim().toLowerCase();
+  const preferredName = String(preferredField || "").trim().toLowerCase();
   const preferredFieldGroups = {
-    'business and economics': ['Business and Management', 'Economics'],
-    'health and medical sciences': ['Medicine and Health Sciences'],
-    'information technology': ['Computer Science', 'Cybersecurity'],
-    'advanced physics': ['Physics']
+    "business and economics": ["Business and Management", "Economics"],
+    "health and medical sciences": ["Medicine and Health Sciences"],
+    "information technology": ["Computer Science", "Cybersecurity"],
+    "advanced physics": ["Physics"]
   };
   const preferredCandidates = [
     preferredField,
@@ -203,54 +340,76 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
   const isPreferredField = field =>
     preferredCandidates.includes(String(field.name).toLowerCase()) ||
     (field.aliases || []).some(alias => preferredCandidates.includes(String(alias).toLowerCase()));
-  const normalized = ' ' + cleanQuestion(question).normalize("NFKD").replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
-  let best = null;
-  let bestScore = 0;
-  let bestMatches = [];
-  const addBestMatch = match => {
-    const key = match.field + "::" + (match.topic || "");
-    if (!bestMatches.some(item => item.field + "::" + (item.topic || "") === key)) {
-      bestMatches.push(match);
-    }
-  };
+
+  const normalizedQuestion = normalizeRetrievalText(question);
+  if (!normalizedQuestion) return null;
+  const questionTokens = [...new Set(retrievalTokens(normalizedQuestion))];
+  const ranked = [];
+
   for (const field of taxonomy.fields) {
     const candidates = [
-      { term: field.name, topic: null },
-      ...(field.aliases || []).map(term => ({ term, topic: null })),
-      ...(field.topics || []).map(topic => ({ term: topic, topic })),
+      { term: field.name, topic: null, source: "discipline" },
+      ...(field.aliases || []).map(term => ({ term, topic: null, source: "alias" })),
+      ...(field.topics || []).map(term => ({ term, topic: term, source: "topic" })),
       ...(field.topic_details || []).flatMap(detail => [
-        ...(detail.aliases || []).map(term => ({ term, topic: detail.name, topicId: detail.id })),
-        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name, topicId: detail.id })),
+        { term: detail.name, topic: detail.name, topicId: detail.id, source: "topic" },
+        ...(detail.aliases || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "alias" })),
+        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name, topicId: detail.id, source: "subtopic" })),
         ...(detail.key_terms || [])
-          .filter(term => String(term).trim().length >= 8 || String(term).includes(' '))
-          .map(term => ({ term, topic: detail.name, topicId: detail.id }))
+          .filter(term => String(term).trim().length >= 8 || String(term).includes(" "))
+          .map(term => ({ term, topic: detail.name, topicId: detail.id, source: "key_term" }))
       ])
     ];
+
     for (const candidate of candidates) {
-      const rawTerm = String(candidate.term || '').trim();
-      const term = rawTerm.toLowerCase();
-      // Keep short, explicitly curated acronyms such as AI, NLP, RAG, GIS,
-      // GDP, and OOP eligible without matching arbitrary short words.
-      const isCuratedAcronym = /^[A-Z0-9]{2,5}$/.test(rawTerm);
-      if (term.length < 4 && !isCuratedAcronym) continue;
-      const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
-      const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0) + (isPreferredField(field) ? 1000 : 0);
-      const match = { field: field.name, topic: candidate.topic, topicId: candidate.topicId || null };
-      if (score > bestScore) {
-        best = match;
-        bestScore = score;
-        bestMatches = [match];
-      } else if (score === bestScore) {
-        addBestMatch(match);
-      }
+      const term = normalizeRetrievalText(candidate.term);
+      const curatedAcronym = /^[A-Z0-9]{2,5}$/.test(String(candidate.term || "").trim());
+      if (!term || (term.length < 4 && !curatedAcronym)) continue;
+      const scored = scoreRetrievalTerm(normalizedQuestion, questionTokens, candidate);
+      if (!scored) continue;
+      const preferredBoost = isPreferredField(field) ? 1000 : 0;
+      ranked.push({
+        field: field.name,
+        topic: candidate.topic || null,
+        topicId: candidate.topicId || null,
+        matchedTerm: scored.matchedTerm,
+        matchType: scored.matchType,
+        source: candidate.source,
+        score: scored.score + preferredBoost
+      });
     }
   }
-  if (!best) return null;
+
+  // Keep the strongest evidence for each field/topic pair, then rank across
+  // the whole catalog so similarly worded concepts can be surfaced together.
+  const bestByTopic = new Map();
+  for (const match of ranked) {
+    const key = match.field + "::" + (match.topic || "");
+    const current = bestByTopic.get(key);
+    if (!current || match.score > current.score) bestByTopic.set(key, match);
+  }
+  const results = [...bestByTopic.values()].sort((left, right) =>
+    right.score - left.score ||
+    String(left.field).localeCompare(String(right.field)) ||
+    String(left.topic || "").localeCompare(String(right.topic || ""))
+  );
+  if (!results.length) return null;
+
+  const best = results[0];
+  const candidates = results.filter(match =>
+    match.field + "::" + (match.topic || "") !== best.field + "::" + (best.topic || "") &&
+    Math.abs(match.score - best.score) <= 0.75
+  ).slice(0, 6);
+  const relatedTopics = results.filter(match =>
+    match.field + "::" + (match.topic || "") !== best.field + "::" + (best.topic || "") &&
+    match.score >= Math.max(48, best.score * 0.48)
+  ).slice(0, 5);
+
   return {
     ...best,
-    ambiguous: bestMatches.length > 1,
-    candidates: bestMatches
+    ambiguous: candidates.length > 0,
+    candidates,
+    relatedTopics
   };
 }
 async function load() {
@@ -347,10 +506,17 @@ async function generate(messages, onProgress) {
       "You are MathMentor, a helpful all-purpose learning and conversation assistant.",
       "Answer the latest user question directly. Do not claim you can only answer mathematics.",
       taxonomyRoute
-        ? (taxonomyRoute.ambiguous
-          ? ("Potentially overlapping subject matches: " + taxonomyRoute.candidates.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Use the wording and conversation to distinguish them. If the distinction matters and is unclear, ask one focused clarification instead of pretending the route is certain.")
-          : ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + ". Use relevant established knowledge and explain uncertainty; this label is a routing hint, not evidence that a fact is verified."))
-        : "No specific subject field was confidently detected; answer the user’s actual question without forcing it into a subject.",
+        ? [
+            taxonomyRoute.ambiguous
+              ? ("Top subject matches are similarly relevant: " + taxonomyRoute.candidates.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Use the actual wording and conversation to distinguish them; ask one focused clarification only if the distinction changes the answer.")
+              : ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + "."),
+            "Retrieval evidence: " + taxonomyRoute.matchType + " match for \"" + taxonomyRoute.matchedTerm + "\" (catalog source: " + taxonomyRoute.source + ").",
+            taxonomyRoute.relatedTopics && taxonomyRoute.relatedTopics.length
+              ? ("Related catalog topics: " + taxonomyRoute.relatedTopics.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Mention a connection only when it helps answer the question.")
+              : "",
+            "These catalog matches are routing hints, not lesson content or verified evidence. Explain the topic using established knowledge and state uncertainty where appropriate."
+          ].filter(Boolean).join(" ")
+        : "No specific subject field was confidently detected; answer the user's actual question without forcing it into a subject.",
       questionIntent ? ("Likely request intent: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the user's intended response format from the wording and conversation.",
       "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
       "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
