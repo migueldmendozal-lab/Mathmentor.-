@@ -206,17 +206,24 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
   const normalized = ' ' + cleanQuestion(question).normalize("NFKD").replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   let best = null;
   let bestScore = 0;
+  let bestMatches = [];
+  const addBestMatch = match => {
+    const key = match.field + "::" + (match.topic || "");
+    if (!bestMatches.some(item => item.field + "::" + (item.topic || "") === key)) {
+      bestMatches.push(match);
+    }
+  };
   for (const field of taxonomy.fields) {
     const candidates = [
       { term: field.name, topic: null },
       ...(field.aliases || []).map(term => ({ term, topic: null })),
       ...(field.topics || []).map(topic => ({ term: topic, topic })),
       ...(field.topic_details || []).flatMap(detail => [
-        ...(detail.aliases || []).map(term => ({ term, topic: detail.name })),
-        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name })),
+        ...(detail.aliases || []).map(term => ({ term, topic: detail.name, topicId: detail.id })),
+        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name, topicId: detail.id })),
         ...(detail.key_terms || [])
           .filter(term => String(term).trim().length >= 8 || String(term).includes(' '))
-          .map(term => ({ term, topic: detail.name }))
+          .map(term => ({ term, topic: detail.name, topicId: detail.id }))
       ])
     ];
     for (const candidate of candidates) {
@@ -229,13 +236,22 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
       const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
       const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0) + (isPreferredField(field) ? 1000 : 0);
+      const match = { field: field.name, topic: candidate.topic, topicId: candidate.topicId || null };
       if (score > bestScore) {
-        best = { field: field.name, topic: candidate.topic };
+        best = match;
         bestScore = score;
+        bestMatches = [match];
+      } else if (score === bestScore) {
+        addBestMatch(match);
       }
     }
   }
-  return best;
+  if (!best) return null;
+  return {
+    ...best,
+    ambiguous: bestMatches.length > 1,
+    candidates: bestMatches
+  };
 }
 async function load() {
   if (generator) return generator;
@@ -330,7 +346,11 @@ async function generate(messages, onProgress) {
     content: [
       "You are MathMentor, a helpful all-purpose learning and conversation assistant.",
       "Answer the latest user question directly. Do not claim you can only answer mathematics.",
-      taxonomyRoute ? ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + ". Use relevant established knowledge and explain uncertainty; this label is a routing hint, not evidence that a fact is verified.") : "No specific subject field was confidently detected; answer the user’s actual question without forcing it into a subject.",
+      taxonomyRoute
+        ? (taxonomyRoute.ambiguous
+          ? ("Potentially overlapping subject matches: " + taxonomyRoute.candidates.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Use the wording and conversation to distinguish them. If the distinction matters and is unclear, ask one focused clarification instead of pretending the route is certain.")
+          : ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + ". Use relevant established knowledge and explain uncertainty; this label is a routing hint, not evidence that a fact is verified."))
+        : "No specific subject field was confidently detected; answer the user’s actual question without forcing it into a subject.",
       questionIntent ? ("Likely request intent: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the user's intended response format from the wording and conversation.",
       "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
       "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
