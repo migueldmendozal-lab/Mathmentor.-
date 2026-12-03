@@ -172,6 +172,59 @@ test("ordinary greetings are answered without loading the generative model", asy
   assert.equal(api.isReady(), false);
 });
 
+test("everyday small talk works without loading the local language model", async () => {
+  const { api, calls } = createHarness();
+  const cases = [
+    ["wyd", /here in this chat/i],
+    ["what are you doing rn?", /here in this chat/i],
+    ["what's up bro", /what's on your mind/i],
+    ["how was your day?", /don't experience days|don't experience days like a person/i],
+    ["can we talk", /what's on your mind/i],
+    ["are you there?", /i'm here|i am here/i],
+    ["im bored", /word game|interesting fact|casual chat/i],
+    ["lol", /haha|what happened/i],
+    ["bruh", /what's going on/i],
+    ["alr", /what should we tackle next/i],
+    ["good night", /good night/i],
+    ["I'm confused", /which part is confusing/i],
+    ["I had a bad day", /rough day/i],
+    ["I'm stressed", /one small step/i],
+    ["I'm happy", /great to hear/i],
+    ["sorry", /no worries/i]
+  ];
+
+  for (const [message, expected] of cases) {
+    const answer = await api.generate([{ role: "user", content: message }]);
+    assert.match(answer, expected, "Unexpected response for: " + message);
+  }
+
+  assert.equal(calls.length, 0, "Small talk should not fetch the taxonomy, intent data, or model.");
+  assert.equal(api.isReady(), false, "Small talk should not download the language model.");
+  assert.equal(api.capabilities.everydayConversation, true);
+});
+
+test("a greeting followed by a social question receives one natural reply", async () => {
+  const { api, calls } = createHarness();
+  const answer = await api.generate([
+    { role: "user", content: "Hey, how are you?" }
+  ]);
+  assert.match(answer, /here and ready to chat/i);
+  assert.equal(calls.length, 0);
+});
+
+test("unrelated creative-writing prompts are not forced into an academic subject", async () => {
+  const { api } = createHarness();
+  const prompts = [
+    "Write a birthday message for my friend.",
+    "Create a poem about a rainy afternoon.",
+    "Draft a funny dialogue between two fictional characters.",
+    "Write a short story about a dog that learns to skateboard."
+  ];
+  for (const prompt of prompts) {
+    assert.equal(await api.detectSubject(prompt), null, prompt);
+  }
+});
+
 test("built-in maths solver answers before generative model loading", async () => {
   const { api, window, calls } = createHarness();
   window.explain = (question) => question.includes("3x + 5") ? "Subtract five, then divide by three. x = 5." : null;
