@@ -124,6 +124,50 @@ function answerFromKnowledge(question, history) {
   return null;
 }
 
+let subjectTaxonomyPromise = null;
+let subjectTaxonomy = null;
+
+async function loadSubjectTaxonomy() {
+  if (subjectTaxonomy) return subjectTaxonomy;
+  if (subjectTaxonomyPromise) return subjectTaxonomyPromise;
+  subjectTaxonomyPromise = (async () => {
+    try {
+      const url = new URL('./subject-taxonomy.json', import.meta.url);
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Subject taxonomy request failed: ' + response.status);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.fields)) throw new Error('Invalid subject taxonomy format');
+      subjectTaxonomy = data;
+      return data;
+    } catch (error) {
+      subjectTaxonomyPromise = null;
+      return null;
+    }
+  })();
+  return subjectTaxonomyPromise;
+}
+
+function detectTaxonomyField(question, taxonomy) {
+  if (!taxonomy || !Array.isArray(taxonomy.fields)) return null;
+  const normalized = cleanQuestion(question).toLowerCase().replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
+  let best = null;
+  let bestScore = 0;
+  for (const field of taxonomy.fields) {
+    for (const candidate of [field.name, ...(field.topics || [])]) {
+      const term = String(candidate || '').toLowerCase();
+      if (term.length < 4) continue;
+      const escaped = term.replace(/[.*+?^$()|[\]\\]/g, '\\async function load() {');
+      const pattern = new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)', 'i');
+      if (!pattern.test(normalized)) continue;
+      const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0);
+      if (score > bestScore) {
+        best = { field: field.name, topic: term === String(field.name).toLowerCase() ? null : candidate };
+        bestScore = score;
+      }
+    }
+  }
+  return best;
+}
 async function load() {
   if (generator) return generator;
   if (generatorPromise) return generatorPromise;
@@ -189,6 +233,8 @@ async function generate(messages, onProgress) {
   const builtInAnswer = answerFromKnowledge(question, messages);
   if (builtInAnswer) return builtInAnswer;
 
+  const taxonomy = await loadSubjectTaxonomy();
+  const taxonomyRoute = detectTaxonomyField(question, taxonomy);
   const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
@@ -200,6 +246,7 @@ async function generate(messages, onProgress) {
     content: [
       "You are MathMentor, a helpful all-purpose learning and conversation assistant.",
       "Answer the latest user question directly. Do not claim you can only answer mathematics.",
+      taxonomyRoute ? ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + ". Use relevant established knowledge and explain uncertainty; this label is a routing hint, not evidence that a fact is verified.") : "No specific subject field was confidently detected; answer the user’s actual question without forcing it into a subject.",
       "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
       "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
       "For advanced questions, define technical terms, state assumptions, show the reasoning, and distinguish established knowledge from uncertainty.",
@@ -237,7 +284,13 @@ window.MathMentorLocalAI = {
   isReady: () => !!generator,
   isLoading: () => loading,
   model: MODEL_ID,
+  getSubjectCatalog: async () => {
+    const data = await loadSubjectTaxonomy();
+    return data ? data.fields.map(field => ({ name: field.name, description: field.description, topics: field.topics.slice() })) : [];
+  },
+  detectSubject: async question => detectTaxonomyField(question, await loadSubjectTaxonomy()),
   capabilities: {
+    broadSubjectTaxonomy: true,
     localGeneration: true,
     curatedKnowledgeRouting: true,
     conversationContext: true,
