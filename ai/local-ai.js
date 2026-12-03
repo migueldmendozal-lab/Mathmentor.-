@@ -249,7 +249,20 @@ async function load() {
       env.useBrowserCache = true;
       env.allowRemoteModels = true;
       if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
-        env.backends.onnx.wasm.numThreads = 1;
+        // ONNX Runtime can use multiple WASM workers only when the page is
+        // cross-origin isolated (SharedArrayBuffer is available). Keep a
+        // conservative cap for mobile devices and fall back safely to one.
+        const canUseWasmThreads =
+          typeof crossOriginIsolated !== "undefined" &&
+          crossOriginIsolated &&
+          typeof SharedArrayBuffer !== "undefined";
+        const cores = typeof navigator !== "undefined" &&
+          Number.isFinite(navigator.hardwareConcurrency)
+          ? navigator.hardwareConcurrency
+          : 1;
+        env.backends.onnx.wasm.numThreads = canUseWasmThreads
+          ? Math.max(1, Math.min(4, cores - 1))
+          : 1;
       }
 
       const pipe = await pipeline("text-generation", MODEL_ID, {
@@ -304,8 +317,9 @@ async function generate(messages, onProgress) {
   const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
-    .slice(-6)
-    .map((item) => ({ role: item.role, content: item.content.slice(0, 650) }));
+    // Keep only the most recent turns needed for conversational continuity.
+    .slice(-4)
+    .map((item) => ({ role: item.role, content: item.content.slice(0, 500) }));
 
   const system = {
     role: "system",
@@ -325,9 +339,14 @@ async function generate(messages, onProgress) {
   };
 
   if (typeof onProgress === "function") onProgress("Thinking locally on your device…");
+  // Short questions get a smaller generation budget for faster first-token
+  // and total response time. Explicit requests for depth retain more room.
+  const asksForDetail = /\b(step by step|in detail|detailed|derive|proof|comprehensive|long explanation|show all steps|deeply)\b/i.test(question);
+  const maxNewTokens = asksForDetail ? 220 : 128;
   const output = await pipe([system, ...safeMessages], {
-    max_new_tokens: 300,
+    max_new_tokens: maxNewTokens,
     do_sample: false,
+    num_beams: 1,
     repetition_penalty: 1.1
   });
 
