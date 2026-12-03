@@ -52,7 +52,17 @@ The preparation script trains a 32,768-token ByteLevel BPE tokenizer and writes 
 
 The validation split is deterministic. Inspect training/data/processed/dataset_summary.json and verify the corpus has enough variety and volume before starting expensive training.
 
-## 3. Run a pipeline smoke test
+## 3. Prepare supervised conversation examples
+
+The user-provided starter dataset is stored at `training/data/sft_seed_examples.jsonl`. It contains five chat examples covering casual Q&A, factual Q&A, creative writing, coding, and practical advice. Validate and normalize it with:
+
+    python training/prepare_conversation_data.py
+
+This writes `training/data/processed/sft_ready.jsonl` and reports its domain/tone counts. The validator checks roles, message order, and content, and flags health-adjacent or other high-stakes advice for human review. It does not train model weights.
+
+The five examples are a seed set, not enough data to teach broad language ability or make the 1B model ChatGPT-like. The uploaded examples do not include license/provenance details, so confirm you have permission to use and redistribute their content before combining them with a larger public training corpus. The current from-scratch pretraining loop is not supervised fine-tuning; a dedicated, carefully evaluated SFT stage is still needed.
+
+## 4. Run a pipeline smoke test
 
 A smoke test swaps in a tiny 2-layer, 128-wide model and checks the data/training/checkpoint path. It is **not** a 1B run and its loss is not a quality result:
 
@@ -60,7 +70,7 @@ A smoke test swaps in a tiny 2-layer, 128-wide model and checks the data/trainin
 
 The smoke-test data still needs to contain more than 2,049 tokens in both splits. If your raw sample is smaller, add a few lines of harmless sample text.
 
-## 4. Launch real 1B pretraining
+## 5. Launch real 1B pretraining
 
 Example for an 8-GPU host:
 
@@ -70,7 +80,7 @@ The defaults are intentionally conservative: one sequence per micro-batch, 16 gr
 
 The script evaluates held-out token loss and saves the best full model checkpoint. Token loss/perplexity measures language-model fit; it does **not** establish mathematical correctness. Add a separately curated, held-out maths benchmark before making claims about tutor quality.
 
-## 5. Generate a completion from a saved checkpoint
+## 6. Generate a completion from a saved checkpoint
 
     python training/generate.py --checkpoint training/checkpoints/mathmentor-1b-step-000001000.pt --tokenizer training/checkpoints/tokenizer.json --prompt "Explain why the derivative of x squared is 2x."
 
@@ -80,6 +90,8 @@ The tokenizer and checkpoint must come from the same run. The script loads a ful
 
 - model.py — transformer architecture, parameter accounting and autoregressive generation.
 - prepare_data.py — tokenizer training and corpus tokenization.
+- prepare_conversation_data.py — validates and normalizes ChatML-style SFT seed examples.
+- test_conversation_data.py — standard-library tests for uploaded conversation data.
 - train.py — FSDP/BF16 pretraining loop, evaluation and checkpointing.
 - generate.py — checkpoint inference.
 - config.json — model/training defaults.
@@ -92,7 +104,7 @@ The tokenizer and checkpoint must come from the same run. The script loads a ful
 The code defines a real approximately 1B-parameter model architecture and a from-scratch training pipeline. No full 1B pretraining has been performed by this repository change, and there is currently no trained 1B checkpoint. Do not describe it as trained until a real run completes and held-out tests have been reported.
 
 
-## 6. Single-GPU T4 experiment (small model, not the 1B model)
+**Conversation dataset note:** The five-example JSONL file is separate from raw text pretraining and is not automatically passed to the 1B trainer. Run `python training/prepare_conversation_data.py` to validate and export it for a future supervised fine-tuning stage. Health-adjacent examples are flagged for human review. This does not create model weights.\n\n## 7. Single-GPU T4 experiment (small model, not the 1B model)
 
 For a Colab T4, use the separate `config.t4.json` profile. It defines a roughly 30-million-parameter experiment (8,192-token vocabulary, width 512, 6 layers, 8 heads and 512-token context). This is useful for testing the training loop and learning from a small corpus; it is **not** the 1B model and cannot be presented as a trained 1B checkpoint.
 
