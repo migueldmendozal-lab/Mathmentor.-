@@ -446,7 +446,9 @@ function scoreRetrievalTerm(questionNormalized, questionTokens, candidate) {
   for (const token of termTokens) {
     let found = questionTokens.includes(token);
     if (!found) {
-      const limit = token.length >= 9 ? 2 : token.length >= 5 ? 1 : 0;
+      // One-edit tolerance catches common typos without confusing distinct long words
+      // such as "conversation" and "conservation".
+      const limit = token.length >= 5 ? 1 : 0;
       if (limit) {
         found = questionTokens.some(questionToken =>
           Math.abs(questionToken.length - token.length) <= limit &&
