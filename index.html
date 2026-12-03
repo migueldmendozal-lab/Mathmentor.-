@@ -4577,8 +4577,18 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
      throw new Error("The local AI module has not loaded. Refresh and try again.");
     }
    }catch(localAIError){
-    const mathLike=/\b(math|mathematics|calculate|solve|equation|algebra|geometry|fraction|percentage|derivative|integral|matrix|probability|force|velocity|acceleration)\b|[0-9]\s*[+*/=^-]\s*[0-9]/i.test(question);
-    if(mathLike){
+    const expressionCandidate=question.replace(/^(what is|calculate|evaluate)\s*/i,"").replace(/[?=]\s*$/,"").trim();
+    if(/^[0-9\s()+\-*/.^]+$/.test(expressionCandidate)){
+     try{
+      const mathResponse=await fetch("/api/math",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({expression:expressionCandidate})});
+      if(mathResponse.ok){
+       const mathData=await mathResponse.json();
+       answer=expressionCandidate+" = "+mathData.answer;
+      }
+     }catch(backendError){}
+    }
+   const mathLike=/\b(math|mathematics|calculate|solve|equation|algebra|geometry|fraction|percentage|derivative|integral|matrix|probability|force|velocity|acceleration)\b|[0-9]\s*[+*/=^-]\s*[0-9]/i.test(question);
+    if(mathLike&&!answer){
      try{
       if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
       if(!answer&&typeof window.explain==="function")answer=window.explain(question);
