@@ -130,7 +130,7 @@ test("UI subject-focus labels map to the right taxonomy disciplines", async () =
   const cases = [
     ["Explain double-entry bookkeeping", "Business and Economics", "Business and Management", "Accounting"],
     ["Explain demand-pull inflation", "Business and Economics", "Economics", "Inflation"],
-    ["Explain cardiovascular system", "Health and Medical Sciences", "Medicine and Health Sciences", "Human body systems"],
+    ["Explain cardiovascular system", "Health and Medical Sciences", "Medicine and Health Sciences", "Cardiovascular system"],
     ["Explain encryption", "Information Technology", "Cybersecurity", "Cryptography"],
     ["Explain quantum entanglement", "Advanced Physics", "Physics", "Quantum mechanics"]
   ];
