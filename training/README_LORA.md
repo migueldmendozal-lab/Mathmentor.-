@@ -16,6 +16,10 @@ The separate mathmentor_educational_corpus.txt is not automatically converted in
 3. Fine-tunes Qwen/Qwen3-0.6B with 4-bit QLoRA and LoRA adapters. Loss is computed on assistant messages only.
 4. Saves an adapter checkpoint. It does not automatically replace the current MathMentor browser model, export ONNX, or deploy the app.
 
+## Kaggle (free GPU option)
+
+See [README_KAGGLE.md](README_KAGGLE.md) and open [run_lora_kaggle.ipynb](run_lora_kaggle.ipynb). Attach a private Kaggle Dataset containing the two original uploaded files, enable the GPU accelerator, and run the notebook cells in order. The notebook writes prepared data and adapter checkpoints to `/kaggle/working/MathMentor`. Free GPU availability and quotas are controlled by Kaggle; no run is considered successful until the notebook completes and produces the adapter.
+
 ## Google Colab
 
 Open run_lora_colab.ipynb in Colab. Choose Runtime → Change runtime type → T4 GPU (or another CUDA GPU), run the notebook cells in order, and upload mathmentor_two_uploaded_sources.zip when prompted. The notebook clones the feature branch, installs the training packages, prepares the combined dataset, trains, and stores outputs in Google Drive.
