@@ -4,7 +4,7 @@ This deterministic checker verifies the supplied arithmetic expression and expec
 result. It does not prove that every explanation is pedagogically sound.
 """
 from __future__ import annotations
-import argparse, ast, json, operator
+import argparse, ast, json, operator, math
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
@@ -16,6 +16,9 @@ def calc(n):
     if isinstance(n,ast.BinOp) and type(n.op) in OPS:
         a,b=calc(n.left),calc(n.right)
         if isinstance(n.op,ast.Pow):
+            if b == Fraction(1, 2):
+                if a < 0: raise ValueError("square root of negative value is unsupported")
+                return Fraction(str(math.sqrt(float(a))))
             if b.denominator!=1 or abs(b.numerator)>8: raise ValueError("exponent out of allowed range")
             return a**b.numerator
         if isinstance(n.op,ast.Div) and b==0: raise ValueError("division by zero")
