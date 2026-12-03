@@ -64,7 +64,11 @@ module.exports = async function handler(req, res) {
   recentRequests.set(ip, recent);
 
   const model = process.env.AI_GATEWAY_MODEL;
-  const token = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  // Vercel Functions provide the short-lived OIDC token on the request context header.
+  // Keep the environment-variable fallback for local development and API-key fallback for BYOK.
+  const requestOidcToken = req.headers["x-vercel-oidc-token"];
+  const token = (typeof requestOidcToken === "string" && requestOidcToken) ||
+    process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
   if (!model || !token) {
     return send(res, 503, {
       error: "Cloud AI is not configured yet. The built-in tutor can still answer supported topics."
