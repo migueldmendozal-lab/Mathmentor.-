@@ -24,7 +24,7 @@ function cleanQuestion(value) {
 
 function isUsableBuiltInAnswer(value) {
   const answer = String(value || "").trim();
-  if (answer.length < 35) return false;
+  if (answer.length < 8) return false;
   return !/(I want to make sure I explain the right idea|couldn.t confidently match|could not confidently match|please include the exact math topic|ask me a math or physics question|please name the exact concept|paste the exercise|course catalog|does not yet contain a fully detailed reference lesson|try writing the exact equation|name the topic)/i.test(answer);
 }
 
