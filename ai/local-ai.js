@@ -148,16 +148,14 @@ async function loadQuestionIntents() {
 
 function detectQuestionIntent(question, intentData) {
   if (!intentData || !Array.isArray(intentData.intents)) return null;
-  const q = cleanQuestion(question).toLowerCase();
+  const q = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim() + ' ';
   let best = null;
   let bestLength = 0;
   for (const intent of intentData.intents) {
     for (const trigger of intent.triggers || []) {
-      const phrase = String(trigger || '').toLowerCase().trim();
-      if (!phrase || phrase.length < 3) continue;
-      if (q.includes(phrase) && phrase.length > bestLength) {
-      const pattern = new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)', 'i');
-      if (pattern.test(q) && phrase.length > bestLength) {
+      const phrase = String(trigger || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+      if (phrase.length < 3) continue;
+      if (q.includes(' ' + phrase + ' ') && phrase.length > bestLength) {
         best = intent;
         bestLength = phrase.length;
       }
@@ -165,6 +163,7 @@ function detectQuestionIntent(question, intentData) {
   }
   return best ? { id: best.id, label: best.label, guidance: best.response } : null;
 }
+
 let subjectTaxonomyPromise = null;
 let subjectTaxonomy = null;
 
