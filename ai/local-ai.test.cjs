@@ -45,6 +45,23 @@ function createHarness(overrides = {}) {
   return { api: window.MathMentorLocalAI, window, calls };
 }
 
+test("assistant prompt uses a direct, adaptive ChatGPT-like style without claiming identity", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /ChatGPT-like assistant style/i);
+  assert.match(source, /Sound like a thoughtful conversation partner, not a script/i);
+  assert.match(source, /Avoid canned openings/i);
+  assert.match(source, /Do not imitate a specific person or claim to be ChatGPT/i);
+  assert.match(source, /adaptiveResponseStyle:\s*true/);
+});
+
+test("generation uses controlled sampling for more natural language", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /do_sample:\s*true/);
+  assert.match(source, /temperature:\s*0\.7/);
+  assert.match(source, /top_p:\s*0\.9/);
+  assert.match(source, /maxNewTokens = asksForDetail \? 280 : 160/);
+});
+
 test("open-domain conversation prompt and extended history are enabled", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
   assert.match(source, /open-domain general-purpose assistant/i);
