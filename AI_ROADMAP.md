@@ -1,6 +1,7 @@
-# MathMentor: 7-Day Build Roadmap
+# MathMentor: Rapid Local-First MVP Plan
 
-**Target window:** December 3–9, 2026  
+**Accelerated MVP target:** December 4, 2026 (requested target; not a guaranteed release date)  
+**Original seven-day pacing:** superseded; the milestones below are work areas, not waiting periods.  
 **Working branch:** `feature/mathmentor-1b-training`  
 **Deployment target:** Vercel Preview only; production remains untouched.
 
@@ -10,9 +11,9 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 "All subjects known to humanity" is an open-ended scope, not a finite checklist. The first release should provide broad subject routing and a scalable way to add knowledge, not claim complete knowledge or perfect expert reasoning.
 
-## Seven-day plan
+## Build milestones (accelerated; no fixed seven-day wait)
 
-### Day 1 — Conversation and answer routing <complete>
+### Milestone 1 — Conversation and answer routing <complete>
 
 - [x] Handle common greetings, thanks, introductions, capability questions, and casual chat.
 - [x] Route supported questions through built-in mathematics and physics solvers before generic generation.
@@ -28,7 +29,7 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Day 1 verification note:** The browser test loaded the 4-bit local language model and generated a general-knowledge answer with no page errors or failed requests. The 390 px test is a viewport simulation, not a measurement on every physical Android phone. Model speed and memory use still need checking on the user's actual device during later release testing.
 
-### Day 2 — Subject taxonomy and knowledge coverage <complete>
+### Milestone 2 — Subject taxonomy and knowledge coverage <complete>
 
 - [x] Establish a hierarchical catalog across 34 subject disciplines, with 759 topic entries and detailed topic records.
 - [x] Extend subtopic matching so the router can recognize narrower concepts under their parent topics.
@@ -42,7 +43,7 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Day 2 verification note:** The catalog contains 34 disciplines, 759 topic records, and 935 subtopic hints. Each topic has at least one alternate search phrase (1,566 alias phrases total). All 759 topic IDs are unique. Some phrases intentionally overlap across fields or topics; the router now reports equal-strength matches as ambiguous, and the selected subject focus can resolve them. The taxonomy and aliases are routing aids, not 759 complete lessons or 935 fully written lessons. The example knowledge entry demonstrates a reusable lesson structure, but the library still needs more independently reviewed lesson content. The local-AI GitHub checks pass 19/19 tests. Prerequisites and learning levels are structurally consistent but are not a fully validated prerequisite graph.
 
-### Day 3 — Stronger local retrieval <complete>
+### Milestone 3 — Stronger local retrieval <complete>
 
 - [x] Add normalized text matching, curated synonym support, and ranked retrieval across the subject taxonomy.
 - [x] Handle tested paraphrases and common misspellings without relying only on exact question wording.
@@ -57,6 +58,8 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Further Day 3 false-positive audit (December 3, 2026):** Added 11 unrelated writing and everyday-message cases. This exposed a fuzzy-match collision between “conversation” and “conservation” caused by allowing two-character edits in long words. The matcher now accepts one-character corrections for words of at least five characters; the existing “entanglemnt” typo test still passes. The expanded GitHub Actions suite passes **28/28 tests** (0 failed) on commit `50c75c01bdd27fe9b3fb25a8087e411dac2bffa5`.
 
+**Mobile inference speed path (December 3, 2026):** The local model loader now attempts WebGPU when the browser exposes a GPU adapter, then falls back to the existing CPU/WASM backend if WebGPU initialization or model loading fails. The model ID and 181 MB first-download size are unchanged. A CI regression check verifies that both the optional GPU path and CPU fallback remain present. The expanded suite passes **29/29 tests** (0 failed) on commit `f16799ec19a29717b4098d0a572077ee0c5607c0`. This static check does not prove that WebGPU works on every Android device; real-device performance testing is still required.
+
 ### User-requested conversational expansion
 
 - [x] Add fast, deterministic replies for common casual messages, greetings, slang, short acknowledgements, social check-ins, and simple mood statements.
@@ -67,21 +70,21 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 **Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The current deployment API quota prevented creating a fresh preview during this run; production was not changed.
 
-### Day 4 — Better question answering and reasoning
+### Milestone 4 — Better question answering and reasoning
 
 - [ ] Evaluate the local model on a fixed test set covering conversation, school subjects, university topics, and advanced questions.
 - [ ] Improve prompts, context selection, answer checks, and unsupported-answer handling.
 - [ ] Evaluate larger free local models against mobile memory, download size, speed, and answer quality before changing the default.
 - [ ] Keep user messages out of paid AI APIs and undisclosed cloud inference.
 
-### Day 5 — Specialist tools
+### Milestone 5 — Specialist tools
 
 - [ ] Improve maths and science solving with checked steps and unit handling.
 - [ ] Add reusable writing, translation, summarization, coding, and research helpers.
 - [ ] Add quiz, flashcard, study-note, and practice-question generation.
 - [ ] Test each tool against known examples and edge cases.
 
-### Day 6 — Personal assistant and interface
+### Milestone 6 — Personal assistant and interface
 
 - [ ] Refine the blue, ChatGPT-inspired chat experience without copying protected branding or assets.
 - [ ] Improve Android and small-screen layouts, accessibility, labels, and keyboard support.
@@ -90,7 +93,7 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [ ] Add study plans and user-controlled learning preferences.
 - [ ] Explain clearly when reminders only work while the app is open.
 
-### Day 7 — Integration and release checks
+### Milestone 7 — Integration and release checks
 
 - [ ] Test normal conversation, follow-ups, and representative questions from every major subject family.
 - [ ] Test advanced questions, ambiguity, false premises, and unknown topics.
@@ -99,6 +102,14 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [ ] Test model load and response speed on a real Android device.
 - [ ] Fix release-blocking errors and deploy a Vercel Preview.
 - [ ] Keep production untouched unless separately authorized.
+
+## Accelerated MVP scope for December 4
+
+The first usable version means a chat-first local assistant with fast everyday replies, checked-in math/physics tools, curated subject retrieval, and best-effort answers from the existing small on-device model for other questions. Its first model load needs an internet connection and about 181 MB of download; subsequent inference runs locally. The model is small, so response quality and speed on the user's actual Android device must be tested. This is not a promise of unlimited expert-level answers or complete coverage of every discipline.
+
+**Release gates:** all automated checks pass; a fresh Vercel Preview includes the latest feature-branch commit; the user can open the chat and get responses on Android; first-download, offline, and low-memory failures are shown clearly. Production remains untouched.
+
+The separate 1.0067B model in `training/` is not the MVP inference model: it has no trained checkpoint or prepared corpus and is not integrated into the website.
 
 ## Definition of a successful first release
 
