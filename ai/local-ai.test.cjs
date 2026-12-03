@@ -65,8 +65,9 @@ test("generation uses controlled sampling for more natural language", () => {
 
 test("open-domain conversation prompt and extended history are enabled", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
-  assert.match(source, /original open-domain assistant/i);
-  assert.match(source, /Understand the whole message and recent conversation/i);
+  assert.match(source, /original open-domain general-purpose assistant/i);
+  assert.match(source, /Infer the intent from the full wording and conversation/i);
+  assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
   assert.match(source, /Support natural multi-turn dialogue/i);
   assert.match(source, /\.slice\(-12\)/);
   assert.match(source, /content\.slice\(0, 1000\)/);
