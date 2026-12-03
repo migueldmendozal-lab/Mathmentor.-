@@ -367,5 +367,9 @@ test("knowledge entry schema and example template stay structurally aligned", ()
   }
   for (const key of ["steps", "examples", "common_misconceptions", "practice_questions", "formulas", "caveats"]) {
     assert.ok(Array.isArray(template.content[key]), "Template content." + key + " should be an array");
+    assert.ok(template.content[key].length > 0, "Template content." + key + " should demonstrate reusable structure");
   }
+  assert.ok(Array.isArray(template.source_notes));
+  assert.ok(["draft", "needs_review", "reviewed"].includes(template.review_status));
+  assert.match(template.updated_at, /^\\d{4}-\\d{2}-\\d{2}$/);
 });
