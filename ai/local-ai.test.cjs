@@ -383,6 +383,7 @@ test("knowledge entry schema and example template stay structurally aligned", ()
 test("equal-strength overlapping concepts are returned as ambiguous without subject focus", async () => {
   const { api } = createHarness();
   const gameTheory = await api.detectSubject("Explain game theory");
+  console.log("DEBUG_GAMETHEORY=" + JSON.stringify(gameTheory));
   assert.ok(gameTheory);
   assert.equal(gameTheory.ambiguous, true);
   assert.ok(gameTheory.candidates.some(item => item.field === "Mathematics"));
