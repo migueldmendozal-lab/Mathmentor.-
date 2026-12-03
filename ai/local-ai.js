@@ -66,7 +66,7 @@ function selectedSubject() {
   return null;
 }
 
-function answerFromKnowledge(question, history) {
+async function answerFromKnowledge(question, history) {
   const q = cleanQuestion(question);
   const followUp = /^(why|how so|explain that|what do you mean|i don't get it|i dont get it|again|continue|more|more detail|simpler|make it easier|give an example|another example|show steps|step by step|quiz me|practice me|harder|next one|go deeper)[.!? ]*$/i.test(q);
 
@@ -99,19 +99,58 @@ function answerFromKnowledge(question, history) {
       candidates.push(detected.subject);
     }
 
+    const formatEntry = (entry, subject, route) => {
+      let answer = entry.title + "\n\n" + entry.core;
+      if (entry.method) answer += "\n\nHow to apply it\n" + entry.method;
+      if (entry.misconception) answer += "\n\nCommon misunderstanding\n" + entry.misconception;
+      if (entry.example) answer += "\n\nWorked example\n" + entry.example;
+      if (route) {
+        answer += "\n\nLocal knowledge match: " + subject + " / " + route.topic +
+          " (" + route.matchType + " match for \"" + route.matchedTerm + "\").";
+      }
+      answer += "\n\nI can go deeper into the assumptions, derivation, applications, or limitations of this topic.";
+      return answer;
+    };
+
+    // Preserve the existing strongest path: an exact local pattern match for
+    // the user's wording or the explicitly selected subject.
     for (const subject of candidates) {
       try {
         const entry = engine.getKnowledge(subject, q);
-        if (entry && entry.core) {
-          let answer = entry.title + "\n\n" + entry.core;
-          if (entry.method) answer += "\n\nHow to apply it\n" + entry.method;
-          if (entry.misconception) answer += "\n\nCommon misunderstanding\n" + entry.misconception;
-          if (entry.example) answer += "\n\nWorked example\n" + entry.example;
-          answer += "\n\nI can go deeper into the assumptions, derivation, applications, or limitations of this topic.";
-          return answer;
-        }
+        if (entry && entry.core) return formatEntry(entry, subject, null);
       } catch (error) {}
     }
+
+    // If exact curated patterns miss a paraphrase, use the Day 3 ranked
+    // taxonomy result to look up the canonical topic in the same local library.
+    try {
+      const [taxonomy] = await Promise.all([loadSubjectTaxonomy()]);
+      const route = detectTaxonomyField(q, taxonomy, preferred);
+      if (route && route.topic && (!route.ambiguous || preferred)) {
+        const aliases = {
+          "Business and Management": ["Business and Economics", "Business and Management"],
+          "Economics": ["Business and Economics", "Economics"],
+          "Earth and Environmental Sciences": ["Environmental Science", "Earth and Environmental Sciences"],
+          "Information Technology": ["Information Technology", "Computer Science", "Cybersecurity"],
+          "Cybersecurity": ["Cybersecurity", "Information Technology"],
+          "Statistics and Data Science": ["Statistics and Data Science", "Statistics"],
+          "Medicine and Health Sciences": ["Medicine and Health Sciences", "Medicine"]
+        };
+        const possibleNames = aliases[route.field] || [route.field];
+        const availableNames = Array.isArray(engine.subjectNames) ? engine.subjectNames : [];
+        const engineSubjects = availableNames.length
+          ? possibleNames.filter(name => availableNames.includes(name))
+          : possibleNames;
+
+        for (const subject of engineSubjects) {
+          try {
+            let entry = engine.getKnowledge(subject, q);
+            if (!entry || !entry.core) entry = engine.getKnowledge(subject, route.topic);
+            if (entry && entry.core) return formatEntry(entry, subject, route);
+          } catch (error) {}
+        }
+      }
+    } catch (error) {}
   }
 
   if (typeof window.explainWithBuiltInTutor === "function") {
@@ -123,7 +162,6 @@ function answerFromKnowledge(question, history) {
 
   return null;
 }
-
 let questionIntentPromise = null;
 let questionIntentData = null;
 
@@ -487,7 +525,7 @@ async function generate(messages, onProgress) {
   const commonAnswer = answerCommonQuestion(question);
   if (commonAnswer) return commonAnswer;
 
-  const builtInAnswer = answerFromKnowledge(question, messages);
+  const builtInAnswer = await answerFromKnowledge(question, messages);
   if (builtInAnswer) return builtInAnswer;
 
   const [taxonomy, intentData] = await Promise.all([loadSubjectTaxonomy(), loadQuestionIntents()]);
