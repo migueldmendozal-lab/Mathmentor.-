@@ -114,6 +114,18 @@ module.exports = async function handler(req, res) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
+      // Log provider diagnostics without recording user prompts or credentials.
+      const providerError = data && (data.error || data.message);
+      console.error("[MathMentor AI Gateway]", JSON.stringify({
+        status: upstream.status,
+        model,
+        code: providerError && typeof providerError === "object" ? providerError.code : undefined,
+        message: typeof providerError === "string"
+          ? providerError.slice(0, 300)
+          : providerError && typeof providerError.message === "string"
+            ? providerError.message.slice(0, 300)
+            : undefined
+      }));
       const status = upstream.status === 429 ? 429 : 502;
       return send(res, status, {
         error: status === 429
