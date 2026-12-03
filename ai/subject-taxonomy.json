@@ -162,7 +162,10 @@
           "id": "linear-algebra",
           "name": "Linear algebra",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "matrix algebra",
+            "vector spaces and matrices"
+          ],
           "key_terms": [
             "Linear algebra",
             "Linear",
@@ -465,7 +468,10 @@
           "id": "probability",
           "name": "Probability",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "chance",
+            "probability theory"
+          ],
           "key_terms": [
             "Probability"
           ],
@@ -487,7 +493,10 @@
           "id": "statistics",
           "name": "Statistics",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "statistical methods",
+            "data statistics"
+          ],
           "key_terms": [
             "Statistics"
           ],
@@ -750,7 +759,10 @@
             "Limit laws",
             "Indeterminate forms"
           ],
-          "aliases": [],
+          "aliases": [
+            "limit of a function",
+            "calculus limits"
+          ],
           "key_terms": [
             "Limits"
           ],
@@ -805,7 +817,11 @@
             "Related rates",
             "Optimization applications"
           ],
-          "aliases": [],
+          "aliases": [
+            "derivatives",
+            "finding derivatives",
+            "differential calculus"
+          ],
           "key_terms": [
             "Differentiation"
           ],
@@ -833,7 +849,11 @@
             "Integration by parts",
             "Area and accumulation"
           ],
-          "aliases": [],
+          "aliases": [
+            "integrals",
+            "antiderivatives",
+            "integral calculus"
+          ],
           "key_terms": [
             "Integration"
           ],
@@ -1764,7 +1784,10 @@
             "Action-reaction pairs",
             "Free-body diagrams"
           ],
-          "aliases": [],
+          "aliases": [
+            "laws of motion",
+            "Newtonian mechanics"
+          ],
           "key_terms": [
             "Newton's laws of motion",
             "Newton's",
@@ -1789,7 +1812,10 @@
           "id": "gravitation",
           "name": "Gravitation",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "gravity",
+            "gravitational force"
+          ],
           "key_terms": [
             "Gravitation"
           ],
@@ -1906,7 +1932,9 @@
           "id": "electric-fields",
           "name": "Electric fields",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "electric field"
+          ],
           "key_terms": [
             "Electric fields",
             "Electric",
@@ -1930,7 +1958,9 @@
           "id": "magnetic-fields",
           "name": "Magnetic fields",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "magnetic field"
+          ],
           "key_terms": [
             "Magnetic fields",
             "Magnetic",
@@ -2688,7 +2718,10 @@
             "Metallic bonding",
             "Bond polarity"
           ],
-          "aliases": [],
+          "aliases": [
+            "covalent and ionic bonds",
+            "molecular bonds"
+          ],
           "key_terms": [
             "Chemical bonding",
             "Chemical",
@@ -2816,7 +2849,10 @@
             "Conjugate acid-base pairs",
             "Buffers"
           ],
-          "aliases": [],
+          "aliases": [
+            "acid base chemistry",
+            "pH"
+          ],
           "key_terms": [
             "Acids and bases",
             "Acids",
@@ -3513,7 +3549,9 @@
             "Cell-cycle checkpoints",
             "Chromosome behavior"
           ],
-          "aliases": [],
+          "aliases": [
+            "mitosis and meiosis"
+          ],
           "key_terms": [
             "Cell division",
             "Cell",
@@ -3542,7 +3580,11 @@
             "Transcription",
             "RNA processing"
           ],
-          "aliases": [],
+          "aliases": [
+            "genetic material",
+            "deoxyribonucleic acid",
+            "ribonucleic acid"
+          ],
           "key_terms": [
             "DNA and RNA"
           ],
@@ -3569,7 +3611,10 @@
             "Codons and anticodons",
             "Protein folding"
           ],
-          "aliases": [],
+          "aliases": [
+            "translation in biology",
+            "making proteins"
+          ],
           "key_terms": [
             "Protein synthesis",
             "Protein",
@@ -3622,7 +3667,9 @@
             "Differential reproductive success",
             "Adaptation"
           ],
-          "aliases": [],
+          "aliases": [
+            "evolutionary selection"
+          ],
           "key_terms": [
             "Natural selection",
             "Natural",
@@ -3673,7 +3720,10 @@
             "Calvin cycle",
             "Limiting factors"
           ],
-          "aliases": [],
+          "aliases": [
+            "how plants make food",
+            "plant photosynthesis"
+          ],
           "key_terms": [
             "Photosynthesis"
           ],
@@ -3700,7 +3750,10 @@
             "Electron transport chain",
             "ATP production"
           ],
-          "aliases": [],
+          "aliases": [
+            "aerobic respiration",
+            "cell respiration"
+          ],
           "key_terms": [
             "Cellular respiration",
             "Cellular",
@@ -4197,7 +4250,10 @@
           "id": "climate-science",
           "name": "Climate science",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "climate change science",
+            "global warming science"
+          ],
           "key_terms": [
             "Climate science",
             "Climate",
@@ -4294,7 +4350,9 @@
             "Subduction",
             "Earthquakes and volcanoes"
           ],
-          "aliases": [],
+          "aliases": [
+            "tectonic plates"
+          ],
           "key_terms": [
             "Plate tectonics",
             "Plate",
@@ -5103,7 +5161,9 @@
           "id": "algorithms",
           "name": "Algorithms",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "algorithm design"
+          ],
           "key_terms": [
             "Algorithms"
           ],
@@ -5124,7 +5184,9 @@
           "id": "data-structures",
           "name": "Data structures",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "data structure concepts"
+          ],
           "key_terms": [
             "Data structures",
             "Data",
@@ -5147,7 +5209,10 @@
           "id": "programming-languages",
           "name": "Programming languages",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "coding languages",
+            "programming"
+          ],
           "key_terms": [
             "Programming languages",
             "Programming",
@@ -5832,7 +5897,10 @@
             "Model validation",
             "Overfitting and underfitting"
           ],
-          "aliases": [],
+          "aliases": [
+            "ML",
+            "learning algorithms"
+          ],
           "key_terms": [
             "Machine learning",
             "Machine",
@@ -5856,7 +5924,9 @@
           "id": "deep-learning",
           "name": "Deep learning",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "deep neural networks"
+          ],
           "key_terms": [
             "Deep learning",
             "Deep",
@@ -6166,7 +6236,10 @@
             "Positional information",
             "Encoder and decoder designs"
           ],
-          "aliases": [],
+          "aliases": [
+            "transformer architecture",
+            "self attention models"
+          ],
           "key_terms": [
             "Transformers"
           ],
@@ -6194,7 +6267,11 @@
             "Context windows",
             "Evaluation and limitations"
           ],
-          "aliases": [],
+          "aliases": [
+            "LLMs",
+            "language models",
+            "generative language models"
+          ],
           "key_terms": [
             "Large language models",
             "Large",
@@ -6335,7 +6412,10 @@
           "id": "retrieval-augmented-generation",
           "name": "Retrieval-augmented generation",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "RAG",
+            "retrieval augmented generation"
+          ],
           "key_terms": [
             "Retrieval-augmented generation",
             "Retrieval",
@@ -9080,7 +9160,9 @@
             "Shifts in supply and demand",
             "Price controls"
           ],
-          "aliases": [],
+          "aliases": [
+            "market supply and demand"
+          ],
           "key_terms": [
             "Supply and demand",
             "Supply",
@@ -9155,7 +9237,10 @@
             "Cost-push inflation",
             "Real versus nominal values"
           ],
-          "aliases": [],
+          "aliases": [
+            "rising price levels",
+            "price inflation"
+          ],
           "key_terms": [
             "Inflation"
           ],
@@ -9199,7 +9284,10 @@
           "id": "gross-domestic-product",
           "name": "Gross domestic product",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "GDP",
+            "national output"
+          ],
           "key_terms": [
             "Gross domestic product",
             "Gross",
@@ -9992,7 +10080,9 @@
           "id": "constitutional-law",
           "name": "Constitutional law",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "constitutional rights and government"
+          ],
           "key_terms": [
             "Constitutional law",
             "Constitutional"
@@ -10130,7 +10220,9 @@
           "id": "human-rights",
           "name": "Human rights",
           "subtopics": [],
-          "aliases": [],
+          "aliases": [
+            "rights of people"
+          ],
           "key_terms": [
             "Human rights",
             "Human",
