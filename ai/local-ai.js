@@ -197,7 +197,10 @@ function detectTaxonomyField(question, taxonomy) {
       { term: field.name, topic: null },
       ...(field.aliases || []).map(term => ({ term, topic: null })),
       ...(field.topics || []).map(topic => ({ term: topic, topic })),
-      ...(field.topic_details || []).flatMap(detail => (detail.aliases || []).map(term => ({ term, topic: detail.name })))
+      ...(field.topic_details || []).flatMap(detail => [
+        ...(detail.aliases || []).map(term => ({ term, topic: detail.name })),
+        ...(detail.subtopics || []).map(term => ({ term, topic: detail.name }))
+      ])
     ];
     for (const candidate of candidates) {
       const term = String(candidate.term || '').toLowerCase();
