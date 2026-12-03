@@ -461,14 +461,14 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
 
   const best = results[0];
   const candidates = results.filter(match => {
-    const differentTopic = match.field + "::" + (match.topic || "") !== best.field + "::" + (best.topic || "");
     const scoreGap = Math.abs(match.score - best.score);
     const sameExplicitEvidence =
       ["exact", "synonym"].includes(match.matchType) &&
       ["exact", "synonym"].includes(best.matchType) &&
       normalizeRetrievalText(match.matchedTerm) === normalizeRetrievalText(best.matchedTerm);
-    return differentTopic && (scoreGap <= 3 || (sameExplicitEvidence && scoreGap <= 8));
+    return scoreGap <= 3 || (sameExplicitEvidence && scoreGap <= 8);
   }).slice(0, 6);
+  const isAmbiguous = candidates.length > 1;
   const relatedTopics = results.filter(match =>
     match.field + "::" + (match.topic || "") !== best.field + "::" + (best.topic || "") &&
     match.score >= Math.max(65, best.score * 0.55)
@@ -476,8 +476,8 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
 
   return {
     ...best,
-    ambiguous: candidates.length > 0,
-    candidates,
+    ambiguous: isAmbiguous,
+    candidates: isAmbiguous ? candidates : [],
     relatedTopics
   };
 }
