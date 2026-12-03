@@ -1,23 +1,28 @@
-# MathMentor Cloud AI Setup
+# MathMentor Local AI Setup
 
-MathMentor keeps its browser-based subject library and math solvers as a fallback. The optional cloud tutor adds general-purpose answers for questions outside those local patterns.
+MathMentor is now local-first. It does not use Vercel AI Gateway or require an AI API key.
 
-## Vercel environment variables
+## On-device language model
 
-Add these to the **Preview** environment for the `feature/mathmentor-1b-training` branch:
+- Runtime: Transformers.js with ONNX Runtime WebAssembly.
+- Model: `onnx-community/SmolLM2-135M-Instruct-ONNX`.
+- Quantization: 4-bit (q4), approximately 181 MB for the main model file.
+- The first load needs an internet connection to download the model and runtime. The browser cache is used when supported.
+- After the model is downloaded and cached, text generation runs in the browser on the device. Chat prompts are not sent to an AI provider.
+- CPU/WASM mode is selected for compatibility. Older or low-memory phones may be slow or may not have enough memory to load the model.
 
-- `AI_GATEWAY_MODEL`: an exact language-model ID from the live catalog at https://ai-gateway.vercel.sh/v1/models.
-- Authentication: Vercel deployments can use `VERCEL_OIDC_TOKEN` automatically. If that is unavailable, add `AI_GATEWAY_API_KEY` in Vercel Environment Variables. Never put a key in GitHub or browser code.
+## Backend
 
-Do not add secrets to this repository. Do not enable Production variables until the preview has been tested and approved.
+The Vercel API contains stateless application tools only:
 
-## Cost and privacy
+- `GET /api/health` reports the local-first app/backend configuration.
+- `POST /api/math` evaluates basic arithmetic expressions with a safe parser (no eval).
+- `POST /api/chat` is disabled and returns HTTP 410 so older clients cannot silently call the former cloud AI gateway.
 
-Cloud requests may incur AI Gateway usage charges. Review the model's current input/output prices and set an appropriate Vercel AI Gateway budget before enabling it. The API sends the current question and a short recent conversation history to the selected model provider. The endpoint does not intentionally store conversation content.
+The math and health endpoints are hosted serverless endpoints, so those tools need an internet connection while using the deployed site. The language model itself runs in the browser.
 
-## Behavior
+## Limitations
 
-- Cloud AI is attempted first when configured.
-- The existing local knowledge library and math solvers remain the fallback if cloud AI is unavailable.
-- The cloud endpoint accepts text only. Worksheet images still need to be described or typed into the chat.
-- The endpoint limits message size, conversation length, and request rate. Its in-memory rate limit is best-effort and is not a substitute for a persistent abuse-prevention service.
+The 135M-parameter model is small and will not match ChatGPT. It may make mistakes, especially on complex reasoning. MathMentor's built-in solvers should be preferred for supported calculations. The local model does not browse the web or interpret worksheet photos yet.
+
+No API key, payment method, or paid AI service is required.
