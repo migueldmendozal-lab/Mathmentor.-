@@ -124,6 +124,47 @@ function answerFromKnowledge(question, history) {
   return null;
 }
 
+let questionIntentPromise = null;
+let questionIntentData = null;
+
+async function loadQuestionIntents() {
+  if (questionIntentData) return questionIntentData;
+  if (questionIntentPromise) return questionIntentPromise;
+  questionIntentPromise = (async () => {
+    try {
+      const response = await fetch('/ai/question-intents.json');
+      if (!response.ok) throw new Error('Question intents request failed: ' + response.status);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.intents)) throw new Error('Invalid question intents format');
+      questionIntentData = data;
+      return data;
+    } catch (error) {
+      questionIntentPromise = null;
+      return null;
+    }
+  })();
+  return questionIntentPromise;
+}
+
+function detectQuestionIntent(question, intentData) {
+  if (!intentData || !Array.isArray(intentData.intents)) return null;
+  const q = cleanQuestion(question).toLowerCase();
+  let best = null;
+  let bestLength = 0;
+  for (const intent of intentData.intents) {
+    for (const trigger of intent.triggers || []) {
+      const phrase = String(trigger || '').toLowerCase().trim();
+      if (!phrase || phrase.length < 3) continue;
+      const escaped = phrase.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\let subjectTaxonomyPromise = null;');
+      const pattern = new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)', 'i');
+      if (pattern.test(q) && phrase.length > bestLength) {
+        best = intent;
+        bestLength = phrase.length;
+      }
+    }
+  }
+  return best ? { id: best.id, label: best.label, guidance: best.response } : null;
+}
 let subjectTaxonomyPromise = null;
 let subjectTaxonomy = null;
 
@@ -238,8 +279,9 @@ async function generate(messages, onProgress) {
   const builtInAnswer = answerFromKnowledge(question, messages);
   if (builtInAnswer) return builtInAnswer;
 
-  const taxonomy = await loadSubjectTaxonomy();
+  const [taxonomy, intentData] = await Promise.all([loadSubjectTaxonomy(), loadQuestionIntents()]);
   const taxonomyRoute = detectTaxonomyField(question, taxonomy);
+  const questionIntent = detectQuestionIntent(question, intentData);
   const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
@@ -252,6 +294,7 @@ async function generate(messages, onProgress) {
       "You are MathMentor, a helpful all-purpose learning and conversation assistant.",
       "Answer the latest user question directly. Do not claim you can only answer mathematics.",
       taxonomyRoute ? ("Likely knowledge field: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; likely topic: " + taxonomyRoute.topic : "") + ". Use relevant established knowledge and explain uncertainty; this label is a routing hint, not evidence that a fact is verified.") : "No specific subject field was confidently detected; answer the user’s actual question without forcing it into a subject.",
+      questionIntent ? ("Likely request intent: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the user's intended response format from the wording and conversation.",
       "Support school subjects, university topics, general knowledge, languages, writing, programming, science, humanities, and everyday conversation.",
       "Use the user's requested level: beginner, intermediate, advanced, university, or expert.",
       "For advanced questions, define technical terms, state assumptions, show the reasoning, and distinguish established knowledge from uncertainty.",
@@ -294,6 +337,7 @@ window.MathMentorLocalAI = {
     return data ? data.fields.map(field => ({ name: field.name, description: field.description, aliases: (field.aliases || []).slice(), prerequisites: (field.prerequisites || []).slice(), topics: field.topics.slice(), topicDetails: (field.topic_details || []).map(topic => ({ ...topic, subtopics: (topic.subtopics || []).slice(), aliases: (topic.aliases || []).slice(), key_terms: (topic.key_terms || []).slice(), prerequisites: (topic.prerequisites || []).slice() })) })) : [];
   },
   detectSubject: async question => detectTaxonomyField(question, await loadSubjectTaxonomy()),
+  detectIntent: async question => detectQuestionIntent(question, await loadQuestionIntents()),
   capabilities: {
     broadSubjectTaxonomy: true,
     localGeneration: true,
