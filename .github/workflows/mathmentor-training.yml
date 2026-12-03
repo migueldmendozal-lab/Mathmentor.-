@@ -5,6 +5,7 @@ on:
     branches: [main, feature/mathmentor-1b-training]
     paths:
       - "training/**"
+      - "ai/**"
       - ".github/workflows/mathmentor-training.yml"
   push:
     branches: [main, feature/mathmentor-1b-training]
@@ -37,3 +38,16 @@ jobs:
         run: python prepare_conversation_data.py --input data/sft_seed_examples.jsonl --output "${RUNNER_TEMP}/mathmentor_sft_seed_ready.jsonl"
       - name: Sanity-check math tutoring SFT dataset
         run: python training/validate_math_sft.py --input training/data/math_tutoring_sft.jsonl --expected-count 55
+
+  conversation-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test MathMentor conversation behavior
+        run: node --test ai/local-ai.test.cjs
