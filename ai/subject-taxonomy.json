@@ -12062,7 +12062,13 @@
         {
           "id": "ancient-history",
           "name": "Ancient history",
-          "subtopics": [],
+          "subtopics": [
+            "Early urban civilizations",
+            "Ancient political systems",
+            "Trade and cultural exchange",
+            "Archaeology and material evidence",
+            "Chronology and historical dating"
+          ],
           "aliases": [],
           "key_terms": [
             "Ancient history",
@@ -12086,7 +12092,13 @@
         {
           "id": "medieval-history",
           "name": "Medieval history",
-          "subtopics": [],
+          "subtopics": [
+            "Feudal relationships and social order",
+            "Medieval trade networks",
+            "Religion and institutions in medieval societies",
+            "Urban growth and guilds",
+            "Cross-cultural contact and exchange"
+          ],
           "aliases": [],
           "key_terms": [
             "Medieval history",
@@ -12110,7 +12122,13 @@
         {
           "id": "modern-history",
           "name": "Modern history",
-          "subtopics": [],
+          "subtopics": [
+            "Renaissance and humanism",
+            "Reformation and religious change",
+            "Enlightenment ideas",
+            "Industrialization and social change",
+            "Nation-states and modern political systems"
+          ],
           "aliases": [],
           "key_terms": [
             "Modern history",
@@ -12134,7 +12152,13 @@
         {
           "id": "contemporary-history",
           "name": "Contemporary history",
-          "subtopics": [],
+          "subtopics": [
+            "Post-1945 international order",
+            "Cold War and its aftermath",
+            "Decolonization movements",
+            "Globalization and interdependence",
+            "Contemporary social and technological change"
+          ],
           "aliases": [],
           "key_terms": [
             "Contemporary history",
@@ -12182,7 +12206,13 @@
         {
           "id": "philippine-history",
           "name": "Philippine history",
-          "subtopics": [],
+          "subtopics": [
+            "Precolonial societies and trade",
+            "Spanish colonial administration and society",
+            "Philippine Revolution and independence",
+            "American colonial period",
+            "Postwar republic and contemporary history"
+          ],
           "aliases": [],
           "key_terms": [
             "Philippine history",
@@ -12206,7 +12236,13 @@
         {
           "id": "asian-history",
           "name": "Asian history",
-          "subtopics": [],
+          "subtopics": [
+            "Early Asian states and empires",
+            "Silk Road and maritime trade",
+            "Religious and intellectual traditions",
+            "Colonialism and independence movements",
+            "Modern Asian transformations"
+          ],
           "aliases": [],
           "key_terms": [
             "Asian history",
@@ -12278,7 +12314,13 @@
         {
           "id": "historiography",
           "name": "Historiography",
-          "subtopics": [],
+          "subtopics": [
+            "Historical methods and interpretation",
+            "Schools of historical thought",
+            "Evidence, bias, and perspective",
+            "Oral history and memory",
+            "Debates about causation and continuity"
+          ],
           "aliases": [],
           "key_terms": [
             "Historiography"
@@ -12372,7 +12414,13 @@
         {
           "id": "historical-sources",
           "name": "Historical sources",
-          "subtopics": [],
+          "subtopics": [
+            "Primary and secondary sources",
+            "Archival records and documents",
+            "Oral testimony and interviews",
+            "Material culture and archaeological evidence",
+            "Source criticism and provenance"
+          ],
           "aliases": [],
           "key_terms": [
             "Historical sources",
@@ -12659,7 +12707,13 @@
         {
           "id": "physical-geography",
           "name": "Physical geography",
-          "subtopics": [],
+          "subtopics": [
+            "Landforms and geomorphology",
+            "Plate tectonics and surface processes",
+            "Climate systems and weather patterns",
+            "Biomes and ecological regions",
+            "Natural hazards and landscape change"
+          ],
           "aliases": [],
           "key_terms": [
             "Physical geography",
@@ -12683,7 +12737,13 @@
         {
           "id": "human-geography",
           "name": "Human geography",
-          "subtopics": [],
+          "subtopics": [
+            "Population and settlement patterns",
+            "Cultural landscapes",
+            "Economic activity and spatial organization",
+            "Globalization and place",
+            "Human development and inequality"
+          ],
           "aliases": [],
           "key_terms": [
             "Human geography",
@@ -12707,7 +12767,13 @@
         {
           "id": "cartography",
           "name": "Cartography",
-          "subtopics": [],
+          "subtopics": [
+            "Map scale and generalization",
+            "Map projections and distortion",
+            "Cartographic symbols and visual variables",
+            "Thematic map design",
+            "Map reading and spatial orientation"
+          ],
           "aliases": [],
           "key_terms": [
             "Cartography"
@@ -12729,7 +12795,13 @@
         {
           "id": "geographic-information-systems",
           "name": "Geographic information systems",
-          "subtopics": [],
+          "subtopics": [
+            "Vector and raster spatial data",
+            "Coordinate reference systems",
+            "Spatial queries and overlays",
+            "Geocoding and data quality",
+            "Spatial analysis and visualization"
+          ],
           "aliases": [],
           "key_terms": [
             "Geographic information systems",
@@ -12754,7 +12826,13 @@
         {
           "id": "urban-geography",
           "name": "Urban geography",
-          "subtopics": [],
+          "subtopics": [
+            "Urban form and land-use patterns",
+            "Urbanization and suburbanization",
+            "Housing and neighborhood change",
+            "Transport and accessibility",
+            "Urban segregation and inequality"
+          ],
           "aliases": [],
           "key_terms": [
             "Urban geography",
@@ -12802,7 +12880,13 @@
         {
           "id": "population-geography",
           "name": "Population geography",
-          "subtopics": [],
+          "subtopics": [
+            "Population distribution and density",
+            "Fertility, mortality, and growth",
+            "Age and sex structures",
+            "Migration flows",
+            "Population projections"
+          ],
           "aliases": [],
           "key_terms": [
             "Population geography",
@@ -13185,7 +13269,13 @@
         {
           "id": "logic",
           "name": "Logic",
-          "subtopics": [],
+          "subtopics": [
+            "Propositional logic and truth tables",
+            "Predicate logic and quantifiers",
+            "Formal proofs and inference rules",
+            "Validity and soundness",
+            "Common informal fallacies"
+          ],
           "aliases": [],
           "key_terms": [
             "Logic"
@@ -13207,7 +13297,13 @@
         {
           "id": "epistemology",
           "name": "Epistemology",
-          "subtopics": [],
+          "subtopics": [
+            "Definitions and theories of knowledge",
+            "Justification and evidence",
+            "Skepticism and certainty",
+            "Testimony and social knowledge",
+            "Induction and the problem of induction"
+          ],
           "aliases": [],
           "key_terms": [
             "Epistemology"
@@ -13229,7 +13325,13 @@
         {
           "id": "metaphysics",
           "name": "Metaphysics",
-          "subtopics": [],
+          "subtopics": [
+            "Personal identity over time",
+            "Causation and laws of nature",
+            "Time, space, and persistence",
+            "Possibility and necessity",
+            "Mind, matter, and ontology"
+          ],
           "aliases": [],
           "key_terms": [
             "Metaphysics"
@@ -13251,7 +13353,13 @@
         {
           "id": "ethics",
           "name": "Ethics",
-          "subtopics": [],
+          "subtopics": [
+            "Consequentialism and utilitarian reasoning",
+            "Deontological ethics and duties",
+            "Virtue ethics and character",
+            "Moral responsibility",
+            "Applied and professional ethics"
+          ],
           "aliases": [],
           "key_terms": [
             "Ethics"
@@ -13273,7 +13381,13 @@
         {
           "id": "political-philosophy",
           "name": "Political philosophy",
-          "subtopics": [],
+          "subtopics": [
+            "Justice and fairness",
+            "Rights and political obligations",
+            "Social contract theories",
+            "Liberty, equality, and authority",
+            "Democracy and legitimate power"
+          ],
           "aliases": [],
           "key_terms": [
             "Political philosophy",
@@ -13319,7 +13433,13 @@
         {
           "id": "philosophy-of-science",
           "name": "Philosophy of science",
-          "subtopics": [],
+          "subtopics": [
+            "Scientific explanation and prediction",
+            "Demarcation and pseudoscience debates",
+            "Scientific realism and anti-realism",
+            "Theory change and paradigm debates",
+            "Evidence, models, and underdetermination"
+          ],
           "aliases": [],
           "key_terms": [
             "Philosophy of science",
