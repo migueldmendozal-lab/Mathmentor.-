@@ -203,7 +203,7 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
   const isPreferredField = field =>
     preferredCandidates.includes(String(field.name).toLowerCase()) ||
     (field.aliases || []).some(alias => preferredCandidates.includes(String(alias).toLowerCase()));
-  const normalized = ' ' + cleanQuestion(question).toLowerCase().replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  const normalized = ' ' + cleanQuestion(question).normalize("NFKD").replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   let best = null;
   let bestScore = 0;
   for (const field of taxonomy.fields) {
@@ -220,8 +220,12 @@ function detectTaxonomyField(question, taxonomy, preferredField) {
       ])
     ];
     for (const candidate of candidates) {
-      const term = String(candidate.term || '').toLowerCase();
-      if (term.length < 4) continue;
+      const rawTerm = String(candidate.term || '').trim();
+      const term = rawTerm.toLowerCase();
+      // Keep short, explicitly curated acronyms such as AI, NLP, RAG, GIS,
+      // GDP, and OOP eligible without matching arbitrary short words.
+      const isCuratedAcronym = /^[A-Z0-9]{2,5}$/.test(rawTerm);
+      if (term.length < 4 && !isCuratedAcronym) continue;
       const normalizedTerm = term.replace(/[^a-z0-9+#. ]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!normalized.includes(' ' + normalizedTerm + ' ')) continue;
       const score = term.length + (term === String(field.name).toLowerCase() ? 4 : 0) + (isPreferredField(field) ? 1000 : 0);
