@@ -9139,7 +9139,13 @@
         {
           "id": "microeconomics",
           "name": "Microeconomics",
-          "subtopics": [],
+          "subtopics": [
+            "Supply and demand equilibrium",
+            "Price and income elasticity",
+            "Consumer and producer surplus",
+            "Market structures and competition",
+            "Externalities and market failure"
+          ],
           "aliases": [],
           "key_terms": [
             "Microeconomics"
@@ -9161,7 +9167,13 @@
         {
           "id": "macroeconomics",
           "name": "Macroeconomics",
-          "subtopics": [],
+          "subtopics": [
+            "Gross domestic product measurement",
+            "Inflation and price indices",
+            "Unemployment measures",
+            "Business cycles and output gaps",
+            "Fiscal and monetary policy"
+          ],
           "aliases": [],
           "key_terms": [
             "Macroeconomics"
@@ -9183,7 +9195,13 @@
         {
           "id": "econometrics",
           "name": "Econometrics",
-          "subtopics": [],
+          "subtopics": [
+            "Ordinary least squares estimation",
+            "Identification and causal inference",
+            "Regression assumptions",
+            "Heteroskedasticity and robust errors",
+            "Confidence intervals and hypothesis tests"
+          ],
           "aliases": [],
           "key_terms": [
             "Econometrics"
@@ -9229,7 +9247,13 @@
         {
           "id": "international-economics",
           "name": "International economics",
-          "subtopics": [],
+          "subtopics": [
+            "Comparative advantage and trade",
+            "Tariffs and non-tariff barriers",
+            "Exchange rates",
+            "Balance of payments",
+            "Trade agreements and policy"
+          ],
           "aliases": [],
           "key_terms": [
             "International economics",
@@ -9253,7 +9277,13 @@
         {
           "id": "behavioral-economics",
           "name": "Behavioral economics",
-          "subtopics": [],
+          "subtopics": [
+            "Prospect theory",
+            "Heuristics and bounded rationality",
+            "Present bias and time inconsistency",
+            "Nudges and choice architecture",
+            "Behavioral explanations of market decisions"
+          ],
           "aliases": [],
           "key_terms": [
             "Behavioral economics",
@@ -9277,7 +9307,13 @@
         {
           "id": "public-economics",
           "name": "Public economics",
-          "subtopics": [],
+          "subtopics": [
+            "Tax incidence and efficiency",
+            "Public goods and collective action",
+            "Externalities and corrective policy",
+            "Redistribution and social welfare",
+            "Government expenditure evaluation"
+          ],
           "aliases": [],
           "key_terms": [
             "Public economics",
@@ -13697,7 +13733,13 @@
         {
           "id": "grammar",
           "name": "Grammar",
-          "subtopics": [],
+          "subtopics": [
+            "Parts of speech and grammatical categories",
+            "Tense, aspect, and mood",
+            "Subject-verb agreement",
+            "Grammatical case and agreement",
+            "Sentence and clause types"
+          ],
           "aliases": [],
           "key_terms": [
             "Grammar"
@@ -13718,7 +13760,13 @@
         {
           "id": "syntax",
           "name": "Syntax",
-          "subtopics": [],
+          "subtopics": [
+            "Phrase structure and constituents",
+            "Word order and syntactic patterns",
+            "Dependency relations",
+            "Syntactic trees",
+            "Coordination and subordination"
+          ],
           "aliases": [],
           "key_terms": [
             "Syntax"
@@ -13739,7 +13787,13 @@
         {
           "id": "semantics",
           "name": "Semantics",
-          "subtopics": [],
+          "subtopics": [
+            "Lexical and compositional meaning",
+            "Semantic ambiguity",
+            "Entailment and contradiction",
+            "Thematic roles",
+            "Meaning relations and semantic fields"
+          ],
           "aliases": [],
           "key_terms": [
             "Semantics"
@@ -13781,7 +13835,13 @@
         {
           "id": "phonetics",
           "name": "Phonetics",
-          "subtopics": [],
+          "subtopics": [
+            "Articulatory phonetics",
+            "Vowel and consonant classification",
+            "International Phonetic Alphabet",
+            "Acoustic phonetics",
+            "Speech production and perception"
+          ],
           "aliases": [],
           "key_terms": [
             "Phonetics"
@@ -13802,7 +13862,13 @@
         {
           "id": "phonology",
           "name": "Phonology",
-          "subtopics": [],
+          "subtopics": [
+            "Phonemes and allophones",
+            "Minimal pairs and contrast",
+            "Syllable structure",
+            "Stress, tone, and intonation",
+            "Phonological processes"
+          ],
           "aliases": [],
           "key_terms": [
             "Phonology"
@@ -13844,7 +13910,13 @@
         {
           "id": "sociolinguistics",
           "name": "Sociolinguistics",
-          "subtopics": [],
+          "subtopics": [
+            "Dialect and language variation",
+            "Language, identity, and community",
+            "Code-switching and multilingualism",
+            "Language policy and planning",
+            "Language attitudes and prestige"
+          ],
           "aliases": [],
           "key_terms": [
             "Sociolinguistics"
@@ -13909,7 +13981,13 @@
         {
           "id": "translation",
           "name": "Translation",
-          "subtopics": [],
+          "subtopics": [
+            "Equivalence and translation choices",
+            "Literal, communicative, and functional approaches",
+            "Localization and cultural adaptation",
+            "Machine translation evaluation",
+            "Terminology management"
+          ],
           "aliases": [],
           "key_terms": [
             "Translation"
@@ -14241,7 +14319,13 @@
         {
           "id": "literary-analysis",
           "name": "Literary analysis",
-          "subtopics": [],
+          "subtopics": [
+            "Close reading and textual evidence",
+            "Genre, form, and literary conventions",
+            "Imagery and figurative language",
+            "Symbolism and intertextuality",
+            "Historical and cultural context"
+          ],
           "aliases": [],
           "key_terms": [
             "Literary analysis",
@@ -14264,7 +14348,13 @@
         {
           "id": "poetry",
           "name": "Poetry",
-          "subtopics": [],
+          "subtopics": [
+            "Meter and rhythmic patterns",
+            "Rhyme schemes and sound devices",
+            "Stanza forms and lineation",
+            "Poetic imagery and figurative language",
+            "Traditional and contemporary verse forms"
+          ],
           "aliases": [],
           "key_terms": [
             "Poetry"
@@ -14285,7 +14375,13 @@
         {
           "id": "drama",
           "name": "Drama",
-          "subtopics": [],
+          "subtopics": [
+            "Plot, conflict, and dramatic structure",
+            "Dialogue and subtext",
+            "Stage directions and performance",
+            "Tragedy, comedy, and dramatic genres",
+            "Character and audience interpretation"
+          ],
           "aliases": [],
           "key_terms": [
             "Drama"
@@ -14306,7 +14402,13 @@
         {
           "id": "fiction",
           "name": "Fiction",
-          "subtopics": [],
+          "subtopics": [
+            "Plot and narrative structure",
+            "Characterization and character arcs",
+            "Setting and atmosphere",
+            "Narrative voice and point of view",
+            "Theme and motif"
+          ],
           "aliases": [],
           "key_terms": [
             "Fiction"
@@ -14369,7 +14471,13 @@
         {
           "id": "creative-writing",
           "name": "Creative writing",
-          "subtopics": [],
+          "subtopics": [
+            "Story premise and structure",
+            "Point of view and narrative distance",
+            "Dialogue and characterization",
+            "Scene construction and pacing",
+            "Revision and style"
+          ],
           "aliases": [],
           "key_terms": [
             "Creative writing",
@@ -14392,7 +14500,13 @@
         {
           "id": "academic-writing",
           "name": "Academic writing",
-          "subtopics": [],
+          "subtopics": [
+            "Thesis statements and claims",
+            "Paragraph cohesion and transitions",
+            "Evidence integration and citation",
+            "Argument structure and counterarguments",
+            "Synthesis and academic tone"
+          ],
           "aliases": [],
           "key_terms": [
             "Academic writing",
@@ -14739,7 +14853,13 @@
         {
           "id": "pedagogy",
           "name": "Pedagogy",
-          "subtopics": [],
+          "subtopics": [
+            "Learning theories and teaching approaches",
+            "Inquiry-based learning",
+            "Explicit instruction and guided practice",
+            "Constructivist teaching strategies",
+            "Culturally responsive teaching"
+          ],
           "aliases": [],
           "key_terms": [
             "Pedagogy"
@@ -14761,7 +14881,13 @@
         {
           "id": "curriculum-design",
           "name": "Curriculum design",
-          "subtopics": [],
+          "subtopics": [
+            "Learning outcomes and competencies",
+            "Scope, sequence, and progression",
+            "Constructive alignment",
+            "Curriculum mapping",
+            "Curriculum evaluation and revision"
+          ],
           "aliases": [],
           "key_terms": [
             "Curriculum design",
@@ -14809,7 +14935,13 @@
         {
           "id": "assessment",
           "name": "Assessment",
-          "subtopics": [],
+          "subtopics": [
+            "Formative and summative assessment",
+            "Rubrics and scoring criteria",
+            "Feedback for learning",
+            "Assessment validity and reliability",
+            "Authentic performance assessment"
+          ],
           "aliases": [],
           "key_terms": [
             "Assessment"
@@ -14831,7 +14963,13 @@
         {
           "id": "instructional-design",
           "name": "Instructional design",
-          "subtopics": [],
+          "subtopics": [
+            "ADDIE instructional design model",
+            "Writing measurable learning objectives",
+            "Instructional sequencing and scaffolding",
+            "Multimedia learning principles",
+            "Formative evaluation of learning materials"
+          ],
           "aliases": [],
           "key_terms": [
             "Instructional design",
@@ -14855,7 +14993,13 @@
         {
           "id": "special-education",
           "name": "Special education",
-          "subtopics": [],
+          "subtopics": [
+            "Inclusive education practices",
+            "Individualized learning support",
+            "Accessibility and accommodations",
+            "Differentiated instruction",
+            "Universal design for learning"
+          ],
           "aliases": [],
           "key_terms": [
             "Special education",
@@ -14903,7 +15047,13 @@
         {
           "id": "classroom-management",
           "name": "Classroom management",
-          "subtopics": [],
+          "subtopics": [
+            "Classroom routines and expectations",
+            "Positive behavior support",
+            "Student engagement strategies",
+            "Restorative approaches to conflict",
+            "Learning environment design"
+          ],
           "aliases": [],
           "key_terms": [
             "Classroom management",
@@ -15227,7 +15377,13 @@
         {
           "id": "drawing",
           "name": "Drawing",
-          "subtopics": [],
+          "subtopics": [
+            "Line, shape, form, and value",
+            "Perspective and spatial depth",
+            "Composition and visual balance",
+            "Figure drawing fundamentals",
+            "Shading and tonal modeling"
+          ],
           "aliases": [],
           "key_terms": [
             "Drawing"
@@ -15248,7 +15404,13 @@
         {
           "id": "painting",
           "name": "Painting",
-          "subtopics": [],
+          "subtopics": [
+            "Color mixing and pigment behavior",
+            "Brushwork and mark-making",
+            "Composition and focal points",
+            "Light, shadow, and value",
+            "Watercolor, acrylic, and oil media"
+          ],
           "aliases": [],
           "key_terms": [
             "Painting"
@@ -15290,7 +15452,13 @@
         {
           "id": "photography",
           "name": "Photography",
-          "subtopics": [],
+          "subtopics": [
+            "Exposure triangle: aperture, shutter, ISO",
+            "Composition and framing",
+            "Focal length and perspective",
+            "Depth of field and focus",
+            "Natural and artificial lighting"
+          ],
           "aliases": [],
           "key_terms": [
             "Photography"
@@ -15311,7 +15479,13 @@
         {
           "id": "graphic-design",
           "name": "Graphic design",
-          "subtopics": [],
+          "subtopics": [
+            "Visual hierarchy and layout",
+            "Grid systems and alignment",
+            "Typography and readability",
+            "Brand identity systems",
+            "Accessible visual communication"
+          ],
           "aliases": [],
           "key_terms": [
             "Graphic design",
@@ -15401,7 +15575,13 @@
         {
           "id": "music-theory",
           "name": "Music theory",
-          "subtopics": [],
+          "subtopics": [
+            "Pitch, notation, and rhythm",
+            "Scales and key signatures",
+            "Intervals and chord construction",
+            "Harmony and voice leading",
+            "Meter and rhythmic subdivision"
+          ],
           "aliases": [],
           "key_terms": [
             "Music theory",
@@ -15576,7 +15756,13 @@
         {
           "id": "color-theory",
           "name": "Color theory",
-          "subtopics": [],
+          "subtopics": [
+            "Hue, value, and saturation",
+            "Color relationships and schemes",
+            "Contrast and visual accessibility",
+            "Color temperature and mood",
+            "Color interaction and perception"
+          ],
           "aliases": [],
           "key_terms": [
             "Color theory",
@@ -15788,7 +15974,13 @@
         {
           "id": "agronomy",
           "name": "Agronomy",
-          "subtopics": [],
+          "subtopics": [
+            "Crop rotation and diversification",
+            "Soil fertility and nutrient management",
+            "Irrigation principles",
+            "Planting systems and crop establishment",
+            "Sustainable crop production"
+          ],
           "aliases": [],
           "key_terms": [
             "Agronomy"
@@ -15810,7 +16002,13 @@
         {
           "id": "horticulture",
           "name": "Horticulture",
-          "subtopics": [],
+          "subtopics": [
+            "Plant propagation methods",
+            "Pruning and plant training",
+            "Greenhouse and protected cultivation",
+            "Plant nutrition and growing media",
+            "Nursery and garden management"
+          ],
           "aliases": [],
           "key_terms": [
             "Horticulture"
@@ -15856,7 +16054,13 @@
         {
           "id": "plant-pathology",
           "name": "Plant pathology",
-          "subtopics": [],
+          "subtopics": [
+            "The plant disease triangle",
+            "Fungal, bacterial, and viral plant diseases",
+            "Plant disease symptom recognition",
+            "Integrated disease management",
+            "Plant biosecurity and prevention"
+          ],
           "aliases": [],
           "key_terms": [
             "Plant pathology",
@@ -15972,7 +16176,13 @@
         {
           "id": "food-safety",
           "name": "Food safety",
-          "subtopics": [],
+          "subtopics": [
+            "Biological, chemical, and physical hazards",
+            "Food hygiene and sanitation",
+            "Safe food storage temperatures",
+            "Foodborne pathogens and contamination",
+            "HACCP principles"
+          ],
           "aliases": [],
           "key_terms": [
             "Food safety",
@@ -16020,7 +16230,13 @@
         {
           "id": "soil-management",
           "name": "Soil management",
-          "subtopics": [],
+          "subtopics": [
+            "Soil texture and structure",
+            "Soil pH and nutrient availability",
+            "Soil erosion and conservation",
+            "Organic matter and soil health",
+            "Sustainable soil amendments"
+          ],
           "aliases": [],
           "key_terms": [
             "Soil management",
@@ -16189,7 +16405,13 @@
         {
           "id": "food-preservation",
           "name": "Food preservation",
-          "subtopics": [],
+          "subtopics": [
+            "Canning and heat processing",
+            "Drying and water activity",
+            "Fermentation and acidity",
+            "Freezing and cold storage",
+            "Food packaging and shelf life"
+          ],
           "aliases": [],
           "key_terms": [
             "Food preservation",
@@ -16336,7 +16558,13 @@
         {
           "id": "architectural-design",
           "name": "Architectural design",
-          "subtopics": [],
+          "subtopics": [
+            "Spatial programming and user needs",
+            "Circulation and functional layout",
+            "Human scale and ergonomics",
+            "Architectural form and composition",
+            "Daylighting and natural ventilation"
+          ],
           "aliases": [],
           "key_terms": [
             "Architectural design",
@@ -16360,7 +16588,13 @@
         {
           "id": "building-science",
           "name": "Building science",
-          "subtopics": [],
+          "subtopics": [
+            "Thermal envelope and insulation",
+            "Moisture control and condensation",
+            "Ventilation and indoor air quality",
+            "Acoustic comfort",
+            "Building energy performance"
+          ],
           "aliases": [],
           "key_terms": [
             "Building science",
@@ -16384,7 +16618,13 @@
         {
           "id": "urban-planning",
           "name": "Urban planning",
-          "subtopics": [],
+          "subtopics": [
+            "Land use planning and zoning",
+            "Transport and mobility planning",
+            "Public spaces and urban design",
+            "Density and mixed-use development",
+            "Community participation"
+          ],
           "aliases": [],
           "key_terms": [
             "Urban planning",
@@ -16478,7 +16718,13 @@
         {
           "id": "sustainable-design",
           "name": "Sustainable design",
-          "subtopics": [],
+          "subtopics": [
+            "Passive solar design",
+            "Embodied carbon in materials",
+            "Life-cycle assessment",
+            "Water efficiency and reuse",
+            "Climate resilience in buildings"
+          ],
           "aliases": [],
           "key_terms": [
             "Sustainable design",
@@ -16574,7 +16820,13 @@
         {
           "id": "building-codes",
           "name": "Building codes",
-          "subtopics": [],
+          "subtopics": [
+            "Occupancy and use classifications",
+            "Means of egress and evacuation",
+            "Fire and life safety principles",
+            "Accessibility requirements",
+            "Code review and compliance"
+          ],
           "aliases": [],
           "key_terms": [
             "Building codes",
@@ -16794,7 +17046,13 @@
         {
           "id": "journalism",
           "name": "Journalism",
-          "subtopics": [],
+          "subtopics": [
+            "Reporting and source verification",
+            "Interview planning and techniques",
+            "Attribution and fact checking",
+            "News values and editorial judgment",
+            "Corrections and responsible reporting"
+          ],
           "aliases": [],
           "key_terms": [
             "Journalism"
@@ -16864,7 +17122,13 @@
         {
           "id": "media-studies",
           "name": "Media studies",
-          "subtopics": [],
+          "subtopics": [
+            "Media ownership and concentration",
+            "Representation and framing",
+            "Agenda-setting and gatekeeping",
+            "Audience reception and interpretation",
+            "Media effects and limitations"
+          ],
           "aliases": [],
           "key_terms": [
             "Media studies",
@@ -16888,7 +17152,13 @@
         {
           "id": "digital-media",
           "name": "Digital media",
-          "subtopics": [],
+          "subtopics": [
+            "Digital content formats",
+            "Platform distribution systems",
+            "Audience analytics and metrics",
+            "Algorithmic recommendation systems",
+            "Privacy and data practices"
+          ],
           "aliases": [],
           "key_terms": [
             "Digital media",
@@ -16912,7 +17182,13 @@
         {
           "id": "advertising",
           "name": "Advertising",
-          "subtopics": [],
+          "subtopics": [
+            "Campaign objectives and strategy",
+            "Audience segmentation",
+            "Creative concepts and messaging",
+            "Media planning and placement",
+            "Campaign measurement and evaluation"
+          ],
           "aliases": [],
           "key_terms": [
             "Advertising"
@@ -16958,7 +17234,13 @@
         {
           "id": "science-communication",
           "name": "Science communication",
-          "subtopics": [],
+          "subtopics": [
+            "Audience analysis and adaptation",
+            "Plain-language explanation",
+            "Risk and uncertainty communication",
+            "Visualizing scientific evidence",
+            "Public engagement with research"
+          ],
           "aliases": [],
           "key_terms": [
             "Science communication",
@@ -17250,7 +17532,13 @@
         {
           "id": "exercise-physiology",
           "name": "Exercise physiology",
-          "subtopics": [],
+          "subtopics": [
+            "Aerobic and anaerobic energy systems",
+            "Cardiovascular responses to exercise",
+            "Muscle function and fatigue",
+            "Recovery and training adaptation",
+            "Thermoregulation during activity"
+          ],
           "aliases": [],
           "key_terms": [
             "Exercise physiology",
@@ -17274,7 +17562,13 @@
         {
           "id": "biomechanics",
           "name": "Biomechanics",
-          "subtopics": [],
+          "subtopics": [
+            "Kinematics of human movement",
+            "Kinetics and external forces",
+            "Joint motion and moments",
+            "Balance and stability",
+            "Movement analysis"
+          ],
           "aliases": [],
           "key_terms": [
             "Biomechanics"
@@ -17296,7 +17590,13 @@
         {
           "id": "sport-psychology",
           "name": "Sport psychology",
-          "subtopics": [],
+          "subtopics": [
+            "Motivation and goal setting",
+            "Arousal and performance",
+            "Confidence and self-efficacy",
+            "Team cohesion and communication",
+            "Performance routines"
+          ],
           "aliases": [],
           "key_terms": [
             "Sport psychology",
@@ -17320,7 +17620,13 @@
         {
           "id": "training-theory",
           "name": "Training theory",
-          "subtopics": [],
+          "subtopics": [
+            "Progressive overload and adaptation",
+            "Specificity and training transfer",
+            "Training progression and recovery",
+            "Periodization concepts",
+            "Monitoring training load"
+          ],
           "aliases": [],
           "key_terms": [
             "Training theory",
@@ -17344,7 +17650,13 @@
         {
           "id": "motor-learning",
           "name": "Motor learning",
-          "subtopics": [],
+          "subtopics": [
+            "Stages and processes of motor learning",
+            "Knowledge of results and performance feedback",
+            "Blocked and random practice",
+            "Transfer of learning",
+            "Retention and skill consolidation"
+          ],
           "aliases": [],
           "key_terms": [
             "Motor learning",
@@ -17682,7 +17994,13 @@
         {
           "id": "comparative-religion",
           "name": "Comparative religion",
-          "subtopics": [],
+          "subtopics": [
+            "Religious traditions and worldviews",
+            "Beliefs, practices, and institutions",
+            "Sacred texts across traditions",
+            "Ritual comparison and symbolism",
+            "Methods in comparative religious study"
+          ],
           "aliases": [],
           "key_terms": [
             "Comparative religion",
@@ -17706,7 +18024,13 @@
         {
           "id": "theology",
           "name": "Theology",
-          "subtopics": [],
+          "subtopics": [
+            "Doctrines and theological concepts",
+            "Concepts of deity and ultimate reality",
+            "Sources and methods of theology",
+            "Historical development of doctrines",
+            "Theology and contemporary society"
+          ],
           "aliases": [],
           "key_terms": [
             "Theology"
@@ -17752,7 +18076,13 @@
         {
           "id": "scripture-studies",
           "name": "Scripture studies",
-          "subtopics": [],
+          "subtopics": [
+            "Historical and literary context",
+            "Scriptural genres and forms",
+            "Translation and textual variants",
+            "Interpretive methods and hermeneutics",
+            "Canon formation and transmission"
+          ],
           "aliases": [],
           "key_terms": [
             "Scripture studies",
@@ -17776,7 +18106,13 @@
         {
           "id": "philosophy-of-religion",
           "name": "Philosophy of religion",
-          "subtopics": [],
+          "subtopics": [
+            "Arguments about existence of God",
+            "The problem of evil",
+            "Religious experience and testimony",
+            "Faith, reason, and evidence",
+            "Pluralism and religious disagreement"
+          ],
           "aliases": [],
           "key_terms": [
             "Philosophy of religion",
@@ -18064,7 +18400,13 @@
         {
           "id": "tourism-management",
           "name": "Tourism management",
-          "subtopics": [],
+          "subtopics": [
+            "Tourism products and experiences",
+            "Destination life-cycle models",
+            "Visitor flows and carrying capacity",
+            "Tourism sustainability",
+            "Tourism policy and planning"
+          ],
           "aliases": [],
           "key_terms": [
             "Tourism management",
@@ -18088,7 +18430,13 @@
         {
           "id": "hotel-operations",
           "name": "Hotel operations",
-          "subtopics": [],
+          "subtopics": [
+            "Front office and reservations",
+            "Housekeeping operations",
+            "Guest relations and service recovery",
+            "Occupancy and revenue concepts",
+            "Service quality management"
+          ],
           "aliases": [],
           "key_terms": [
             "Hotel operations",
@@ -18112,7 +18460,13 @@
         {
           "id": "event-management",
           "name": "Event management",
-          "subtopics": [],
+          "subtopics": [
+            "Event objectives and planning timelines",
+            "Event budgets and resource allocation",
+            "Venue, supplier, and vendor coordination",
+            "Event safety and risk management",
+            "Post-event evaluation"
+          ],
           "aliases": [],
           "key_terms": [
             "Event management",
@@ -18136,7 +18490,13 @@
         {
           "id": "culinary-arts",
           "name": "Culinary arts",
-          "subtopics": [],
+          "subtopics": [
+            "Mise en place and kitchen organization",
+            "Dry-heat and moist-heat cooking methods",
+            "Food hygiene and sanitation",
+            "Flavor balance and seasoning",
+            "Menu planning and portioning"
+          ],
           "aliases": [],
           "key_terms": [
             "Culinary arts",
@@ -18425,7 +18785,13 @@
         {
           "id": "cataloging",
           "name": "Cataloging",
-          "subtopics": [],
+          "subtopics": [
+            "Descriptive cataloging principles",
+            "Access points and authority control",
+            "Subject headings and classification",
+            "Bibliographic records and standards",
+            "Catalog quality control"
+          ],
           "aliases": [],
           "key_terms": [
             "Cataloging"
@@ -18447,7 +18813,13 @@
         {
           "id": "metadata",
           "name": "Metadata",
-          "subtopics": [],
+          "subtopics": [
+            "Descriptive, structural, and administrative metadata",
+            "Metadata schema design",
+            "Dublin Core elements",
+            "Interoperability and data exchange",
+            "Metadata quality and provenance"
+          ],
           "aliases": [],
           "key_terms": [
             "Metadata"
@@ -18469,7 +18841,13 @@
         {
           "id": "information-retrieval",
           "name": "Information retrieval",
-          "subtopics": [],
+          "subtopics": [
+            "Indexing and information representation",
+            "Query formulation and expansion",
+            "Search ranking and relevance",
+            "Precision, recall, and related measures",
+            "Search evaluation and user feedback"
+          ],
           "aliases": [],
           "key_terms": [
             "Information retrieval",
@@ -18517,7 +18895,13 @@
         {
           "id": "archives",
           "name": "Archives",
-          "subtopics": [],
+          "subtopics": [
+            "Records appraisal and selection",
+            "Arrangement and archival description",
+            "Preservation of archival materials",
+            "Access, privacy, and restrictions",
+            "Digital archives and authenticity"
+          ],
           "aliases": [],
           "key_terms": [
             "Archives"
@@ -18563,7 +18947,13 @@
         {
           "id": "information-literacy",
           "name": "Information literacy",
-          "subtopics": [],
+          "subtopics": [
+            "Evaluating source credibility",
+            "Developing effective search strategies",
+            "Citation and source attribution",
+            "Recognizing misinformation techniques",
+            "Responsible use of information"
+          ],
           "aliases": [],
           "key_terms": [
             "Information literacy",
@@ -19322,7 +19712,13 @@
         {
           "id": "research-design",
           "name": "Research design",
-          "subtopics": [],
+          "subtopics": [
+            "Exploratory, descriptive, and explanatory designs",
+            "Experimental and quasi-experimental designs",
+            "Cross-sectional and longitudinal studies",
+            "Internal and external validity",
+            "Choosing a design for a research question"
+          ],
           "aliases": [],
           "key_terms": [
             "Research design",
@@ -19370,7 +19766,13 @@
         {
           "id": "qualitative-methods",
           "name": "Qualitative methods",
-          "subtopics": [],
+          "subtopics": [
+            "Semi-structured interviewing",
+            "Focus group methods",
+            "Ethnographic observation",
+            "Coding qualitative data",
+            "Thematic analysis"
+          ],
           "aliases": [],
           "key_terms": [
             "Qualitative methods",
@@ -19394,7 +19796,13 @@
         {
           "id": "quantitative-methods",
           "name": "Quantitative methods",
-          "subtopics": [],
+          "subtopics": [
+            "Variables and operational definitions",
+            "Measurement scales",
+            "Descriptive and inferential statistics",
+            "Effect sizes and uncertainty",
+            "Statistical model selection"
+          ],
           "aliases": [],
           "key_terms": [
             "Quantitative methods",
@@ -19418,7 +19826,13 @@
         {
           "id": "mixed-methods",
           "name": "Mixed methods",
-          "subtopics": [],
+          "subtopics": [
+            "Convergent mixed-methods design",
+            "Explanatory sequential design",
+            "Exploratory sequential design",
+            "Integrating quantitative and qualitative findings",
+            "Joint displays and mixed-methods interpretation"
+          ],
           "aliases": [],
           "key_terms": [
             "Mixed methods",
@@ -19442,7 +19856,13 @@
         {
           "id": "sampling",
           "name": "Sampling",
-          "subtopics": [],
+          "subtopics": [
+            "Target populations and sampling frames",
+            "Simple random and stratified sampling",
+            "Cluster and multistage sampling",
+            "Sample size and statistical power",
+            "Nonresponse and sampling bias"
+          ],
           "aliases": [],
           "key_terms": [
             "Sampling"
@@ -19534,7 +19954,13 @@
         {
           "id": "reproducibility",
           "name": "Reproducibility",
-          "subtopics": [],
+          "subtopics": [
+            "Preregistration and research plans",
+            "Data and code management",
+            "Transparent reporting",
+            "Replication and reproducibility",
+            "Open science practices"
+          ],
           "aliases": [],
           "key_terms": [
             "Reproducibility"
@@ -19874,7 +20300,13 @@
         {
           "id": "time-management",
           "name": "Time management",
-          "subtopics": [],
+          "subtopics": [
+            "Setting specific and realistic goals",
+            "Prioritizing tasks",
+            "Scheduling and time blocking",
+            "Breaking large tasks into steps",
+            "Reviewing progress and adapting plans"
+          ],
           "aliases": [],
           "key_terms": [
             "Time management",
@@ -19898,7 +20330,13 @@
         {
           "id": "consumer-literacy",
           "name": "Consumer literacy",
-          "subtopics": [],
+          "subtopics": [
+            "Comparing total prices and unit costs",
+            "Warranties and return conditions",
+            "Reading contracts and service terms",
+            "Consumer rights and complaint channels",
+            "Recognizing misleading sales claims"
+          ],
           "aliases": [],
           "key_terms": [
             "Consumer literacy",
@@ -19922,7 +20360,13 @@
         {
           "id": "digital-literacy",
           "name": "Digital literacy",
-          "subtopics": [],
+          "subtopics": [
+            "Finding and evaluating online information",
+            "Understanding privacy settings",
+            "Accessibility features and inclusive use",
+            "Basic software and device troubleshooting",
+            "Responsible digital communication"
+          ],
           "aliases": [],
           "key_terms": [
             "Digital literacy",
@@ -19970,7 +20414,13 @@
         {
           "id": "basic-finance",
           "name": "Basic finance",
-          "subtopics": [],
+          "subtopics": [
+            "Household budgeting",
+            "Simple and compound interest concepts",
+            "Saving goals and emergency funds",
+            "Understanding credit and debt costs",
+            "Comparing fees and financial product terms"
+          ],
           "aliases": [],
           "key_terms": [
             "Basic finance",
@@ -19994,7 +20444,13 @@
         {
           "id": "cooking-fundamentals",
           "name": "Cooking fundamentals",
-          "subtopics": [],
+          "subtopics": [
+            "Measuring and scaling recipes",
+            "Food hygiene and cross-contamination prevention",
+            "Heat transfer in cooking",
+            "Ingredient substitutions",
+            "Safe storage and leftovers"
+          ],
           "aliases": [],
           "key_terms": [
             "Cooking fundamentals",
@@ -20018,7 +20474,13 @@
         {
           "id": "travel-planning",
           "name": "Travel planning",
-          "subtopics": [],
+          "subtopics": [
+            "Building a realistic itinerary",
+            "Travel documents and entry requirements",
+            "Comparing transport options",
+            "Accommodation and location safety",
+            "Accessibility and contingency planning"
+          ],
           "aliases": [],
           "key_terms": [
             "Travel planning",
@@ -20162,7 +20624,13 @@
         {
           "id": "digital-safety",
           "name": "Digital safety",
-          "subtopics": [],
+          "subtopics": [
+            "Password managers and unique passwords",
+            "Multi-factor authentication",
+            "Recognizing phishing attempts",
+            "Device updates and backups",
+            "Privacy and account recovery"
+          ],
           "aliases": [],
           "key_terms": [
             "Digital safety",
@@ -20260,7 +20728,13 @@
         {
           "id": "first-aid-awareness",
           "name": "First aid awareness",
-          "subtopics": [],
+          "subtopics": [
+            "Recognizing when urgent help is needed",
+            "Contacting local emergency services",
+            "Basic principles of scene safety",
+            "Understanding the purpose of first-aid training",
+            "Knowing when not to move an injured person"
+          ],
           "aliases": [],
           "key_terms": [
             "First aid awareness",
@@ -20284,7 +20758,13 @@
         {
           "id": "conflict-resolution",
           "name": "Conflict resolution",
-          "subtopics": [],
+          "subtopics": [
+            "Active listening and clarification",
+            "Separating facts from assumptions",
+            "De-escalation and respectful language",
+            "Setting clear boundaries",
+            "Mediation and collaborative problem solving"
+          ],
           "aliases": [],
           "key_terms": [
             "Conflict resolution",
