@@ -1,0 +1,22 @@
+name: MathMentor broad SFT dataset checks
+on:
+  push:
+    branches: [feature/mathmentor-1b-training]
+    paths: ["training/data/general_conversation_sft_1000_part*.jsonl","training/data/subject_sft_3000_part*.jsonl","training/validate_broad_sft.py",".github/workflows/mathmentor-broad-sft.yml"]
+  pull_request:
+    branches: [feature/mathmentor-1b-training]
+    paths: ["training/data/general_conversation_sft_1000_part*.jsonl","training/data/subject_sft_3000_part*.jsonl","training/validate_broad_sft.py",".github/workflows/mathmentor-broad-sft.yml"]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate 4,000 examples
+        run: |
+          python training/validate_broad_sft.py \
+            --conversation training/data/general_conversation_sft_1000_part1.jsonl training/data/general_conversation_sft_1000_part2.jsonl \
+            --subject training/data/subject_sft_3000_part1.jsonl training/data/subject_sft_3000_part2.jsonl training/data/subject_sft_3000_part3.jsonl training/data/subject_sft_3000_part4.jsonl training/data/subject_sft_3000_part5.jsonl training/data/subject_sft_3000_part6.jsonl

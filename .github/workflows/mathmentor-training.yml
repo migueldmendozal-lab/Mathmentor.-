@@ -1,0 +1,43 @@
+name: MathMentor training checks
+
+on:
+  pull_request:
+    branches: [main, feature/mathmentor-1b-training]
+    paths:
+      - "training/**"
+      - ".github/workflows/mathmentor-training.yml"
+  push:
+    branches: [main, feature/mathmentor-1b-training]
+    paths:
+      - "training/**"
+      - ".github/workflows/mathmentor-training.yml"
+
+jobs:
+  architecture-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.4.1
+      - name: Compile all training modules
+        run: python -m compileall -q training
+      - name: Run small-model unit tests
+        working-directory: training
+        run: python -m unittest -v test_model test_conversation_data
+      - name: Validate and export uploaded conversation examples
+        working-directory: training
+        run: python prepare_conversation_data.py --input data/sft_seed_examples.jsonl --output "${RUNNER_TEMP}/mathmentor_sft_seed_ready.jsonl"
+      - name: Sanity-check math tutoring SFT dataset
+        run: python training/validate_math_sft.py --input training/data/math_tutoring_sft.jsonl --expected-count 55
+      - name: Decompress unique math tutoring extension
+        run: gzip -dc training/data/math_tutoring_unique_100.jsonl.gz > "${RUNNER_TEMP}/math_tutoring_unique_100.jsonl"
+      - name: Validate unique math tutoring extension
+        run: python training/validate_math_sft.py --input "${RUNNER_TEMP}/math_tutoring_unique_100.jsonl" --expected-count 100

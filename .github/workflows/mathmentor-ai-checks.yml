@@ -1,0 +1,42 @@
+name: MathMentor local AI checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/mathmentor-1b-training
+    paths:
+      - "ai/**"
+      - "api/**"
+      - "index.html"
+      - ".github/workflows/mathmentor-ai-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ai/**"
+      - "api/**"
+      - "index.html"
+      - ".github/workflows/mathmentor-ai-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  local-ai-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check local AI module syntax
+        run: node --check ai/local-ai.js
+
+      - name: Run local AI and chat integration checks
+        run: node --test ai/local-ai.test.cjs

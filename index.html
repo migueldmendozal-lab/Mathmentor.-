@@ -5,8 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f24">
-<meta name="description" content="MathMentor — your personal mathematics learning platform.">
-<title>MathMentor 1M — Adaptive Learning Studio</title>
+<meta name="description" content="MathMentor — your all-purpose AI assistant and learning workspace.">
+<title>MathMentor — All-Purpose AI</title>
 <style>
 :root{
  --bg:#080f24;--panel:#101c38;--panel2:#152545;
@@ -1028,7 +1028,7 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <header class="app-header">
  <div class="brand-lockup">
   <div class="logo">Math<span>Mentor</span><small class="brand-version">6.0</small></div>
-  <span class="brand-caption">A smarter way to learn</span>
+  <span class="brand-caption">Your all-purpose AI workspace</span>
  </div>
  <nav class="main-nav" aria-label="Main navigation">
   <button class="nav-link" type="button" onclick="goHome()">Overview</button>
@@ -1047,13 +1047,13 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <section id="home">
  <div class="hero">
   <div class="hero-copy">
-  <div class="pill hero-label"><span class="live-dot"></span> YOUR PERSONAL LEARNING PLATFORM</div>
-  <h1>Understand Math.<br><span style="color:var(--cyan)">Master Everything.</span></h1>
-  <p>Learn mathematics from foundational arithmetic to advanced university mathematics. Explore concepts, practice problems, and build real understanding at your own pace.</p>
+  <div class="pill hero-label"><span class="live-dot"></span> YOUR ALL-PURPOSE AI WORKSPACE</div>
+  <h1>Ask Anything.<br><span style="color:var(--cyan)">Explore Everything.</span></h1>
+  <p>Get help with questions, learning, writing, coding, science, maths, planning, and creative ideas. Start a conversation with MathMentor, or explore the built-in courses and tools.</p>
   <div class="actions">
-   <button class="primary" onclick="showCourses()">Start Learning →</button>
-   <button class="secondary" onclick="showPractice()">Practice Math</button>
-   <button class="secondary" onclick="openTutor()">✦ Ask the AI Tutor</button>
+   <button class="primary" onclick="openTutor()">Start a Chat →</button>
+   <button class="secondary" onclick="showCourses()">Explore Courses</button>
+   <button class="secondary" onclick="showPractice()">Practice</button>
    <button class="secondary" onclick="openCalculator()">🧮 Calculator</button>
    <button class="secondary" onclick="openQuiz()">🎯 Take a Quiz</button>
   </div>
@@ -1150,17 +1150,46 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 
 
 <section id="tutorPage" class="hidden"><div class="tutor-workspace">
-<aside class="tutor-history-panel" aria-label="Conversation history">
-<div class="tutor-history-top"><div><span class="tutor-kicker">YOUR STUDY SPACE</span><h2>Conversations</h2></div><div class="tutor-history-tools"><button class="tutor-history-tool" type="button" onclick="exportTutorHistoryV32()">Export</button><button class="tutor-history-tool" type="button" onclick="clearTutorHistoryV32()">Clear all</button><button class="tutor-new-chat" type="button" onclick="clearTutorChat()" aria-label="Start a new conversation">＋</button></div></div>
-<div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
-<div class="tutor-history-note">🔒 Chats are saved in this browser only. Worksheet photos are not saved in chat history.</div><button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
+<button class="mm-sidebar-backdrop" type="button" aria-label="Close chat sidebar" onclick="toggleTutorSidebarV1(false)"></button>
+<aside class="tutor-history-panel" aria-label="Chat history">
+ <div class="mm-sidebar-brand">
+  <span class="mm-sidebar-logo">M</span>
+  <strong>MathMentor</strong>
+  <button class="mm-sidebar-close" type="button" onclick="toggleTutorSidebarV1(false)" aria-label="Close sidebar">×</button>
+ </div>
+ <button class="mm-new-chat" type="button" onclick="clearTutorChat()"><span>＋</span> New chat</button>
+ <label class="mm-chat-search">
+  <span aria-hidden="true">⌕</span>
+  <input type="search" placeholder="Search chats" aria-label="Search chats" oninput="filterTutorChatsV1(this.value)">
+  <kbd>⌕</kbd>
+ </label>
+ <div class="mm-sidebar-section">
+  <div class="mm-sidebar-section-heading"><span>YOUR CHATS</span>
+   <div class="tutor-history-tools">
+    <button class="tutor-history-tool" type="button" onclick="exportTutorHistoryV32()" title="Export chat history" aria-label="Export chat history">↧</button>
+    <button class="tutor-history-tool" type="button" onclick="clearTutorHistoryV32()" title="Clear all chats" aria-label="Clear all chats">⋯</button>
+   </div>
+  </div>
+  <div id="tutorConversationList" class="tutor-conversation-list" aria-live="polite"></div>
+ </div>
+ <div class="mm-sidebar-spacer"></div>
+ <div class="tutor-history-note">Your conversations are saved in this browser. Avoid sharing private or sensitive information.</div>
+ <button class="tutor-back-home" type="button" onclick="goHome()">← Back to learning hub</button>
 </aside>
 <div class="panel tutor-shell tutor-main-panel">
-<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">DEEPMATH 1M · ALL-SUBJECT LOCAL TEACHING ENGINE</span></div><h1>Let's make math click.</h1><p class="lesson-text">Ask DeepMath about mathematics. It recognizes keywords, applies formulas, solves supported problems, and explains the steps.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ Keyword-based math engine</span><button class="secondary tutor-mobile-new" type="button" onclick="clearTutorChat()">＋ New chat</button></div></div>
-<div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Teach me a math topic from the basics, with an example.')">📘 Teach me a topic</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Give me a practice problem and guide me without revealing the answer immediately.')">✍️ Practice with me</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Check my solution and explain any mistakes: ')">✓ Check my solution</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain this in a simpler way with an everyday example: ')">💡 Explain simply</button></div>
-<div class="mm-specialist-picker"><label for="tutorModelSelect">Choose your built-in tutor</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">Each option switches the local tutor's subject focus and topic routing. These are built-in specialist modes, not separately trained AI models.</p></div>
+<div class="mm-chat-topbar">
+ <div class="mm-chat-topbar-left">
+  <button class="mm-menu-toggle" type="button" onclick="toggleTutorSidebarV1()" aria-label="Toggle chat sidebar" title="Toggle sidebar">☰</button>
+  <span class="mm-topbar-brand">MathMentor</span>
+  <span class="mm-topbar-model">Free AI <i></i></span>
+ </div>
+ <button class="mm-topbar-new" type="button" onclick="clearTutorChat()">＋ New chat</button>
+</div>
+<div class="tutor-heading"><div><div class="tutor-title-line"><span class="tutor-live-dot"></span><span class="tutor-kicker">MATHMENTOR · ALL-PURPOSE AI</span></div><h1>What can I help with?</h1><p class="lesson-text">Ask about almost anything — learning, writing, coding, science, maths, ideas, planning, or everyday questions. MathMentor can explain, brainstorm, summarize, and help you work through problems.</p></div><div class="tutor-heading-actions"><span class="tutor-model-chip">✦ All-purpose assistant</span></div></div>
+<div class="tutor-prompts" id="tutorPrompts"><button class="tutor-chip" type="button" onclick="useTutorPrompt('Explain a difficult idea in simple terms and give me an example.')">💡 Explain something</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Help me write a clear, well-organized piece of writing.')">✍️ Help me write</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Help me understand this code and find any bugs: ')">⌘ Code help</button><button class="tutor-chip" type="button" onclick="useTutorPrompt('Brainstorm creative ideas for a project about: ')">✦ Brainstorm ideas</button></div>
+<details class="mm-specialist-details"><summary>Optional subject focus</summary><div class="mm-specialist-picker"><label for="tutorModelSelect">Choose a subject focus</label><select id="tutorModelSelect" aria-describedby="tutorModelDescription"><option value="auto">✨ Auto-detect subject</option><option value="Mathematics">∑ Mathematics specialist</option><option value="Physics">⚛ Physics specialist</option><option value="Chemistry">🧪 Chemistry specialist</option><option value="Biology">🧬 Biology specialist</option><option value="Computer Science">💻 Computer Science specialist</option><option value="Information Technology">🖥 IT specialist</option><option value="Engineering">⚙ Engineering specialist</option><option value="Statistics and Data Science">📊 Statistics &amp; Data Science specialist</option><option value="Business and Economics">📈 Business &amp; Economics specialist</option><option value="Environmental Science">🌱 Environmental Science specialist</option><option value="Health and Medical Sciences">🩺 Health &amp; Medical Science specialist</option><option value="Astronomy and Space Science">🔭 Astronomy &amp; Space Science specialist</option><option value="Advanced Physics">🪐 Advanced Physics specialist</option></select><p id="tutorModelDescription">This focus adjusts the built-in subject tools. The local language model can answer across subjects.</p></div></details>
 <div id="tutorChat" class="tutor-chat" role="log" aria-live="polite" aria-label="AI tutor conversation"></div>
-<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">DeepMath 1M ready. Local reasoning, subject libraries, lesson support, and adaptive explanations.</span><button id="loadDeepMath" class="secondary" type="button" disabled>Ready</button></div><div id="mm1mEngineLab" class="mm1m-engine-lab">
+<div id="deepMathStatus" class="deepmath-status" role="status" aria-live="polite"><span class="deepmath-status-dot"></span><span id="deepMathStatusText">Local AI is not loaded. First download is about 181 MB; after that, generation runs on this device.</span><button id="mmLoadLocalAI" class="secondary" type="button" onclick="window.MathMentorLocalAI &amp;&amp; window.MathMentorLocalAI.load().catch(() =&gt; {})">Load local AI · 181 MB</button><button id="loadDeepMath" class="secondary" type="button" disabled>Math tools ready</button></div><details class="mm-engine-details"><summary>Local maths tools &amp; diagnostics</summary><div id="mm1mEngineLab" class="mm1m-engine-lab">
  <div class="mm1m-lab-head"><div><span class="mm1m-kicker">MATHMENTOR 1M · ENGINE HEALTH</span><h3>Learning engine diagnostics</h3><p>Live counts and checks from the features actually loaded in this browser.</p></div><button type="button" class="secondary" id="mm1mRunChecks" onclick="runMathMentorDiagnosticsV1()">Run self-check</button></div>
  <div class="mm1m-metrics">
   <div><strong id="mm1mKnowledgeCount">—</strong><span>Knowledge patterns</span></div>
@@ -1183,10 +1212,10 @@ body.light .tutor-rich-content pre{background:#f0f5fc}
 <div class="mm1m-test-line"><strong id="mm1mTestSummary">Self-check not run yet</strong><span id="mm1mTestStatus">Ready</span></div>
  <div id="mm1mTestDetails" class="mm1m-test-details" aria-live="polite">Run the checks to test representative calculations and subject knowledge matching.</div>
  <p class="mm1m-honesty">The neural question router has exactly 1,000,000 trainable parameters after local training. It classifies topic intent; detailed teaching remains grounded in curated knowledge and supported solvers. It is not a general-purpose generative language model, and self-checks do not prove every answer is correct.</p>
-</div>
-<p class="tutor-privacy-note">MathMentor runs locally in your browser. Its neural topic router trains on-device and saves its learned weights in this browser; curated subject knowledge and local solvers provide the explanations. No API key or paid model is required.</p>
-<div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask a math question… Use Shift + Enter for a new line."></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
-<p class="tutor-footnote">DeepMath adapts explanations to your follow-ups and saved preferences. It adds natural-language arithmetic, function evaluation, 3×3 linear systems, matrix operations, numerical limits, derivatives at a point, and more. Results are generated by local rules and math libraries, not a generative AI model; check assumptions and verify important work.</p>
+</div></details>
+<p class="tutor-privacy-note">MathMentor uses a small language model that runs in this browser. The first load downloads about 181 MB; after it is cached, text generation runs on your device. No chat messages are sent to an AI provider. The model does not browse the web or understand worksheet photos yet.</p>
+<div class="tutor-compose-wrap"><label for="tutorInput" class="sr-only">Your math question</label><textarea id="tutorInput" rows="2" maxlength="3000" placeholder="Ask MathMentor anything — questions, writing, coding, ideas…"></textarea><div class="tutor-compose-footer"><span class="tutor-compose-hint">Enter to send · Shift + Enter for a new line</span><span id="tutorMessageCounter" class="tutor-compose-hint">0 / 3000</span><button id="tutorSend" class="primary tutor-send-button" type="button" onclick="sendTutorMessage()">Send message ↑</button></div></div>
+<p class="tutor-footnote">AI can make mistakes. Check important facts and calculations. Press Enter to send, or Shift + Enter for a new line.</p>
 </div></div></section>
 
 <section id="practicePage" class="hidden">
@@ -1437,6 +1466,7 @@ function updateStats(){
 }
 
 function hideSections(){
+ document.body.classList.remove("mm-chat-mode","mm-sidebar-open","mm-sidebar-collapsed");
  ["home","coursePage","lessonPage","practicePage","tutorPage","calculatorPage","quizPage","accountPage"].forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
 
@@ -1749,10 +1779,11 @@ function useTutorPrompt(text){
 function clearTutorImage(){
  tutorImage=null;
  const preview=document.getElementById("tutorImagePreview");
- preview.replaceChildren();
- preview.classList.add("hidden");
- document.getElementById("tutorImageInput").value="";
- document.getElementById("tutorUploadStatus").textContent="";
+ if(preview){preview.replaceChildren();preview.classList.add("hidden");}
+ const imageInput=document.getElementById("tutorImageInput");
+ if(imageInput)imageInput.value="";
+ const status=document.getElementById("tutorUploadStatus");
+ if(status)status.textContent="";
 }
 function showTutorImagePreview(){
  const preview=document.getElementById("tutorImagePreview");
@@ -2220,10 +2251,10 @@ function renderTutorConversationV32(){
  chat.replaceChildren();
  const messages=currentTutorConversationV32?.messages||[];
  const prompts=document.getElementById("tutorPrompts");
+ const panel=document.querySelector("#tutorPage .tutor-main-panel");
+ if(panel)panel.classList.toggle("has-messages",messages.length>0);
  if(prompts)prompts.classList.toggle("hidden",messages.length>0);
- if(!messages.length){
-  appendTutorMessage("assistant","Hi! I'm DeepMath. We can explore anything from basic arithmetic to advanced mathematics. Tell me what you're working on, and we'll make the steps clear.");
- }else{
+ if(messages.length){
   messages.forEach(message=>appendTutorMessage(message.role,message.content,null,{
    hasImage:message.hasImage,createdAt:message.createdAt
   }));
@@ -2242,10 +2273,11 @@ function loadTutorConversationV32(id){
 }
 function openTutor(){
  hideSections();
+ document.body.classList.add("mm-chat-mode");
  document.getElementById("tutorPage").classList.remove("hidden");
  if(!currentTutorConversationV32)createTutorConversationV32();
- else renderTutorConversationListV32();
- document.getElementById("tutorInput").focus();
+ else renderTutorConversationV32();
+ document.getElementById("tutorInput").focus({preventScroll:true});
 }
 function tutorEscapeHtmlV32(value){
  return String(value).replace(/[&<>"']/g,char=>({
@@ -2541,13 +2573,13 @@ function solvePhysicsProblem(input){
   return out("Kinematics: acceleration","u = "+u+" m/s; v = "+v+" m/s; t = "+time+" s","a = (v − u)/t","a = ("+v+" − "+u+")/"+time,(v-u)/time,"m/s²","Acceleration is the change in velocity divided by time.");
  if(has(/final velocity|final speed/)&&u!==null&&acc!==null&&time!==null)
   return out("Kinematics: final velocity","u = "+u+" m/s; a = "+acc+" m/s²; t = "+time+" s","v = u + at","v = "+u+" + ("+acc+")("+time+")",u+acc*time,"m/s","Add the velocity change (acceleration × time) to the initial velocity.");
- if(has(/kinetic energy|\\bke\\b/)&&mass!==null&&speed!==null)
+ if(has(/kinetic energy|\bke\b/)&&mass!==null&&speed!==null)
   return out("Kinetic energy","m = "+mass+" kg; v = "+speed+" m/s","KE = ½mv²","KE = ½("+mass+")("+speed+")²",0.5*mass*speed*speed,"J","Kinetic energy is the energy of motion.");
- if(has(/potential energy|gravitational energy|\\bgpe\\b/)&&mass!==null&&height!==null){
+ if(has(/potential energy|gravitational energy|\bgpe\b/)&&mass!==null&&height!==null){
   let g=read(["gravitational field strength","gravity","g"],"m/s²")??9.8;
   return out("Gravitational potential energy","m = "+mass+" kg; g = "+g+" m/s²; h = "+height+" m","GPE = mgh","GPE = "+mass+" × "+g+" × "+height,mass*g*height,"J","This assumes a uniform gravitational field near Earth's surface.");
  }
- if(has(/\\bwork\\b|work done/)&&force!==null&&distance!==null){
+ if(has(/\bwork\b|work done/)&&force!==null&&distance!==null){
   let angle=read(["angle","theta"],"deg")??0,value=force*distance*Math.cos(angle*Math.PI/180);
   return out("Work done","F = "+force+" N; d = "+distance+" m; θ = "+angle+"°","W = Fd cosθ","W = "+force+" × "+distance+" × cos("+angle+"°)",value,"J","When force and displacement point in the same direction, θ = 0°.");
  }
@@ -3365,6 +3397,7 @@ function practiceFor(name){
 }
 window.deepMathComplete=async function(prompt){return explain(prompt)};
 const MM_TUTOR_PROFILES={
+ "General":{icon:"✦",focus:"general questions and everyday problem-solving",hint:"Answer the actual question directly. Use clear explanations and practical examples, and be honest when the local fallback does not know enough."},
  "Mathematics":{icon:"∑",focus:"mathematics",hint:"Use mathematical definitions, formulas, worked calculations, and proof-aware explanations."},
  "Physics":{icon:"⚛",focus:"physics",hint:"Connect physical concepts to models, quantities, SI units, equations, and dimensional checks."},
  "Chemistry":{icon:"🧪",focus:"chemistry",hint:"Organize explanations around particles, bonding, reactions, equations, moles, and energy."},
@@ -3402,7 +3435,7 @@ function detectTutorSubject(question){
   ["Mathematics",/\b(math|mathematics|algebra|calculus|derivative|integral|equation|fraction|geometry|trigonometry|matrix|theorem)\b/]
  ];
  for(const [subject,re] of patterns)if(re.test(q))return subject;
- return "Mathematics";
+ return "General";
 }
 function tutorTopicFor(subject,question){
  const q=cleanText(question),names=subject==="Physics"?(window.mmPhysicsTopics||[]).map(x=>x.name):(topicTemplates[subject]||[]);
@@ -3486,7 +3519,7 @@ function subjectKnowledgeAnswerV5(subject,question){
 
 function explainWithBuiltInTutor(question,history){
  const chosen=selectedTutorSubject(),subject=chosen==="auto"?detectTutorSubject(question):chosen;
- const profile=MM_TUTOR_PROFILES[subject]||MM_TUTOR_PROFILES.Mathematics;
+ const profile=MM_TUTOR_PROFILES[subject]||MM_TUTOR_PROFILES.General;
  const topic=tutorTopicFor(subject,question);
  const base=adaptiveExplain(question,history);
  const specialistKnowledge=subjectKnowledgeAnswerV5(subject,question);
@@ -3643,6 +3676,7 @@ const MM_LOCAL_TRAINED_KNOWLEDGE_V1={
   [/\b(quantum mechanics|wavefunction|uncertainty principle|superposition)\b/,"Quantum mechanics","Quantum mechanics describes physical systems using quantum states and probabilities. Superposition means a state can be a combination of possible measurement outcomes, with probabilities determined by the state.","Use the wavefunction or state vector to calculate probabilities for measurement outcomes. The uncertainty principle constrains the spread of certain pairs of observables.","Uncertainty is not just a limitation of imperfect instruments; it is built into the mathematical structure of quantum theory.","For position and momentum, ΔxΔp ≥ ℏ/2."]
  ]
 };
+window.MM_LOCAL_TRAINED_KNOWLEDGE_V1 = MM_LOCAL_TRAINED_KNOWLEDGE_V1;
 
 /* Expanded curated local curriculum: Mathematics plus deeper coverage
    across the specialist subjects. These are authored reference patterns,
@@ -3776,6 +3810,20 @@ window.sendTutorMessage=async function(){
   thinking.remove();appendTutorMessage("assistant","I couldn't process that question. Please try writing the equation or topic more clearly.");
  }finally{button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';input.focus()}
 };
+window.MathMentorTutorBridgeV1 = {
+ tutorTopicFor,
+ subjectKnowledgeAnswerV5,
+ mmReadLocalLearningV1,
+ mmWriteLocalLearningV1,
+ explain,
+ solvePhysicsProblem
+};
+window.selectedTutorSubject = selectedTutorSubject;
+window.detectTutorSubject = detectTutorSubject;
+window.explainWithBuiltInTutor = explainWithBuiltInTutor;
+window.explain = explain;
+window.solvePhysicsProblem = solvePhysicsProblem;
+
 })();
 </script>
 
@@ -4146,7 +4194,15 @@ body:not(.light) .tutor-compose-wrap{background:rgba(7,18,37,.3);border-color:rg
    All reasoning and reference content run in the browser; no API or model weights. */
 (function(){
 "use strict";
-const KB=MM_LOCAL_TRAINED_KNOWLEDGE_V1;
+const KB=window.MM_LOCAL_TRAINED_KNOWLEDGE_V1;
+if(!KB||typeof KB!=="object")throw new Error("The shared local knowledge catalog did not initialize.");
+const tutorBridge=window.MathMentorTutorBridgeV1;
+if(!tutorBridge)throw new Error("The shared tutor helpers did not initialize.");
+let tutorTopicFor=tutorBridge.tutorTopicFor;
+let subjectKnowledgeAnswerV5=tutorBridge.subjectKnowledgeAnswerV5;
+const mmReadLocalLearningV1=tutorBridge.mmReadLocalLearningV1;
+const mmWriteLocalLearningV1=tutorBridge.mmWriteLocalLearningV1;
+if([tutorTopicFor,subjectKnowledgeAnswerV5,mmReadLocalLearningV1,mmWriteLocalLearningV1].some(fn=>typeof fn!=="function"))throw new Error("One or more shared tutor helpers are unavailable.");
 function add(subject,rows){
  if(!KB[subject])KB[subject]=[];
  KB[subject].unshift(...rows);
@@ -4506,11 +4562,10 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   const button=document.getElementById("tutorSend");
   const text=String(input?.value||"").trim();
   const attached=!!tutorImage;
-  if(!text&&!attached){statusV1("Type a question first, or attach a worksheet and describe what you need.");input?.focus();return;}
+  if(!text&&!attached){statusV1("Type a message first.");input?.focus();return;}
   if(!currentTutorConversationV32&&typeof window.createTutorConversationV32==="function")window.createTutorConversationV32();
-  if(!currentTutorConversationV32){statusV1("The local conversation could not be initialized. Start a new chat and try again.");return;}
+  if(!currentTutorConversationV32){statusV1("The conversation could not be opened. Start a new chat and try again.");return;}
   const question=text||"Please help me understand the attached worksheet.";
-  const imageData=attached?tutorImage.dataUrl:null;
   tutorBusyV1=true;
   if(button){button.disabled=true;button.textContent="Thinking…";}
   if(input)input.value="";
@@ -4521,42 +4576,90 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    conversation.title=question.replace(/\s+/g," ").slice(0,54)+(question.length>54?"…":"");
   }
   conversation.messages.push({role:"user",content:question,createdAt,hasImage:attached});
-  if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("user",question,imageData,{createdAt,hasImage:attached});
-  const previous=Array.isArray(tutorHistory)?tutorHistory.slice(-14):[];
-  tutorHistory=[...previous,{role:"user",content:question}].slice(-16);
+  if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("user",question,null,{createdAt,hasImage:attached});
+  document.querySelector("#tutorPage .tutor-main-panel")?.classList.add("has-messages");
+  document.getElementById("tutorPrompts")?.classList.add("hidden");
+  const previous=Array.isArray(tutorHistory)?tutorHistory.slice(-11):[];
+  tutorHistory=[...previous,{role:"user",content:question}].slice(-12);
   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
   const chosen=typeof window.selectedTutorSubject==="function"?window.selectedTutorSubject():"auto";
-  const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"Mathematics");
-  statusV1("DeepMath 1M · "+subject+" specialist · working locally…");
+  const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"General");
+  statusV1("MathMentor · checking local knowledge and preparing an answer…");
+  const thinking=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant","Thinking through your question…"):null;
+  // Handle simple greetings deterministically; tiny local models often misread them as context-dependent questions.
+  const isSimpleGreeting=/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|what's up|whats up)(\s+(there|mathmentor))?[.!?\s]*$/i.test(question);
+  if(isSimpleGreeting){
+   const greetingAnswer="Hey! 👋 I'm MathMentor. What would you like to explore today? I can help with maths, science, coding, writing, or just answer general questions.";
+   if(thinking)thinking.remove();
+   const assistantTime=new Date().toISOString();
+   conversation.messages.push({role:"assistant",content:greetingAnswer,createdAt:assistantTime});
+   conversation.messages=conversation.messages.slice(-60);
+   tutorHistory=[...tutorHistory,{role:"assistant",content:greetingAnswer}].slice(-12);
+   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("assistant",greetingAnswer,null,{createdAt:assistantTime});
+   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
+   statusV1("MathMentor · ready to help.");
+   tutorBusyV1=false;
+   if(button){button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';}
+   if(input)input.focus({preventScroll:true});
+   return;
+  }
   try{
-   await new Promise(resolve=>setTimeout(resolve,0));
    let answer="";
+   let localAIUsed=false;
    try{
-    if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
-    if(!answer&&typeof window.explain==="function")answer=window.explain(question);
-   }catch(engineError){
-    answer="I hit a problem while processing that question. Try writing the exact equation or concept in a shorter form.\n\nTechnical detail: "+String(engineError?.message||engineError);
+    if(window.MathMentorLocalAI&&typeof window.MathMentorLocalAI.generate==="function"){
+     answer=await window.MathMentorLocalAI.generate(
+      [...previous,{role:"user",content:question}],
+      message=>statusV1("MathMentor · "+message)
+     );
+     localAIUsed=!!answer;
+    }else{
+     throw new Error("The local AI module has not loaded. Refresh and try again.");
+    }
+   }catch(localAIError){
+    const expressionCandidate=question.replace(/^(what is|calculate|evaluate)\s*/i,"").replace(/[?=]\s*$/,"").trim();
+    if(/^[0-9\s()+\-*/.^]+$/.test(expressionCandidate)){
+     try{
+      const mathResponse=await fetch("/api/math",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({expression:expressionCandidate})});
+      if(mathResponse.ok){
+       const mathData=await mathResponse.json();
+       answer=expressionCandidate+" = "+mathData.answer;
+      }
+     }catch(backendError){}
+    }
+   const mathLike=/\b(math|mathematics|calculate|solve|equation|algebra|geometry|fraction|percentage|derivative|integral|matrix|probability|force|velocity|acceleration)\b|[0-9]\s*[+*/=^-]\s*[0-9]/i.test(question);
+    if(mathLike&&!answer){
+     try{
+      if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
+      if(!answer&&typeof window.explain==="function")answer=window.explain(question);
+     }catch(fallbackError){answer="";}
+    }
+    if(!answer){
+     const reason=localAIError&&localAIError.message?localAIError.message:"The local model could not start.";
+     answer="I couldn't start the on-device AI. "+reason+"\n\nTap **Load local AI** to download the model (about 181 MB), then try again. Supported maths tools may still work.";
+    }
    }
    answer=String(answer||"").trim();
-   if(!answer)answer="I couldn't generate a reliable local explanation for that wording. Try giving the exact problem, naming the topic, or adding the values and units. The local engine only answers patterns and methods it recognizes.";
-   if(attached)answer+="\n\n**Worksheet photo note:** This browser-only tutor cannot visually read the attached image. Please type the question or describe the diagram and its labels so I can work from those details.";
+   if(attached)answer+="\n\n**Photo note:** Image understanding is not connected yet. Please type the question or describe the image so I can help.";
+   if(thinking)thinking.remove();
    const assistantTime=new Date().toISOString();
    conversation.messages.push({role:"assistant",content:answer,createdAt:assistantTime});
    conversation.messages=conversation.messages.slice(-60);
-   tutorHistory=[...tutorHistory,{role:"assistant",content:answer}].slice(-16);
+   tutorHistory=[...tutorHistory,{role:"assistant",content:answer}].slice(-12);
    const row=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant",answer,null,{createdAt:assistantTime}):null;
    if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
-   statusV1("DeepMath 1M · "+subject+" specialist · answer generated with the local knowledge and solver libraries.");
+   statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":"Local maths tools replied · the language model needs attention.");
   }catch(error){
-   statusV1("The local tutor encountered an error. Try a shorter question or refresh the page.");
+   if(thinking)thinking.remove();
+   statusV1("MathMentor hit a problem. Please try again.");
   }finally{
    tutorBusyV1=false;
-   if(button){button.disabled=false;button.textContent="Send message ↑";}
+   if(button){button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';}
    if(input)input.focus({preventScroll:true});
   }
- };
+};
  const input=document.getElementById("tutorInput");
  if(input){
   input.addEventListener("keydown",event=>{
@@ -4918,6 +5021,436 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
 })();
 </script>
 
+<style id="mathmentor-blue-chat-v1">
+/* Blue, chat-first workspace refresh */
+:root{--blue:#3984f6;--cyan:#79b5ff}
+#tutorPage .tutor-workspace{
+ display:grid;grid-template-columns:255px minmax(0,1fr);gap:0;
+ align-items:stretch;margin:0;min-height:calc(100vh - 118px);
+ border:1px solid #203a5c;border-radius:20px;overflow:hidden;
+ background:#0a172a;box-shadow:0 24px 70px #020a18aa;
+}
+#tutorPage .tutor-history-panel{
+ position:sticky;top:94px;align-self:stretch;min-height:650px;
+ max-height:calc(100vh - 118px);height:calc(100vh - 118px);
+ padding:18px 14px;border:0;border-right:1px solid #203a5c;
+ border-radius:0;background:#0a1728;box-shadow:none;
+}
+#tutorPage .tutor-history-top{padding:6px 4px 15px;border-color:#203a5c}
+#tutorPage .tutor-kicker{color:#8abaff}
+#tutorPage .tutor-history-top h2{font-size:17px;color:#eff6ff}
+#tutorPage .tutor-new-chat{width:38px;height:38px;border-radius:12px;border:1px solid #315b91;color:#d6e8ff;background:#15355d}
+#tutorPage .tutor-history-item{border-radius:10px;color:#dbe8fa}
+#tutorPage .tutor-history-item:hover{background:#142c49;border-color:#27476e}
+#tutorPage .tutor-history-item.active{background:#173960;border-color:#315f94}
+#tutorPage .tutor-history-item small{color:#8fa8c8}
+#tutorPage .tutor-history-note{background:#10243d;border-color:#25456c;color:#9eb5d2}
+#tutorPage .tutor-back-home{color:#9db7d8}
+#tutorPage .tutor-main-panel{
+ min-width:0;min-height:calc(100vh - 118px);margin:0;padding:clamp(20px,3vw,38px);
+ border:0;border-radius:0;background:#0b192d;box-shadow:none;display:flex;flex-direction:column;
+}
+#tutorPage .tutor-heading{width:100%;max-width:900px;margin:0 auto;align-items:center}
+#tutorPage .tutor-heading h1{font-size:clamp(29px,4vw,42px);letter-spacing:-.045em;color:#f3f7ff}
+#tutorPage .tutor-heading .lesson-text{max-width:740px;color:#9db1cc;font-size:14px}
+#tutorPage .tutor-live-dot{background:#60a5fa;box-shadow:0 0 0 4px #3b82f622}
+#tutorPage .tutor-model-chip{color:#c4ddff;background:#132d4e;border:1px solid #2b4d77}
+#tutorPage .tutor-prompts{width:100%;max-width:900px;margin:17px auto 10px;gap:9px}
+#tutorPage .tutor-chip{color:#cfe0f6;background:#10233b;border:1px solid #28466c;border-radius:12px;padding:10px 13px;font-size:12px}
+#tutorPage .tutor-chip:hover{background:#173657;border-color:#4a86cf}
+#tutorPage .mm-specialist-details,#tutorPage .mm-engine-details{width:100%;max-width:900px;margin:8px auto;color:#b5c8e1;border:1px solid #233e60;border-radius:12px;background:#0e2038;overflow:hidden}
+#tutorPage .mm-specialist-details summary,#tutorPage .mm-engine-details summary{cursor:pointer;list-style:none;padding:11px 14px;color:#a9c9f5;font-size:12px;font-weight:700}
+#tutorPage .mm-specialist-details summary::-webkit-details-marker,#tutorPage .mm-engine-details summary::-webkit-details-marker{display:none}
+#tutorPage .mm-specialist-details summary:before,#tutorPage .mm-engine-details summary:before{content:"＋";margin-right:9px;color:#70aaff}
+#tutorPage .mm-specialist-details[open] summary:before,#tutorPage .mm-engine-details[open] summary:before{content:"−"}
+#tutorPage .mm-specialist-picker{margin:0;padding:12px 14px;border:0;border-top:1px solid #233e60}
+#tutorPage .mm-specialist-picker select{width:100%;max-width:420px}
+#tutorPage .tutor-chat{flex:1;width:100%;max-width:900px;min-height:250px;height:auto;max-height:calc(100vh - 430px);margin:18px auto 16px;padding:14px 6px;border:0;border-radius:0;background:transparent}
+#tutorPage .tutor-message{width:min(100%,790px);max-width:790px;gap:12px}
+#tutorPage .tutor-avatar{width:34px;height:34px;flex-basis:34px;border-radius:12px;background:linear-gradient(140deg,#347de7,#65a9ff);color:white;box-shadow:0 5px 15px #2778dc2b}
+#tutorPage .tutor-message.user .tutor-avatar{background:#24466f;color:#eaf3ff}
+#tutorPage .tutor-bubble{padding:14px 17px;border:1px solid #253e5e;border-radius:15px;background:#11243d;color:#e5efff}
+#tutorPage .tutor-message.assistant .tutor-bubble{border-color:transparent;background:transparent;padding:10px 5px}
+#tutorPage .tutor-message.user .tutor-bubble{background:#17375b;border-color:#2d5685}
+#tutorPage .tutor-bubble strong{color:#8ebcff}
+#tutorPage .tutor-rich-content{font-size:14px;line-height:1.8;color:#e4edfa}
+#tutorPage .tutor-rich-content h2,#tutorPage .tutor-rich-content h3{color:#f0f6ff}
+#tutorPage .tutor-rich-content code{background:#102b4c;border-color:#2e5787;color:#a9ceff}
+#tutorPage .tutor-message-actions{border-color:#28486d}
+#tutorPage .tutor-copy-button{color:#a9c7eb}
+#tutorPage .deepmath-status{width:100%;max-width:900px;margin:0 auto 10px;background:#10243d;border-color:#27466b;border-radius:12px;color:#aac0dc}
+#tutorPage .deepmath-status-dot{background:#60a5fa;box-shadow:0 0 0 4px #3b82f622}
+#tutorPage .mm-engine-details #mm1mEngineLab{padding:12px 14px;border-top:1px solid #233e60}
+#tutorPage .tutor-privacy-note{width:100%;max-width:900px;margin:8px auto;color:#829bb9;font-size:11px}
+#tutorPage .tutor-compose-wrap{width:100%;max-width:900px;margin:12px auto 0;padding:12px 14px;border:1px solid #2a4b74;border-radius:18px;background:#10233b;box-shadow:0 8px 28px #020a1855}
+#tutorPage .tutor-compose-wrap:focus-within{border-color:#5899f2;box-shadow:0 0 0 3px #3984f626,0 8px 28px #020a1855}
+#tutorPage .tutor-compose-wrap textarea{min-height:58px;color:#eff6ff;font-size:14px;padding:8px 5px}
+#tutorPage .tutor-compose-wrap textarea::placeholder{color:#8098b8}
+#tutorPage .tutor-compose-footer{border-color:#294565}
+#tutorPage .tutor-compose-hint{color:#829ab8;font-size:11px}
+#tutorPage .tutor-send-button{margin-left:auto;background:#347fe8;border:0;border-radius:12px;color:white;font-size:12px;padding:10px 16px}
+#tutorPage .tutor-send-button:hover{background:#4a91f5}
+#tutorPage .tutor-footnote{width:100%;max-width:900px;margin:9px auto 0;color:#8096b3}
+#tutorPage .tutor-rich-content a{color:#8bbcff}
+body.light #tutorPage .tutor-workspace{background:#f5f8fd;border-color:#dbe6f3}
+body.light #tutorPage .tutor-history-panel{background:#edf3fb;border-color:#dbe6f3}
+body.light #tutorPage .tutor-history-top h2{color:#18304d}
+body.light #tutorPage .tutor-history-item{color:#24405f}
+body.light #tutorPage .tutor-history-item:hover{background:#e2edfb}
+body.light #tutorPage .tutor-history-item.active{background:#dceaff;border-color:#b5d0f3}
+body.light #tutorPage .tutor-history-note{background:#e4eefb;border-color:#ccddf3;color:#526b89}
+body.light #tutorPage .tutor-main-panel{background:#f7f9fd}
+body.light #tutorPage .tutor-heading h1{color:#152c49}
+body.light #tutorPage .tutor-heading .lesson-text{color:#526b89}
+body.light #tutorPage .tutor-model-chip{background:#e7f1ff;border-color:#c6daf6;color:#245d9e}
+body.light #tutorPage .tutor-chip{background:#fff;border-color:#d6e2f1;color:#29496c}
+body.light #tutorPage .tutor-chip:hover{background:#eaf3ff;border-color:#9ebfe8}
+body.light #tutorPage .mm-specialist-details,body.light #tutorPage .mm-engine-details{background:#edf3fb;border-color:#d2e0f1;color:#36516e}
+body.light #tutorPage .mm-specialist-details summary,body.light #tutorPage .mm-engine-details summary{color:#275c9b}
+body.light #tutorPage .tutor-bubble{background:#fff;border-color:#d9e4f2;color:#203b59}
+body.light #tutorPage .tutor-message.assistant .tutor-bubble{background:transparent}
+body.light #tutorPage .tutor-message.user .tutor-bubble{background:#e2efff;border-color:#c6daf4}
+body.light #tutorPage .tutor-rich-content{color:#233d5b}
+body.light #tutorPage .tutor-rich-content h2,body.light #tutorPage .tutor-rich-content h3{color:#142e4e}
+body.light #tutorPage .deepmath-status{background:#eaf2fc;border-color:#d1e0f2;color:#4a6685}
+body.light #tutorPage .tutor-compose-wrap{background:#fff;border-color:#d1e0f2}
+body.light #tutorPage .tutor-compose-wrap textarea{color:#18314f}
+body.light #tutorPage .tutor-compose-wrap textarea::placeholder{color:#8094ad}
+body.light #tutorPage .tutor-compose-hint,body.light #tutorPage .tutor-footnote,body.light #tutorPage .tutor-privacy-note{color:#7187a2}
+@media(max-width:920px){
+ #tutorPage .tutor-workspace{grid-template-columns:1fr;min-height:0}
+ #tutorPage .tutor-history-panel{position:relative;top:auto;height:auto;min-height:0;max-height:none;border-right:0;border-bottom:1px solid #203a5c;padding:12px 14px}
+ #tutorPage .tutor-history-note,#tutorPage .tutor-back-home{display:none}
+ #tutorPage .tutor-main-panel{min-height:calc(100vh - 215px)}
+ #tutorPage .tutor-chat{max-height:none;min-height:260px}
+}
+@media(max-width:600px){
+ #tutorPage .tutor-main-panel{padding:16px 13px}
+ #tutorPage .tutor-heading h1{font-size:28px}
+ #tutorPage .tutor-heading .lesson-text{font-size:13px}
+ #tutorPage .tutor-heading-actions{width:100%;justify-content:space-between}
+ #tutorPage .tutor-chat{min-height:240px;margin:12px auto;padding:8px 0}
+ #tutorPage .tutor-message{width:100%;gap:7px}
+ #tutorPage .tutor-bubble{padding:11px 12px}
+ #tutorPage .tutor-rich-content{font-size:13px}
+ #tutorPage .tutor-compose-wrap{border-radius:15px;padding:10px}
+ #tutorPage .tutor-compose-footer{gap:7px;flex-wrap:wrap}
+ #tutorPage .tutor-compose-hint{font-size:10px}
+ #tutorPage .tutor-send-button{flex:0 0 auto;width:auto;margin-left:auto}
+ #tutorPage .tutor-footnote{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#tutorPage *,#tutorPage *:before,#tutorPage *:after{animation:none!important;transition:none!important}}
+</style>
+<script id="mathmentor-chat-layout-controls">
+function toggleTutorSidebarV1(force){
+ const mobile=window.matchMedia("(max-width: 760px)").matches;
+ if(mobile){
+  const open=typeof force==="boolean"?force:!document.body.classList.contains("mm-sidebar-open");
+  document.body.classList.toggle("mm-sidebar-open",open);
+ }else{
+  const collapsed=typeof force==="boolean"?!force:!document.body.classList.contains("mm-sidebar-collapsed");
+  document.body.classList.toggle("mm-sidebar-collapsed",collapsed);
+ }
+}
+function filterTutorChatsV1(query){
+ const term=String(query||"").trim().toLowerCase();
+ document.querySelectorAll("#tutorConversationList .tutor-history-row").forEach(row=>{
+  row.hidden=!!term&&!row.textContent.toLowerCase().includes(term);
+ });
+}
+</script>
+<style id="mathmentor-chatgpt-inspired-layout">
+/* Full-screen, ChatGPT-inspired blue conversation workspace */
+body.mm-chat-mode{overflow:hidden;background:#0c1524}
+body.mm-chat-mode>.app-header,body.mm-chat-mode>footer{display:none!important}
+body.mm-chat-mode>main{width:100%;max-width:none;height:100dvh;margin:0;padding:0}
+#tutorPage:not(.hidden){
+ position:fixed;inset:0;z-index:1000;display:block;overflow:hidden;
+ background:#0c1524;color:#e7eef9;
+}
+#tutorPage .tutor-workspace{
+ position:relative;display:grid;grid-template-columns:268px minmax(0,1fr);
+ width:100%;height:100dvh;min-height:0;margin:0;gap:0;
+ overflow:hidden;background:#0c1524;border:0;border-radius:0;box-shadow:none;
+}
+#tutorPage .tutor-history-panel{
+ position:relative;inset:auto;top:auto;align-self:stretch;width:auto;height:100%;
+ min-width:0;min-height:0;max-height:none;overflow:hidden;
+ display:flex;flex-direction:column;gap:14px;
+ padding:16px 12px 13px;background:#101c2e;border:0;border-right:1px solid #22334b;
+ border-radius:0;box-shadow:none;z-index:6;
+}
+#tutorPage .mm-sidebar-brand{height:40px;display:flex;align-items:center;gap:10px;padding:0 5px;color:#f1f6ff}
+#tutorPage .mm-sidebar-brand strong{font-size:15px;font-weight:750;letter-spacing:-.02em}
+#tutorPage .mm-sidebar-logo{
+ display:grid;place-items:center;width:29px;height:29px;border-radius:10px;
+ color:#fff;font-size:14px;font-weight:850;
+ background:linear-gradient(145deg,#3185f5,#58a7ff);box-shadow:0 4px 14px #2574dd55;
+}
+#tutorPage .mm-sidebar-close{display:none;margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#a8bad2;font-size:22px}
+#tutorPage .mm-new-chat{
+ display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:0 12px;
+ border:1px solid #334e70;border-radius:11px;background:#192b43;color:#e9f2ff;
+ font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer;
+ transition:background .16s,border-color .16s;
+}
+#tutorPage .mm-new-chat:hover{background:#203956;border-color:#4a79b0}
+#tutorPage .mm-new-chat span{font-size:19px;line-height:1;color:#8cbcff}
+#tutorPage .mm-chat-search{
+ display:flex;align-items:center;gap:9px;height:40px;padding:0 11px;
+ border:1px solid #283c57;border-radius:10px;background:#0d192a;color:#8ea5c3;
+}
+#tutorPage .mm-chat-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#e7eef9;font:inherit;font-size:12px}
+#tutorPage .mm-chat-search input::placeholder{color:#8194ad}
+#tutorPage .mm-chat-search kbd{font-size:11px;opacity:.7}
+#tutorPage .mm-sidebar-section{display:flex;flex-direction:column;min-height:0;flex:1}
+#tutorPage .mm-sidebar-section-heading{display:flex;align-items:center;justify-content:space-between;padding:7px 4px;color:#8298b5;font-size:10px;font-weight:800;letter-spacing:.1em}
+#tutorPage .tutor-history-tools{gap:3px}
+#tutorPage .tutor-history-tool{width:27px;height:27px;padding:0;border:0;border-radius:7px;background:transparent;color:#8fa5c1;font-size:16px}
+#tutorPage .tutor-history-tool:hover{background:#1b3049;color:#d6e7ff}
+#tutorPage .tutor-conversation-list{
+ display:grid;align-content:start;gap:3px;min-height:0;overflow-y:auto;padding:5px 0;
+ scrollbar-width:thin;scrollbar-color:#314763 transparent;
+}
+#tutorPage .tutor-history-row{gap:3px}
+#tutorPage .tutor-history-item{
+ min-height:38px;padding:9px 10px;border:1px solid transparent;border-radius:8px;
+ background:transparent;color:#cbd8e9;font-size:12px;
+}
+#tutorPage .tutor-history-item:hover{background:#1a2a40;border-color:transparent}
+#tutorPage .tutor-history-item.active{background:#1d3552;border-color:#2a4d75;color:#f2f7ff}
+#tutorPage .tutor-history-item small{color:#8197b3}
+#tutorPage .tutor-history-delete{flex-basis:28px;width:28px;height:30px;color:#8da4c1}
+#tutorPage .tutor-history-delete:hover{background:#472b39}
+#tutorPage .tutor-history-empty{padding:22px 8px;color:#8da2bd}
+#tutorPage .tutor-history-empty strong{color:#c7d6e8}
+#tutorPage .mm-sidebar-spacer{flex:0 0 auto}
+#tutorPage .tutor-history-note{
+ margin:0;padding:10px;border:1px solid #263b55;border-radius:9px;
+ background:#14243a;color:#9aafc9;font-size:10px;line-height:1.55;
+}
+#tutorPage .tutor-back-home{
+ width:100%;margin:0;padding:10px;border:0;border-radius:8px;
+ background:transparent;color:#a9bfd9;font-size:11px;text-align:left;
+}
+#tutorPage .tutor-back-home:hover{background:#1a2b42;color:#eef5ff}
+#tutorPage .mm-sidebar-backdrop{display:none}
+#tutorPage .tutor-main-panel{
+ display:flex;flex-direction:column;align-items:stretch;
+ width:100%;height:100dvh;min-height:0;min-width:0;overflow:hidden;
+ margin:0;padding:0;border:0;border-radius:0;background:#0c1524;
+ box-shadow:none;
+}
+#tutorPage .mm-chat-topbar{
+ z-index:3;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:0 clamp(15px,3vw,32px);border-bottom:1px solid #1c2c42;
+ background:rgba(12,21,36,.94);backdrop-filter:blur(14px);
+}
+#tutorPage .mm-chat-topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+#tutorPage .mm-menu-toggle{
+ display:grid;place-items:center;width:36px;height:36px;
+ border:1px solid transparent;border-radius:9px;background:transparent;
+ color:#9fb4d0;font-size:18px;cursor:pointer;
+}
+#tutorPage .mm-menu-toggle:hover{background:#1a2b42;border-color:#2b4360;color:#e6f1ff}
+#tutorPage .mm-topbar-brand{font-size:14px;font-weight:750;color:#edf4ff;letter-spacing:-.02em}
+#tutorPage .mm-topbar-model{
+ display:inline-flex;align-items:center;gap:7px;padding:5px 9px;
+ border:1px solid #29496e;border-radius:999px;background:#142842;
+ color:#b8d7ff;font-size:10px;font-weight:650;
+}
+#tutorPage .mm-topbar-model i{width:6px;height:6px;border-radius:50%;background:#58a8ff;box-shadow:0 0 0 3px #3988ff20}
+#tutorPage .mm-topbar-new{display:none}
+#tutorPage .tutor-heading{
+ flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
+ width:min(100% - 36px,760px);margin:0 auto;padding:0;
+ text-align:center;
+}
+#tutorPage .tutor-heading>div:first-child{width:100%}
+#tutorPage .tutor-title-line{justify-content:center;margin-top:clamp(30px,8vh,92px)}
+#tutorPage .tutor-heading h1{
+ margin:13px 0 9px;color:#edf4ff;font-size:clamp(27px,4vw,38px);
+ font-weight:700;letter-spacing:-.045em;line-height:1.15;
+}
+#tutorPage .tutor-heading .lesson-text{max-width:570px;margin:0 auto;color:#9badc5;font-size:13px;line-height:1.7}
+#tutorPage .tutor-heading-actions{display:none}
+#tutorPage .tutor-model-chip{display:none}
+#tutorPage .tutor-prompts{
+ flex:0 0 auto;display:flex;width:min(100% - 36px,760px);
+ justify-content:center;flex-wrap:wrap;gap:9px;margin:20px auto 12px;
+}
+#tutorPage .tutor-chip{
+ min-height:39px;padding:9px 13px;border:1px solid #2a405d;border-radius:11px;
+ background:#13233a;color:#c9d9ef;font-size:11px;
+}
+#tutorPage .tutor-chip:hover{background:#1b3453;border-color:#3f6da4}
+#tutorPage .mm-specialist-details,#tutorPage .mm-engine-details{
+ flex:0 0 auto;width:min(100% - 36px,760px);margin:6px auto;
+ border:1px solid #263d59;border-radius:10px;background:#101f33;color:#b4c7df;
+}
+#tutorPage .mm-specialist-details summary,#tutorPage .mm-engine-details summary{
+ padding:8px 11px;color:#9dbce5;font-size:10px;cursor:pointer;
+}
+#tutorPage .mm-specialist-picker{padding:10px 12px;border-top:1px solid #263d59}
+#tutorPage .tutor-chat{
+ flex:1 1 auto;min-height:0;width:min(100% - 36px,790px);max-width:790px;
+ height:auto;max-height:none;overflow-y:auto;overscroll-behavior:contain;
+ margin:15px auto 8px;padding:12px 8px;border:0;border-radius:0;background:transparent;
+ scrollbar-width:thin;scrollbar-color:#344a65 transparent;
+}
+#tutorPage .tutor-message{width:100%;max-width:100%;gap:11px;margin:5px 0}
+#tutorPage .tutor-avatar{
+ width:29px;height:29px;flex:0 0 29px;border-radius:9px;
+ background:linear-gradient(145deg,#347fe8,#69aaff);color:#fff;font-size:11px;
+}
+#tutorPage .tutor-message.user .tutor-avatar{background:#29496e;color:#d9e9ff}
+#tutorPage .tutor-bubble{padding:10px 14px;border:1px solid transparent;border-radius:14px;background:transparent;color:#dce7f6}
+#tutorPage .tutor-message.assistant .tutor-bubble{padding:5px 2px;background:transparent}
+#tutorPage .tutor-message.user{align-self:flex-end;flex-direction:row-reverse;width:auto;max-width:82%}
+#tutorPage .tutor-message.user .tutor-bubble{background:#1c3b60;border:1px solid #2b527f;color:#eff6ff}
+#tutorPage .tutor-bubble strong{color:#91bcf3}
+#tutorPage .tutor-rich-content{font-size:14px;line-height:1.8;color:#e1eaf7}
+#tutorPage .tutor-rich-content h2,#tutorPage .tutor-rich-content h3{color:#f1f6ff}
+#tutorPage .tutor-rich-content code{background:#142b49;border-color:#2c517e;color:#add0ff}
+#tutorPage .tutor-message-actions{border-color:#2b405c}
+#tutorPage .tutor-copy-button{color:#9bb5d5}
+#tutorPage .deepmath-status{
+ flex:0 0 auto;width:min(100% - 36px,760px);margin:0 auto 7px;
+ padding:7px 10px;border:1px solid #263c58;border-radius:9px;
+ background:#101f33;color:#96acc8;font-size:10px;
+}
+#tutorPage .deepmath-status button{display:none}
+#tutorPage .deepmath-status-dot{width:7px;height:7px;flex-basis:7px;background:#5e9ff1;box-shadow:0 0 0 3px #3988ff20}
+#tutorPage .tutor-privacy-note{display:none}
+#tutorPage .mm-engine-details{order:0}
+#tutorPage .tutor-compose-wrap{
+ position:relative;z-index:2;flex:0 0 auto;width:min(100% - 32px,790px);
+ margin:8px auto 0;padding:10px 13px 9px;
+ border:1px solid #2c4565;border-radius:18px;background:#15243a;
+ box-shadow:0 8px 32px #03091455;transition:border-color .18s,box-shadow .18s;
+}
+#tutorPage .tutor-compose-wrap:focus-within{
+ border-color:#518ee0;box-shadow:0 0 0 3px #3988ff24,0 8px 32px #03091455;
+}
+#tutorPage .tutor-compose-wrap textarea{
+ display:block;width:100%;min-height:50px;max-height:180px;padding:6px 4px;
+ resize:vertical;border:0!important;outline:0!important;box-shadow:none!important;
+ background:transparent!important;color:#edf4ff;font:inherit;font-size:14px;line-height:1.6;
+}
+#tutorPage .tutor-compose-wrap textarea::placeholder{color:#8297b3}
+#tutorPage .tutor-compose-footer{display:flex;align-items:center;gap:10px;padding:7px 2px 0;border-top:1px solid #293e5a}
+#tutorPage .tutor-compose-hint{font-size:10px;color:#8196b1}
+#tutorPage .tutor-send-button{
+ display:grid;place-items:center;min-height:35px;min-width:38px;margin-left:auto;
+ padding:8px 13px;border:0;border-radius:10px;background:#3986ed;
+ color:#fff;font-size:11px;font-weight:750;
+}
+#tutorPage .tutor-send-button:hover{background:#5599f5}
+#tutorPage .tutor-send-button:disabled{opacity:.6}
+#tutorPage .tutor-footnote{
+ flex:0 0 auto;width:min(100% - 36px,790px);margin:7px auto 11px;
+ color:#778ca7;font-size:9px;text-align:center;
+}
+#tutorPage .tutor-chat:empty{margin-top:12px}
+#tutorPage .tutor-main-panel:not(.has-messages) .tutor-heading{margin-top:auto}
+#tutorPage .tutor-main-panel:not(.has-messages) .tutor-prompts{margin-bottom:auto}
+#tutorPage .tutor-main-panel.has-messages .tutor-heading,
+#tutorPage .tutor-main-panel.has-messages .tutor-prompts{display:none}
+body.mm-sidebar-collapsed #tutorPage .tutor-workspace{grid-template-columns:0 minmax(0,1fr)}
+body.mm-sidebar-collapsed #tutorPage .tutor-history-panel{width:0;padding-left:0;padding-right:0;visibility:hidden;border:0}
+body.light.mm-chat-mode,#tutorPage.light{background:#f7f9fc}
+body.light #tutorPage:not(.hidden){background:#f7f9fc;color:#17263a}
+body.light #tutorPage .tutor-workspace{background:#f7f9fc}
+body.light #tutorPage .tutor-history-panel{background:#edf2f8;border-right-color:#dbe3ee}
+body.light #tutorPage .mm-sidebar-brand{color:#172b45}
+body.light #tutorPage .mm-new-chat{background:#e1edfc;border-color:#bfd5f2;color:#244d7c}
+body.light #tutorPage .mm-chat-search{background:#f8fbff;border-color:#d5dfeb}
+body.light #tutorPage .mm-chat-search input{color:#1c3048}
+body.light #tutorPage .mm-sidebar-section-heading{color:#72849d}
+body.light #tutorPage .tutor-history-item{color:#334a64}
+body.light #tutorPage .tutor-history-item.active{background:#dceaff;border-color:#b6d1f2;color:#173c66}
+body.light #tutorPage .tutor-history-note{background:#e3edf9;border-color:#d0dfef;color:#647994}
+body.light #tutorPage .tutor-back-home{color:#4e6684}
+body.light #tutorPage .tutor-main-panel{background:#f7f9fc}
+body.light #tutorPage .mm-chat-topbar{background:#f7f9fc;border-color:#e0e6ef}
+body.light #tutorPage .mm-menu-toggle{color:#536a87}
+body.light #tutorPage .mm-topbar-brand{color:#19314f}
+body.light #tutorPage .mm-topbar-model{background:#e8f1fc;border-color:#cfddf0;color:#315b8d}
+body.light #tutorPage .tutor-heading h1{color:#172b45}
+body.light #tutorPage .tutor-heading .lesson-text{color:#61758f}
+body.light #tutorPage .tutor-chip{background:#fff;border-color:#d9e2ee;color:#334e6e}
+body.light #tutorPage .tutor-chip:hover{background:#eaf2fc;border-color:#b4cce9}
+body.light #tutorPage .mm-specialist-details,body.light #tutorPage .mm-engine-details{background:#eef3f9;border-color:#d5e0ec;color:#405773}
+body.light #tutorPage .mm-specialist-details summary,body.light #tutorPage .mm-engine-details summary{color:#315d91}
+body.light #tutorPage .tutor-rich-content{color:#263d58}
+body.light #tutorPage .tutor-rich-content h2,body.light #tutorPage .tutor-rich-content h3{color:#19314e}
+body.light #tutorPage .tutor-message.user .tutor-bubble{background:#e2edfc;border-color:#c5d9f2;color:#203c5f}
+body.light #tutorPage .tutor-avatar{color:#fff}
+body.light #tutorPage .deepmath-status{background:#edf3fa;border-color:#dce5ef;color:#657a94}
+body.light #tutorPage .tutor-compose-wrap{background:#fff;border-color:#d7e1ed}
+body.light #tutorPage .tutor-compose-wrap textarea{color:#1d3049}
+body.light #tutorPage .tutor-compose-wrap textarea::placeholder{color:#8191a5}
+body.light #tutorPage .tutor-compose-footer{border-color:#e0e7f0}
+body.light #tutorPage .tutor-compose-hint,body.light #tutorPage .tutor-footnote{color:#788aa0}
+body.light #tutorPage .tutor-send-button{background:#347fe8;color:#fff}
+@media(max-width:760px){
+ #tutorPage .tutor-workspace{display:block}
+ #tutorPage .tutor-history-panel{
+  position:absolute;z-index:8;left:0;top:0;bottom:0;width:min(84vw,290px);
+  height:100%;min-height:0;max-height:none;transform:translateX(-102%);
+  transition:transform .22s ease;box-shadow:14px 0 45px #020a1877;
+  border-right:1px solid #263d58;
+ }
+ body.mm-sidebar-open #tutorPage .tutor-history-panel{transform:translateX(0)}
+ #tutorPage .mm-sidebar-close{display:block}
+ #tutorPage .mm-sidebar-backdrop{display:block;position:absolute;z-index:7;inset:0;border:0;background:#02081499;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+ body.mm-sidebar-open #tutorPage .mm-sidebar-backdrop{opacity:1;visibility:visible}
+ #tutorPage .mm-topbar-new{display:block;margin-left:auto;padding:8px 11px;border:1px solid #2e4e73;border-radius:9px;background:#173453;color:#dbeafe;font-size:11px}
+ #tutorPage .tutor-main-panel{min-height:100dvh}
+ #tutorPage .tutor-heading{width:calc(100% - 28px)}
+ #tutorPage .tutor-prompts{width:calc(100% - 28px);justify-content:flex-start}
+ #tutorPage .tutor-chat{width:calc(100% - 26px);min-height:0}
+ #tutorPage .tutor-message.user{max-width:92%}
+ #tutorPage .tutor-compose-wrap{width:calc(100% - 22px)}
+ #tutorPage .deepmath-status,#tutorPage .tutor-footnote{width:calc(100% - 26px)}
+}
+@media(max-width:480px){
+ #tutorPage .mm-chat-topbar{flex-basis:54px;padding:0 11px}
+ #tutorPage .mm-topbar-brand{font-size:13px}
+ #tutorPage .tutor-title-line{margin-top:32px}
+ #tutorPage .tutor-heading h1{font-size:27px}
+ #tutorPage .tutor-heading .lesson-text{font-size:12px}
+ #tutorPage .tutor-chip{font-size:10px;padding:9px 10px}
+ #tutorPage .tutor-chat{padding:8px 0}
+ #tutorPage .tutor-rich-content{font-size:13px}
+ #tutorPage .tutor-compose-wrap{margin-top:7px;padding:9px 10px}
+ #tutorPage .tutor-compose-wrap textarea{min-height:46px;font-size:13px}
+ #tutorPage .tutor-compose-hint:first-child{display:none}
+ #tutorPage .tutor-send-button{min-height:34px;padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){#tutorPage *,#tutorPage *:before,#tutorPage *:after{transition:none!important;animation:none!important}}
+</style>
+<style id="mathmentor-chat-empty-state-fix">
+#tutorPage .tutor-main-panel:not(.has-messages) .tutor-chat{display:none}
+#tutorPage .tutor-main-panel.has-messages .tutor-chat{display:flex}
+#tutorPage .tutor-main-panel:not(.has-messages) .mm-specialist-details{margin-bottom:12px}
+@media(max-width:760px){
+ #tutorPage .mm-sidebar-backdrop{pointer-events:none}
+ body.mm-sidebar-open #tutorPage .mm-sidebar-backdrop{pointer-events:auto}
+}
+</style>
+<script id="mathmentor-open-chat-by-default">
+/* Start visitors in the actual chat workspace, not the older learning dashboard. */
+(()=>{
+ const launch=()=>{
+  if(typeof window.openTutor==="function")window.openTutor();
+  document.body.classList.add("mm-chat-mode");
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",launch,{once:true});
+ else launch();
+})();
+</script>
+<script type="module" src="/ai/local-ai.js"></script>
 </body>
 </html>
 

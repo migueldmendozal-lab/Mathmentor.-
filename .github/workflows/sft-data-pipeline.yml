@@ -1,0 +1,53 @@
+name: SFT data and QLoRA pipeline checks
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "training/**"
+      - ".github/workflows/sft-data-pipeline.yml"
+  pull_request:
+    paths:
+      - "training/**"
+      - ".github/workflows/sft-data-pipeline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test SFT data pipeline and resumable QLoRA batch orchestration
+        run: |
+          python -m unittest training.test_sft_data_pipeline training.test_run_lora_batches training.test_sft_encoding -v
+          python -m py_compile training/train_lora.py training/sft_encoding.py
+
+  committed-dataset-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Audit, prepare, and validate the full committed SFT dataset
+        run: |
+          DATA_DIR="${RUNNER_TEMP}/mathmentor-sft-preflight"
+          BATCH_OUTPUT="${RUNNER_TEMP}/mathmentor-qlora-dry-run"
+          python training/run_sft_data_pipeline.py \
+            --output-dir "$DATA_DIR" \
+            --min-train 100
+          python training/run_lora_batches.py \
+            --data-dir "$DATA_DIR" \
+            --output-dir "$BATCH_OUTPUT" \
+            --batch-size 500 \
+            --dry-run
+          python -m json.tool training/run_lora_colab_ready.ipynb > /dev/null

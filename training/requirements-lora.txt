@@ -1,0 +1,7 @@
+# Install in a GPU runtime that already has a CUDA-enabled PyTorch build.
+transformers>=4.51.0
+peft>=0.15.0
+accelerate>=1.0.0
+datasets>=3.0.0
+bitsandbytes>=0.45.0
+safetensors>=0.5.0

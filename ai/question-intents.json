@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "description": "Question intent patterns for answer planning. They guide response structure and do not replace subject knowledge.",
+  "intents": [
+    {
+      "id": "define",
+      "label": "Definition",
+      "triggers": [
+        "what are",
+        "what is",
+        "what does",
+        "definition of",
+        "define",
+        "meaning of",
+        "what do you mean by",
+        "what is meant by"
+      ],
+      "response": "Give a concise definition first, then clarify scope and key terms."
+    },
+    {
+      "id": "explain",
+      "label": "Explanation",
+      "triggers": [
+        "explain",
+        "how does",
+        "how do",
+        "how can",
+        "why does",
+        "why do",
+        "why is",
+        "why are",
+        "teach me",
+        "walk me through"
+      ],
+      "response": "Build from prerequisites, explain the mechanism or idea, and add an example."
+    },
+    {
+      "id": "compare",
+      "label": "Comparison",
+      "triggers": [
+        "compare",
+        "difference between",
+        "differentiate between",
+        "versus",
+        "vs"
+      ],
+      "response": "Compare the same dimensions and identify when each applies."
+    },
+    {
+      "id": "solve",
+      "label": "Solve or calculate",
+      "triggers": [
+        "solve",
+        "calculate",
+        "evaluate",
+        "find",
+        "compute",
+        "work out",
+        "how much is"
+      ],
+      "response": "Show the method, intermediate steps, assumptions, units, and a check."
+    },
+    {
+      "id": "derive",
+      "label": "Derivation or proof",
+      "triggers": [
+        "derive",
+        "prove",
+        "show that",
+        "demonstrate"
+      ],
+      "response": "State assumptions and definitions, then justify each inference."
+    },
+    {
+      "id": "apply",
+      "label": "Application",
+      "triggers": [
+        "apply",
+        "use in",
+        "real world",
+        "scenario",
+        "case"
+      ],
+      "response": "Map the concepts to the scenario, state assumptions, and explain limitations."
+    },
+    {
+      "id": "evaluate",
+      "label": "Critical evaluation",
+      "triggers": [
+        "evaluate",
+        "critique",
+        "assess",
+        "strengths and weaknesses"
+      ],
+      "response": "Present criteria, evidence, trade-offs, uncertainty, and a balanced conclusion."
+    },
+    {
+      "id": "summarize",
+      "label": "Summary",
+      "triggers": [
+        "summarize",
+        "summary",
+        "key points",
+        "in brief"
+      ],
+      "response": "Prioritize the central ideas and preserve important qualifications."
+    },
+    {
+      "id": "example",
+      "label": "Examples",
+      "triggers": [
+        "give an example",
+        "examples",
+        "illustrate",
+        "show me an example"
+      ],
+      "response": "Give a simple example first, then a more challenging one when useful."
+    },
+    {
+      "id": "practice",
+      "label": "Practice",
+      "triggers": [
+        "quiz me",
+        "practice questions",
+        "test me",
+        "flashcards"
+      ],
+      "response": "Generate appropriately leveled questions and keep answers separable for self-testing."
+    },
+    {
+      "id": "create",
+      "label": "Create or draft",
+      "triggers": [
+        "write",
+        "draft",
+        "create",
+        "make",
+        "compose"
+      ],
+      "response": "Produce the requested artifact in the requested format and tone."
+    },
+    {
+      "id": "debug",
+      "label": "Debug or troubleshoot",
+      "triggers": [
+        "debug",
+        "fix error",
+        "not working",
+        "troubleshoot"
+      ],
+      "response": "Identify likely causes, request only essential missing context, and propose a testable fix."
+    }
+  ]
+}
