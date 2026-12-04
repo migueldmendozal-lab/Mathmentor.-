@@ -167,7 +167,7 @@ def main():
         train_dataset=train_data,
         eval_dataset=eval_data,
         data_collator=ConversationCollator(tokenizer.pad_token_id),
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
     )
     train_result = trainer.train()
     eval_metrics = trainer.evaluate()
