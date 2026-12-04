@@ -1,4 +1,4 @@
-name: SFT data pipeline checks
+name: SFT data and QLoRA pipeline checks
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  integration-test:
+  integration-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -24,5 +24,21 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run SFT pipeline integration test
-        run: python -m unittest training.test_sft_data_pipeline -v
+      - name: Test SFT data pipeline and resumable QLoRA batch orchestration
+        run: |
+          python -m unittest training.test_sft_data_pipeline training.test_run_lora_batches -v
+
+  committed-dataset-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Audit, prepare, and validate the full committed SFT dataset
+        run: |
+          python training/run_sft_data_pipeline.py \
+            --output-dir "${RUNNER_TEMP}/mathmentor-sft-preflight" \
+            --min-train 100
