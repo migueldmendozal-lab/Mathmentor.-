@@ -2,7 +2,24 @@
  * The curated teaching libraries are checked before the small generative model.
  * Generation stays in this browser; no prompts are sent to an AI provider.
  */
-const MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX";
+const DEFAULT_MODEL_CONFIG = Object.freeze({
+  id: "onnx-community/SmolLM2-135M-Instruct-ONNX",
+  label: "SmolLM2-135M-Instruct",
+  dtype: "q4",
+  downloadSize: "~181 MB"
+});
+const MODEL_CONFIG = (() => {
+  const candidate = window.MATHMENTOR_MODEL_CONFIG;
+  if (!candidate || typeof candidate !== "object") return DEFAULT_MODEL_CONFIG;
+  const allowedDtypes = new Set(["q4", "q4f16", "q8", "fp16", "fp32"]);
+  return Object.freeze({
+    id: typeof candidate.id === "string" && candidate.id.trim() ? candidate.id.trim() : DEFAULT_MODEL_CONFIG.id,
+    label: typeof candidate.label === "string" && candidate.label.trim() ? candidate.label.trim() : DEFAULT_MODEL_CONFIG.label,
+    dtype: allowedDtypes.has(candidate.dtype) ? candidate.dtype : DEFAULT_MODEL_CONFIG.dtype,
+    downloadSize: typeof candidate.downloadSize === "string" && candidate.downloadSize.trim() ? candidate.downloadSize.trim() : DEFAULT_MODEL_CONFIG.downloadSize
+  });
+})();
+const MODEL_ID = MODEL_CONFIG.id;
 let generatorPromise = null;
 let generator = null;
 let loading = false;
@@ -49,7 +66,7 @@ function answerCommonQuestion(question) {
     [/^(are you free|does this cost money|is this free)$/, "This version is designed to use a local model in your browser without a paid AI API. The first model download needs internet data, and the browser needs enough storage and memory."],
     [/^(can you answer advanced questions|can you answer expert questions|can you answer university questions)$/, "I can use MathMentor's subject libraries and local model to help with advanced and university-level topics. My coverage and accuracy are not unlimited, though. For frontier research or highly specialized problems, I'll try to explain what I can and identify uncertainty instead of pretending to know."],
     [/^(do you use the internet|are you browsing|can you browse the web)$/, "This local chat engine does not currently browse the web. Its generated answers run on this device, using the built-in knowledge available in MathMentor."],
-    [/^(what is your model|which model are you using)$/, "The current local language model is SmolLM2-135M-Instruct in 4-bit ONNX format. MathMentor also has separate curated knowledge and specialist solving tools."]
+    [/^(what is your model|which model are you using)$/, "The current local language model is " + MODEL_CONFIG.label + " in the browser's configured ONNX format. MathMentor also has separate curated knowledge and specialist solving tools."]
   ];
 
   for (const [pattern, answer] of exact) {
@@ -740,7 +757,7 @@ async function load() {
   if (generatorPromise) return generatorPromise;
 
   loading = true;
-  setStatus("Loading local AI model (~181 MB). The first download needs internet…");
+  setStatus("Loading local AI model (" + MODEL_CONFIG.downloadSize + "). The first download needs internet…");
 
   generatorPromise = (async () => {
     try {
@@ -768,7 +785,7 @@ async function load() {
       }
 
       const pipelineOptions = {
-        dtype: "q4",
+        dtype: MODEL_CONFIG.dtype,
         progress_callback: (event) => {
           if (!event || !event.status) return;
           if (event.status === "progress" && Number.isFinite(event.progress)) {
@@ -923,6 +940,7 @@ window.MathMentorLocalAI = {
   isReady: () => !!generator,
   isLoading: () => loading,
   model: MODEL_ID,
+  modelConfig: MODEL_CONFIG,
   getSubjectCatalog: async () => {
     const data = await loadSubjectTaxonomy();
     return data ? data.fields.map(field => ({ name: field.name, description: field.description, aliases: (field.aliases || []).slice(), prerequisites: (field.prerequisites || []).slice(), topics: field.topics.slice(), topicDetails: (field.topic_details || []).map(topic => ({ ...topic, subtopics: (topic.subtopics || []).slice(), aliases: (topic.aliases || []).slice(), key_terms: (topic.key_terms || []).slice(), prerequisites: (topic.prerequisites || []).slice() })) })) : [];
