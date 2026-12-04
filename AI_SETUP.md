@@ -43,3 +43,9 @@ The maths and health endpoints are hosted serverless endpoints and need an inter
 - A reminder stored locally can appear in the app, but dependable notifications while the browser is closed require additional platform support and must not be promised until tested.
 
 No paid AI service or API key is required for the local language-model path. The initial model download uses internet data and device storage.
+
+## Controlled model switching
+
+`ai/local-ai.js` now accepts an optional `window.MATHMENTOR_MODEL_CONFIG` object set before the local AI script loads. Supported fields are `id`, `label`, `dtype`, and `downloadSize`; model IDs/labels/size text must be non-empty strings, and `dtype` is restricted to `q4`, `q4f16`, `q8`, `fp16`, or `fp32`. Invalid or missing values fall back to the current SmolLM2 defaults. The selected config is exposed as `window.MathMentorLocalAI.modelConfig` for diagnostics.
+
+This is only a controlled configuration hook. It does not convert or load a Hugging Face PEFT adapter by itself. A QLoRA adapter must first be merged/exported into a Transformers.js-compatible ONNX model, then tested for browser support, memory use, generation quality, and Android performance. Keep the default SmolLM2 model active until those checks pass.
