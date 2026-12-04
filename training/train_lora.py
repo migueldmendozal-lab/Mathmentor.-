@@ -17,43 +17,10 @@ from datasets import load_dataset
 from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer, TrainingArguments
 
-
-def encode_conversation(messages, tokenizer, max_length):
-    if not isinstance(messages, list) or len(messages) < 2:
-        raise ValueError("Each record must contain at least a user and assistant message.")
-    if messages[-1].get("role") != "assistant":
-        raise ValueError("Each training conversation must end with an assistant message.")
-
-    # Qwen3's default generation prompt may open an implicit <think> block.
-    # Disable thinking consistently so the assistant prefix in the prompt exactly
-    # matches the start of the completed assistant message in the full sequence.
-    prompt_ids = tokenizer.apply_chat_template(
-        messages[:-1], tokenize=True, add_generation_prompt=True,
-        enable_thinking=False,
-    )
-    full_ids = tokenizer.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=False,
-        enable_thinking=False,
-    )
-    if isinstance(prompt_ids, dict):
-        prompt_ids = prompt_ids["input_ids"]
-    if isinstance(full_ids, dict):
-        full_ids = full_ids["input_ids"]
-
-    prefix_len = len(prompt_ids)
-    if full_ids[:prefix_len] != prompt_ids:
-        raise ValueError("Chat template did not produce a matching assistant prefix.")
-
-    input_ids = full_ids[:max_length]
-    labels = list(input_ids)
-    labels[:min(prefix_len, len(labels))] = [-100] * min(prefix_len, len(labels))
-    if not input_ids or all(token == -100 for token in labels):
-        raise ValueError("No assistant target tokens remain; increase --max-length.")
-    return {
-        "input_ids": input_ids,
-        "attention_mask": [1] * len(input_ids),
-        "labels": labels,
-    }
+try:
+    from .sft_encoding import encode_conversation
+except ImportError:  # Running as: python training/train_lora.py
+    from sft_encoding import encode_conversation
 
 
 class ConversationCollator:
