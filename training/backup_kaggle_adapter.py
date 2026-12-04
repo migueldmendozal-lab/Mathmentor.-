@@ -33,22 +33,22 @@ def main():
         raise SystemExit("dataset-metadata.json must contain a valid owner/dataset-slug id.")
 
     backup.mkdir(parents=True, exist_ok=True)
-    batch_dir = backup / f"batch_{args.batch_index:03d}"
-    if batch_dir.exists():
-        shutil.rmtree(batch_dir)
-    batch_dir.mkdir(parents=True)
-    shutil.copytree(adapter, batch_dir / "final_adapter")
+    latest_dir = backup / "latest"
+    if latest_dir.exists():
+        shutil.rmtree(latest_dir)
+    latest_dir.mkdir(parents=True)
+    shutil.copytree(adapter, latest_dir / "final_adapter")
 
     manifest = {
         "project": "MathMentor",
         "batch_index_zero_based": args.batch_index,
         "batch_number": args.batch_index + 1,
-        "adapter_relative_path": f"batch_{args.batch_index:03d}/final_adapter",
+        "adapter_relative_path": "latest/final_adapter",
         "backup_time_utc": datetime.now(timezone.utc).isoformat(),
         "dataset_id": dataset_id,
         "note": "LoRA adapter weights only; optimizer state is not preserved between training batches."
     }
-    (batch_dir / "backup_manifest.json").write_text(
+    (latest_dir / "backup_manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
 
