@@ -39,6 +39,14 @@ jobs:
           python-version: "3.11"
       - name: Audit, prepare, and validate the full committed SFT dataset
         run: |
+          DATA_DIR="${RUNNER_TEMP}/mathmentor-sft-preflight"
+          BATCH_OUTPUT="${RUNNER_TEMP}/mathmentor-qlora-dry-run"
           python training/run_sft_data_pipeline.py \
-            --output-dir "${RUNNER_TEMP}/mathmentor-sft-preflight" \
+            --output-dir "$DATA_DIR" \
             --min-train 100
+          python training/run_lora_batches.py \
+            --data-dir "$DATA_DIR" \
+            --output-dir "$BATCH_OUTPUT" \
+            --batch-size 500 \
+            --dry-run
+          python -m json.tool training/run_lora_colab_ready.ipynb > /dev/null
