@@ -46,6 +46,13 @@ class LoraBatchRunnerTests(unittest.TestCase):
         from argparse import Namespace
         return Namespace(**values)
 
+    def make_adapter(self, output_dir: Path, batch_index: int):
+        adapter = output_dir / f"batch_{batch_index:03d}" / "final_adapter"
+        adapter.mkdir(parents=True)
+        (adapter / "adapter_config.json").write_text("{}", encoding="utf-8")
+        (adapter / "adapter_model.safetensors").write_bytes(b"test adapter weights")
+        return adapter
+
     def test_all_batches_chain_adapter_and_write_progress(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -57,9 +64,7 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 self.assertTrue(check)
                 calls.append(command)
                 batch_index = int(command[command.index("--batch-index") + 1])
-                adapter = output_dir / f"batch_{batch_index:03d}" / "final_adapter"
-                adapter.mkdir(parents=True)
-                (adapter / "adapter_config.json").write_text("{}", encoding="utf-8")
+                self.make_adapter(output_dir, batch_index)
 
             args = self.args(data_dir, output_dir)
             result = run_batches(args, runner=fake_runner)
@@ -80,23 +85,24 @@ class LoraBatchRunnerTests(unittest.TestCase):
             saved = json.loads((output_dir / "training_progress.json").read_text())
             self.assertEqual(saved["status"], "completed")
             self.assertEqual(saved["next_batch"], 3)
+            self.assertEqual(set(saved["data_fingerprints"]), {"train", "validation", "test"})
 
-    def test_resume_from_previous_adapter(self):
+    def test_resume_from_previous_adapter_and_matching_progress(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             data_dir = self.make_data(root)
             output_dir = root / "outputs"
-            previous = output_dir / "batch_000" / "final_adapter"
-            previous.mkdir(parents=True)
-            (previous / "adapter_config.json").write_text("{}", encoding="utf-8")
+            previous = self.make_adapter(output_dir, 0)
             calls = []
 
             def fake_runner(command, check):
                 calls.append(command)
-                current = output_dir / "batch_001" / "final_adapter"
-                current.mkdir(parents=True)
-                (current / "adapter_config.json").write_text("{}", encoding="utf-8")
+                self.make_adapter(output_dir, 1)
 
+            # First run writes a consistent progress file and completes batch zero.
+            args_first = self.args(data_dir, output_dir, max_batches=1)
+            run_batches(args_first, runner=lambda command, check: self.make_adapter(output_dir, 0))
+            # The output exists by design; progress points to batch one.
             result = run_batches(
                 self.args(data_dir, output_dir, start_batch=1, max_batches=1),
                 runner=fake_runner,
@@ -108,6 +114,27 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 calls[0][calls[0].index("--resume-adapter") + 1],
                 str(previous),
             )
+
+    def test_refuse_resume_when_training_data_changed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data_dir = self.make_data(root)
+            output_dir = root / "outputs"
+            run_batches(
+                self.args(data_dir, output_dir, max_batches=1),
+                runner=lambda command, check: self.make_adapter(output_dir, 0),
+            )
+            with (data_dir / "train.jsonl").open("a", encoding="utf-8") as handle:
+                row = {"messages": [
+                    {"role": "user", "content": "new row"},
+                    {"role": "assistant", "content": "new answer"},
+                ]}
+                handle.write(json.dumps(row) + "\n")
+            with self.assertRaisesRegex(ValueError, "training setup changed"):
+                run_batches(
+                    self.args(data_dir, output_dir, start_batch=1, max_batches=1),
+                    runner=Mock(),
+                )
 
     def test_dry_run_plans_all_batches_without_gpu_or_adapter_files(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -131,6 +158,19 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 handle.write("{not json}\n")
             runner = Mock()
             with self.assertRaisesRegex(ValueError, "malformed JSON"):
+                run_batches(self.args(data_dir, root / "outputs"), runner=runner)
+            runner.assert_not_called()
+
+    def test_bad_role_sequence_stops_before_running_training(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data_dir = self.make_data(root)
+            with (data_dir / "train.jsonl").open("w", encoding="utf-8") as handle:
+                handle.write(json.dumps({"messages": [
+                    {"role": "assistant", "content": "I should be after user"}
+                ]}) + "\n")
+            runner = Mock()
+            with self.assertRaisesRegex(ValueError, "at least two turns"):
                 run_batches(self.args(data_dir, root / "outputs"), runner=runner)
             runner.assert_not_called()
 
