@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every QLoRA dataset batch, carrying the adapter forward between batches.
+"""Run every QLoRA dataset batch, carrying adapter weights forward between batches.
 
 This orchestrates training/train_lora.py. It does not require GPU libraries for
 --dry-run, so the batch plan can be inspected on a CPU-only machine.
@@ -7,6 +7,7 @@ This orchestrates training/train_lora.py. It does not require GPU libraries for
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import subprocess
@@ -16,6 +17,7 @@ from typing import Callable
 
 
 TRAIN_SCRIPT = Path(__file__).resolve().with_name("train_lora.py")
+SPLIT_NAMES = ("train", "validation", "test")
 
 
 def count_split_records(path: Path) -> int:
@@ -32,16 +34,52 @@ def count_split_records(path: Path) -> int:
                 raise ValueError(f"{path}:{line_no}: malformed JSON ({exc.msg})") from exc
             if not isinstance(row, dict) or not isinstance(row.get("messages"), list):
                 raise ValueError(f"{path}:{line_no}: expected an object with a messages array")
-            if len(row["messages"]) < 2:
+            messages = row["messages"]
+            if len(messages) < 2:
                 raise ValueError(f"{path}:{line_no}: messages must have at least two turns")
+            for index, message in enumerate(messages):
+                if (
+                    not isinstance(message, dict)
+                    or message.get("role") not in {"system", "user", "assistant"}
+                    or not isinstance(message.get("content"), str)
+                    or not message["content"].strip()
+                ):
+                    raise ValueError(f"{path}:{line_no}: invalid message at index {index}")
+            dialogue = [m["role"] for m in messages if m["role"] != "system"]
+            if (
+                not dialogue
+                or dialogue[0] != "user"
+                or dialogue[-1] != "assistant"
+                or any(
+                    role != ("user" if index % 2 == 0 else "assistant")
+                    for index, role in enumerate(dialogue)
+                )
+            ):
+                raise ValueError(f"{path}:{line_no}: dialogue roles must alternate user/assistant")
             count += 1
     if count == 0:
         raise ValueError(f"{path}: split is empty")
     return count
 
 
+def fingerprint(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def adapter_path(output_dir: Path, batch_index: int) -> Path:
     return output_dir / f"batch_{batch_index:03d}" / "final_adapter"
+
+
+def adapter_is_complete(path: Path) -> bool:
+    has_weights = (
+        (path / "adapter_model.safetensors").is_file()
+        or (path / "adapter_model.bin").is_file()
+    )
+    return (path / "adapter_config.json").is_file() and has_weights
 
 
 def build_command(
@@ -81,9 +119,13 @@ def run_batches(
     args: argparse.Namespace,
     runner: Callable = subprocess.run,
 ) -> dict:
-    train_count = count_split_records(args.data_dir / "train.jsonl")
-    count_split_records(args.data_dir / "validation.jsonl")
-    count_split_records(args.data_dir / "test.jsonl")
+    split_paths = {name: args.data_dir / f"{name}.jsonl" for name in SPLIT_NAMES}
+    train_count = count_split_records(split_paths["train"])
+    for name in ("validation", "test"):
+        count_split_records(split_paths[name])
+    split_fingerprints = {
+        name: fingerprint(path) for name, path in split_paths.items()
+    }
 
     total_batches = math.ceil(train_count / args.batch_size)
     if args.start_batch >= total_batches:
@@ -100,11 +142,36 @@ def run_batches(
 
     if args.start_batch > 0:
         previous_adapter = adapter_path(args.output_dir, args.start_batch - 1)
-        if not args.dry_run and not (previous_adapter / "adapter_config.json").is_file():
+        if not args.dry_run and not adapter_is_complete(previous_adapter):
             raise FileNotFoundError(
-                "Cannot resume: previous batch adapter is missing: "
-                + str(previous_adapter / "adapter_config.json")
+                "Cannot resume: previous batch adapter is missing or incomplete: "
+                + str(previous_adapter)
             )
+        if progress_path.is_file():
+            try:
+                previous_progress = json.loads(progress_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid progress file {progress_path}: {exc.msg}") from exc
+            expected = {
+                "model_id": args.model_id,
+                "batch_size": args.batch_size,
+                "train_examples": train_count,
+                "data_fingerprints": split_fingerprints,
+            }
+            mismatches = [
+                key for key, value in expected.items()
+                if previous_progress.get(key) != value
+            ]
+            if mismatches:
+                raise ValueError(
+                    "Refusing to resume because the dataset or training setup changed: "
+                    + ", ".join(mismatches)
+                )
+            if previous_progress.get("next_batch") != args.start_batch:
+                raise ValueError(
+                    f"Progress file expects next_batch={previous_progress.get('next_batch')}, "
+                    f"but --start-batch={args.start_batch} was supplied."
+                )
 
     payload = {
         "status": "planned" if args.dry_run else "running",
@@ -116,16 +183,17 @@ def run_batches(
         "stop_before_batch": final_batch,
         "completed_batches_this_run": completed,
         "next_batch": args.start_batch,
-        "note": "A completed batch means train_lora.py returned successfully and saved its adapter.",
+        "data_fingerprints": split_fingerprints,
+        "note": "A completed batch means train_lora.py returned successfully and saved adapter config plus weights.",
     }
 
     for batch_index in range(args.start_batch, final_batch):
         current_adapter = adapter_path(args.output_dir, batch_index)
-        if not args.dry_run and (current_adapter / "adapter_config.json").is_file():
+        current_batch_dir = current_adapter.parent
+        if not args.dry_run and current_batch_dir.exists():
             raise FileExistsError(
-                "Refusing to overwrite an existing batch adapter: "
-                + str(current_adapter)
-                + ". Resume from the next batch or choose a new output directory."
+                "Refusing to overwrite existing output for batch "
+                f"{batch_index}: {current_batch_dir}. Inspect it before retrying."
             )
 
         command = build_command(args, batch_index, previous_adapter)
@@ -152,10 +220,13 @@ def run_batches(
             write_progress(progress_path, payload)
             raise
 
-        if not (current_adapter / "adapter_config.json").is_file():
+        if not adapter_is_complete(current_adapter):
             payload["status"] = "failed"
             payload["failed_batch"] = batch_index
-            payload["error"] = "Training process exited successfully but adapter_config.json was not saved."
+            payload["error"] = (
+                "Training process exited successfully but adapter config or weights "
+                "were not saved."
+            )
             write_progress(progress_path, payload)
             raise RuntimeError(payload["error"])
 
