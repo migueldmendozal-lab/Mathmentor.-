@@ -60,7 +60,7 @@ The user-provided starter dataset is stored at `training/data/sft_seed_examples.
 
 This writes `training/data/processed/sft_ready.jsonl` and reports its domain/tone counts. The validator checks roles, message order, and content, and flags health-adjacent or other high-stakes advice for human review. It does not train model weights.
 
-The five examples are a seed set, not enough data to teach broad language ability or make the 1B model ChatGPT-like. The uploaded examples do not include license/provenance details, so confirm you have permission to use and redistribute their content before combining them with a larger public training corpus. The current from-scratch pretraining loop is not supervised fine-tuning; a dedicated, carefully evaluated SFT stage is still needed.
+The five examples are a seed set, not enough data to teach broad language ability or make the 1B model ChatGPT-like. The uploaded examples do not include license/provenance details, so confirm you have permission to use and redistribute their content before combining them with a larger public training corpus. The from-scratch pretraining loop remains separate from supervised fine-tuning. A practical QLoRA SFT path for a pretrained Qwen3-0.6B model is implemented separately; see `training/README_LORA.md`.
 
 
 ### Supplementary unique math-tutoring batch
@@ -73,7 +73,7 @@ Validate it in CI, or prepare a local SFT-ready copy with:
     python training/validate_math_sft.py --input /tmp/mathmentor_math_unique_100.jsonl --expected-count 100
     python training/prepare_conversation_data.py --input /tmp/mathmentor_math_unique_100.jsonl --output training/data/processed/math_tutoring_unique_100_ready.jsonl
 
-The arithmetic checker evaluates the declared verification expressions and checks accepted final answers; it does not prove that every explanation is pedagogically complete. This is prepared training data, **not trained model weights**. The repository's current 1B trainer is a from-scratch text pretrainer; a dedicated supervised fine-tuning stage is still required to learn from these conversations.
+The arithmetic checker evaluates the declared verification expressions and checks accepted final answers; it does not prove that every explanation is pedagogically complete. This is prepared training data, **not trained model weights**. The repository's custom 1B trainer remains a from-scratch text pretrainer. The separate QLoRA path in `training/README_LORA.md` fine-tunes a pretrained Qwen3-0.6B base model; it does not train the custom 1B architecture.
 
 ## 4. Run a pipeline smoke test
 
@@ -163,3 +163,20 @@ Run the end-to-end test locally with Python 3.11 or newer:
     python -m unittest training.test_sft_data_pipeline -v
 
 It creates a temporary 120-example dataset, includes one intentional duplicate, runs all three pipeline stages, and checks that the duplicate is removed and all three splits are produced. It does not use or modify your real training data. GitHub Actions also runs this test when training files or the workflow change.
+
+## 9. Practical assistant fine-tuning with QLoRA
+
+For the current broad-assistant training goal, use the separate pretrained-model workflow rather than trying to create a capable assistant from scratch with the custom 1B architecture:
+
+- Base model: `Qwen/Qwen3-0.6B`.
+- Method: 4-bit QLoRA with assistant-only loss masking.
+- Dataset: committed broad SFT sources (15,060 raw JSONL records across 18 files) plus the separate 100-example compressed math batch. Optional user datasets can be supplied in Colab.
+- Data preparation: `run_sft_data_pipeline.py` audits sources, deduplicates, creates train/validation/test splits, and checks prompt leakage.
+- Training orchestration: `run_lora_batches.py` carries adapter weights across resumable batches and fingerprints the dataset/settings before resuming.
+- Evaluation: `evaluate_lora.py` scores the untouched test split and generates a small qualitative prompt suite.
+
+Open [`run_lora_colab_ready.ipynb`](run_lora_colab_ready.ipynb) in Google Colab, select a CUDA GPU runtime, and run the cells in order. The notebook saves prepared data, progress, and adapter checkpoints to Google Drive. The two extra user-uploaded sources are optional; the committed repository datasets can be trained without them.
+
+Local setup and commands are documented in [`README_LORA.md`](README_LORA.md). A CPU-only CI preflight confirms data structure and prints a full batch dry-run; it does not download the base model, use a GPU, or produce adapter weights.
+
+**Important:** the QLoRA adapter does not replace the existing SmolLM2-135M browser model. Model conversion, browser compatibility, Android memory/speed testing, and app integration remain separate release tasks. Do not describe MathMentor as fine-tuned until a real CUDA run completes and the resulting adapter has been evaluated.
