@@ -43,8 +43,8 @@ class SFTEncodingTests(unittest.TestCase):
     def test_long_prompt_truncation_keeps_assistant_answer(self):
         tokenizer = FakeTokenizer(list(range(10)), list(range(10)) + [20, 21, 99])
         encoded = encode_conversation(self.messages(), tokenizer, max_length=4)
-        self.assertEqual(encoded["input_ids"], [20, 21, 99] if False else [8, 9, 20, 21])
-        self.assertEqual(encoded["labels"], [-100, -100, 20, 21])
+        self.assertEqual(encoded["input_ids"], [9, 20, 21, 99])
+        self.assertEqual(encoded["labels"], [-100, 20, 21, 99])
 
     def test_accepts_tokenizer_dictionary_return(self):
         tokenizer = FakeTokenizer([10], [10, 20, 99], as_dict=True)
