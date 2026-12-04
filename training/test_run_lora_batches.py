@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -66,9 +67,7 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 batch_index = int(command[command.index("--batch-index") + 1])
                 self.make_adapter(output_dir, batch_index)
 
-            args = self.args(data_dir, output_dir)
-            result = run_batches(args, runner=fake_runner)
-
+            result = run_batches(self.args(data_dir, output_dir), runner=fake_runner)
             self.assertEqual([int(c[c.index("--batch-index") + 1]) for c in calls], [0, 1, 2])
             self.assertNotIn("--resume-adapter", calls[0])
             self.assertEqual(
@@ -92,20 +91,24 @@ class LoraBatchRunnerTests(unittest.TestCase):
             root = Path(temp)
             data_dir = self.make_data(root)
             output_dir = root / "outputs"
-            previous = self.make_adapter(output_dir, 0)
             calls = []
 
-            def fake_runner(command, check):
+            def first_runner(command, check):
+                self.make_adapter(output_dir, 0)
+
+            run_batches(
+                self.args(data_dir, output_dir, max_batches=1),
+                runner=first_runner,
+            )
+            previous = output_dir / "batch_000" / "final_adapter"
+
+            def second_runner(command, check):
                 calls.append(command)
                 self.make_adapter(output_dir, 1)
 
-            # First run writes a consistent progress file and completes batch zero.
-            args_first = self.args(data_dir, output_dir, max_batches=1)
-            run_batches(args_first, runner=lambda command, check: self.make_adapter(output_dir, 0))
-            # The output exists by design; progress points to batch one.
             result = run_batches(
                 self.args(data_dir, output_dir, start_batch=1, max_batches=1),
-                runner=fake_runner,
+                runner=second_runner,
             )
             self.assertEqual(result["status"], "partial")
             self.assertEqual(result["next_batch"], 2)
@@ -114,6 +117,52 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 calls[0][calls[0].index("--resume-adapter") + 1],
                 str(previous),
             )
+
+    def test_resume_removes_incomplete_interrupted_batch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data_dir = self.make_data(root)
+            output_dir = root / "outputs"
+
+            def interrupted_runner(command, check):
+                batch_dir = output_dir / "batch_000"
+                batch_dir.mkdir(parents=True)
+                (batch_dir / "trainer_state.tmp").write_text("partial", encoding="utf-8")
+                raise subprocess.CalledProcessError(1, command)
+
+            with self.assertRaises(subprocess.CalledProcessError):
+                run_batches(self.args(data_dir, output_dir), runner=interrupted_runner)
+
+            def retry_runner(command, check):
+                self.assertFalse((output_dir / "batch_000").exists())
+                self.make_adapter(output_dir, 0)
+
+            result = run_batches(self.args(data_dir, output_dir), runner=retry_runner)
+            self.assertEqual(result["status"], "completed")
+
+    def test_recover_adapter_saved_before_parent_interruption(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data_dir = self.make_data(root)
+            output_dir = root / "outputs"
+
+            def interrupted_after_save(command, check):
+                self.make_adapter(output_dir, 0)
+                raise subprocess.CalledProcessError(1, command)
+
+            with self.assertRaises(subprocess.CalledProcessError):
+                run_batches(self.args(data_dir, output_dir), runner=interrupted_after_save)
+
+            calls = []
+
+            def retry_runner(command, check):
+                calls.append(command)
+                batch_index = int(command[command.index("--batch-index") + 1])
+                self.make_adapter(output_dir, batch_index)
+
+            result = run_batches(self.args(data_dir, output_dir), runner=retry_runner)
+            self.assertEqual([int(c[c.index("--batch-index") + 1]) for c in calls], [1, 2])
+            self.assertEqual(result["status"], "completed")
 
     def test_refuse_resume_when_training_data_changed(self):
         with tempfile.TemporaryDirectory() as temp:
