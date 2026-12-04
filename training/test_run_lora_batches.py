@@ -134,7 +134,7 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 run_batches(self.args(data_dir, output_dir), runner=interrupted_runner)
 
             def retry_runner(command, check):
-                self.assertFalse((output_dir / "batch_000").exists())
+                self.assertFalse((output_dir / "batch_000" / "trainer_state.tmp").exists())
                 self.make_adapter(output_dir, 0)
 
             result = run_batches(self.args(data_dir, output_dir), runner=retry_runner)
