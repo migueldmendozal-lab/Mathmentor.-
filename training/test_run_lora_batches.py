@@ -134,8 +134,10 @@ class LoraBatchRunnerTests(unittest.TestCase):
                 run_batches(self.args(data_dir, output_dir), runner=interrupted_runner)
 
             def retry_runner(command, check):
-                self.assertFalse((output_dir / "batch_000" / "trainer_state.tmp").exists())
-                self.make_adapter(output_dir, 0)
+                batch_index = int(command[command.index("--batch-index") + 1])
+                if batch_index == 0:
+                    self.assertFalse((output_dir / "batch_000" / "trainer_state.tmp").exists())
+                self.make_adapter(output_dir, batch_index)
 
             result = run_batches(self.args(data_dir, output_dir), runner=retry_runner)
             self.assertEqual(result["status"], "completed")
