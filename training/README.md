@@ -132,3 +132,26 @@ Then run the single-GPU profile:
 Keep the corpus legally usable and sufficiently varied. The preparation script currently requires more than 2,049 tokens in both splits. A tiny or repetitive corpus only tests the pipeline and will not produce a capable tutor. Start with a short run and monitor GPU RAM before increasing steps or context length. Colab sessions can disconnect, so download or separately back up any checkpoint you want to keep.
 
 This profile does not alter the default 1B configuration, does not update the live website, and does not mean the 1B model has been trained.
+
+
+## 8. Run the connected SFT data pipeline
+
+The three SFT data tools are connected by one command. From the repository root:
+
+    python training/run_sft_data_pipeline.py
+
+To include datasets stored elsewhere, repeat `--extra`:
+
+    python training/run_sft_data_pipeline.py --extra /path/to/math_data.jsonl.gz --extra /path/to/general_chat.jsonl
+
+The command runs these stages in order:
+
+1. `audit_sft_quality.py` writes aggregate source diagnostics to `source_quality_audit.json`.
+2. `prepare_all_sft.py` validates ChatML records, removes exact conversation duplicates, and creates deterministic train/validation/test splits.
+3. `validate_sft_splits.py` checks the generated splits and detects repeated first-user prompts crossing split boundaries.
+
+Useful options include `--repo-data`, `--output-dir`, `--seed`, `--validation-ratio`, `--test-ratio`, and `--min-train`. Run `python training/run_sft_data_pipeline.py --help` for the full list.
+
+The pipeline stops if preparation or split validation fails. The source audit is diagnostic: short answers and missing metadata are review flags, not automatic proof that an example is bad. All source files remain unchanged. Inspect `source_quality_audit.json` and the generated `manifest.json` before using the splits.
+
+These tools perform structural checks and split isolation only. They do not verify factual correctness, licensing, semantic quality, or model performance, and they do not start model training.
