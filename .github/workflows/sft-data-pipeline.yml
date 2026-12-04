@@ -1,0 +1,28 @@
+name: SFT data pipeline checks
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "training/**"
+      - ".github/workflows/sft-data-pipeline.yml"
+  pull_request:
+    paths:
+      - "training/**"
+      - ".github/workflows/sft-data-pipeline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  integration-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run SFT pipeline integration test
+        run: python -m unittest training.test_sft_data_pipeline -v
