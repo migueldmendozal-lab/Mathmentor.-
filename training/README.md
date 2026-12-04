@@ -155,3 +155,11 @@ Useful options include `--repo-data`, `--output-dir`, `--seed`, `--validation-ra
 The pipeline stops if preparation or split validation fails. The source audit is diagnostic: short answers and missing metadata are review flags, not automatic proof that an example is bad. All source files remain unchanged. Inspect `source_quality_audit.json` and the generated `manifest.json` before using the splits.
 
 These tools perform structural checks and split isolation only. They do not verify factual correctness, licensing, semantic quality, or model performance, and they do not start model training.
+
+### Pipeline integration test
+
+Run the end-to-end test locally with Python 3.11 or newer:
+
+    python -m unittest training.test_sft_data_pipeline -v
+
+It creates a temporary 120-example dataset, includes one intentional duplicate, runs all three pipeline stages, and checks that the duplicate is removed and all three splits are produced. It does not use or modify your real training data. GitHub Actions also runs this test when training files or the workflow change.
