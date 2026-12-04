@@ -84,6 +84,44 @@ test("local module exposes its local-first capability contract", () => {
   assert.equal(api.isReady(), false);
 });
 
+test("default model configuration preserves the current local model", () => {
+  const { api } = createHarness();
+  assert.equal(api.modelConfig.id, "onnx-community/SmolLM2-135M-Instruct-ONNX");
+  assert.equal(api.modelConfig.label, "SmolLM2-135M-Instruct");
+  assert.equal(api.modelConfig.dtype, "q4");
+  assert.equal(api.modelConfig.downloadSize, "~181 MB");
+});
+
+test("a validated model override can select a future browser-compatible export", () => {
+  const { api } = createHarness({
+    MATHMENTOR_MODEL_CONFIG: {
+      id: "example/mathmentor-qwen3-onnx",
+      label: "MathMentor Qwen3",
+      dtype: "q4f16",
+      downloadSize: "~400 MB"
+    }
+  });
+  assert.equal(api.model, "example/mathmentor-qwen3-onnx");
+  assert.equal(api.modelConfig.label, "MathMentor Qwen3");
+  assert.equal(api.modelConfig.dtype, "q4f16");
+  assert.equal(api.modelConfig.downloadSize, "~400 MB");
+});
+
+test("invalid model override fields fall back safely", () => {
+  const { api } = createHarness({
+    MATHMENTOR_MODEL_CONFIG: {
+      id: " ",
+      label: 123,
+      dtype: "unsupported-format",
+      downloadSize: null
+    }
+  });
+  assert.equal(api.modelConfig.id, "onnx-community/SmolLM2-135M-Instruct-ONNX");
+  assert.equal(api.modelConfig.label, "SmolLM2-135M-Instruct");
+  assert.equal(api.modelConfig.dtype, "q4");
+  assert.equal(api.modelConfig.downloadSize, "~181 MB");
+});
+
 test("subject detector resolves subtopics across major disciplines", async () => {
   const { api } = createHarness();
   const cases = [
