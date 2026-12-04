@@ -78,12 +78,17 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 
 ### Milestone 4 — Better question answering and reasoning
 
-- [x] Add a five-example supervised fine-tuning seed dataset and a validator/exporter for future SFT work.
-- [ ] Build a real supervised fine-tuning stage and enlarge the reviewed dataset before changing any model weights.
-- [ ] Evaluate the local model on a fixed test set covering conversation, school subjects, university topics, and advanced questions.
-- [ ] Improve prompts, context selection, answer checks, and unsupported-answer handling.
+- [x] Add a five-example supervised fine-tuning seed dataset and a validator/exporter.
+- [x] Implement a QLoRA fine-tuning path for Qwen3-0.6B with assistant-only target loss.
+- [x] Add a resumable batch orchestrator that chains adapter weights across the entire training split, fingerprints the data/config, and recovers from interrupted batches.
+- [x] Add a Colab notebook that runs the full source audit/preparation/split validation pipeline, displays a CPU-safe batch dry-run, stores training progress in Drive, and checks that a resumed run uses the same data/settings.
+- [x] Add held-out test-split token-loss/perplexity reporting and qualitative conversation/subject prompts.
+- [x] Structurally preflight the committed SFT data in CI: 15,060 JSONL records across 18 JSONL files plus the separate 100-example compressed math set are included in the pipeline; the JSONL-only audit found no malformed or structurally invalid records, and no exact duplicate conversations or repeated same-domain first prompts.
+- [ ] Run QLoRA fine-tuning on a CUDA GPU and save the completed adapter. No new training weights have been produced by the repository/CI checks.
+- [ ] Human-review representative outputs and run held-out subject/math accuracy and safety evaluations. Token loss is not an accuracy certificate.
+- [ ] Export/convert a trained adapter into a browser-compatible runtime, benchmark Android memory/speed, and integrate it behind a tested model switch. The deployed browser model remains SmolLM2-135M until then.
 - [ ] Evaluate larger free local models against mobile memory, download size, speed, and answer quality before changing the default.
-- [ ] Keep user messages out of paid AI APIs and undisclosed cloud inference.
+- [x] Keep user messages out of paid AI APIs and undisclosed cloud inference.
 
 ### Milestone 5 — Specialist tools
 
@@ -110,6 +115,8 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [ ] Test model load and response speed on a real Android device.
 - [ ] Fix release-blocking errors and deploy a Vercel Preview.
 - [ ] Keep production untouched unless separately authorized.
+
+**SFT implementation update (December 4, 2026):** The QLoRA data/training/evaluation code is now wired and tested by CI. CI has a full committed-dataset preflight and CPU-only tests for batch chaining, interruption recovery, resume fingerprint checks, and dry-run planning. This verifies the workflow code and dataset structure only. A CUDA training run still has to be launched in Colab/Kaggle; the user's separate Drive upload is not automatically accessible to the assistant and can only be included after it is supplied to the notebook.
 
 ## Accelerated MVP scope for December 4
 
