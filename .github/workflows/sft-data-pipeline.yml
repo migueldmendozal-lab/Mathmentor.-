@@ -26,7 +26,8 @@ jobs:
           python-version: "3.11"
       - name: Test SFT data pipeline and resumable QLoRA batch orchestration
         run: |
-          python -m unittest training.test_sft_data_pipeline training.test_run_lora_batches -v
+          python -m unittest training.test_sft_data_pipeline training.test_run_lora_batches training.test_sft_encoding -v
+          python -m py_compile training/train_lora.py training/sft_encoding.py
 
   committed-dataset-preflight:
     runs-on: ubuntu-latest
