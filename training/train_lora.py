@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import argparse
 import math
+import subprocess
+import sys
 from pathlib import Path
 
 import torch
@@ -76,6 +78,8 @@ def main():
     parser.add_argument("--max-length", type=int, default=512)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--no-4bit", action="store_true")
+    parser.add_argument("--kaggle-backup-dir", type=Path, default=None,
+                        help="If set, upload each completed adapter batch to this private Kaggle Dataset folder.")
     args = parser.parse_args()
 
     if not torch.cuda.is_available():
@@ -198,6 +202,22 @@ def main():
     final_dir = output / "final_adapter"
     trainer.save_model(str(final_dir))
     tokenizer.save_pretrained(str(final_dir))
+
+    if args.kaggle_backup_dir is not None:
+        backup_script = Path(__file__).with_name("backup_kaggle_adapter.py")
+        backup_command = [
+            sys.executable, str(backup_script),
+            "--adapter-dir", str(final_dir),
+            "--batch-index", str(args.batch_index),
+            "--backup-dir", str(args.kaggle_backup_dir),
+        ]
+        backup_result = subprocess.run(backup_command, text=True)
+        if backup_result.returncode != 0:
+            raise SystemExit(
+                "The batch finished and its local adapter was saved, but the Kaggle backup failed. "
+                "Do not start the next batch until the backup succeeds."
+            )
+
     trainer.log_metrics("train", train_result.metrics)
     trainer.log_metrics("eval", eval_metrics)
     trainer.save_metrics("train", train_result.metrics)
