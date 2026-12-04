@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import math
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -126,6 +127,16 @@ def run_batches(
     split_fingerprints = {
         name: fingerprint(path) for name, path in split_paths.items()
     }
+    expected_setup = {
+        "model_id": args.model_id,
+        "batch_size": args.batch_size,
+        "train_examples": train_count,
+        "data_fingerprints": split_fingerprints,
+        "num_train_epochs": args.num_train_epochs,
+        "max_length": args.max_length,
+        "learning_rate": args.learning_rate,
+        "no_4bit": args.no_4bit,
+    }
 
     total_batches = math.ceil(train_count / args.batch_size)
     if args.start_batch >= total_batches:
@@ -137,29 +148,17 @@ def run_batches(
         final_batch = min(total_batches, args.start_batch + args.max_batches)
 
     progress_path = args.output_dir / "training_progress.json"
-    completed: list[int] = []
-    previous_adapter: Path | None = None
-
-    if args.start_batch > 0:
-        previous_adapter = adapter_path(args.output_dir, args.start_batch - 1)
-        if not args.dry_run and not adapter_is_complete(previous_adapter):
-            raise FileNotFoundError(
-                "Cannot resume: previous batch adapter is missing or incomplete: "
-                + str(previous_adapter)
-            )
-        if progress_path.is_file():
-            try:
-                previous_progress = json.loads(progress_path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError as exc:
-                raise ValueError(f"Invalid progress file {progress_path}: {exc.msg}") from exc
-            expected = {
-                "model_id": args.model_id,
-                "batch_size": args.batch_size,
-                "train_examples": train_count,
-                "data_fingerprints": split_fingerprints,
-            }
+    previous_progress = None
+    if progress_path.is_file():
+        try:
+            previous_progress = json.loads(progress_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid progress file {progress_path}: {exc.msg}") from exc
+        status = previous_progress.get("status")
+        active_states = {"running", "failed", "partial"}
+        if status in active_states:
             mismatches = [
-                key for key, value in expected.items()
+                key for key, value in expected_setup.items()
                 if previous_progress.get(key) != value
             ]
             if mismatches:
@@ -172,18 +171,35 @@ def run_batches(
                     f"Progress file expects next_batch={previous_progress.get('next_batch')}, "
                     f"but --start-batch={args.start_batch} was supplied."
                 )
+        elif status == "completed":
+            raise ValueError(
+                "This output directory already contains a completed run. "
+                "Choose a new --output-dir to train a fresh adapter."
+            )
+        elif args.start_batch > 0:
+            raise ValueError(
+                "Cannot resume from this progress state. Start with batch 0 or use a matching "
+                "running/failed/partial progress file."
+            )
+
+    completed: list[int] = []
+    previous_adapter: Path | None = None
+    if args.start_batch > 0:
+        previous_adapter = adapter_path(args.output_dir, args.start_batch - 1)
+        if not args.dry_run and not adapter_is_complete(previous_adapter):
+            raise FileNotFoundError(
+                "Cannot resume: previous batch adapter is missing or incomplete: "
+                + str(previous_adapter)
+            )
 
     payload = {
         "status": "planned" if args.dry_run else "running",
-        "model_id": args.model_id,
-        "train_examples": train_count,
-        "batch_size": args.batch_size,
+        **expected_setup,
         "total_batches": total_batches,
         "start_batch": args.start_batch,
         "stop_before_batch": final_batch,
         "completed_batches_this_run": completed,
         "next_batch": args.start_batch,
-        "data_fingerprints": split_fingerprints,
         "note": "A completed batch means train_lora.py returned successfully and saved adapter config plus weights.",
     }
 
@@ -191,10 +207,38 @@ def run_batches(
         current_adapter = adapter_path(args.output_dir, batch_index)
         current_batch_dir = current_adapter.parent
         if not args.dry_run and current_batch_dir.exists():
-            raise FileExistsError(
-                "Refusing to overwrite existing output for batch "
-                f"{batch_index}: {current_batch_dir}. Inspect it before retrying."
+            can_recover = (
+                previous_progress is not None
+                and previous_progress.get("status") in {"running", "failed"}
+                and previous_progress.get("current_batch") == batch_index
+                and previous_progress.get("next_batch") == batch_index
             )
+            if adapter_is_complete(current_adapter) and can_recover:
+                print(
+                    f"Recovering batch {batch_index + 1}: adapter files were saved before "
+                    "the previous session stopped.",
+                    flush=True,
+                )
+                completed.append(batch_index)
+                previous_adapter = current_adapter
+                payload["completed_batches_this_run"] = completed
+                payload["last_completed_batch"] = batch_index
+                payload["next_batch"] = batch_index + 1
+                write_progress(progress_path, payload)
+                previous_progress = payload
+                continue
+            if not adapter_is_complete(current_adapter) and can_recover:
+                print(
+                    f"Removing incomplete output for batch {batch_index + 1}; "
+                    "it will be retrained from the previous completed adapter.",
+                    flush=True,
+                )
+                shutil.rmtree(current_batch_dir)
+            else:
+                raise FileExistsError(
+                    "Refusing to overwrite existing output for batch "
+                    f"{batch_index}: {current_batch_dir}. Inspect it before retrying."
+                )
 
         command = build_command(args, batch_index, previous_adapter)
         print(
@@ -210,6 +254,7 @@ def run_batches(
             continue
 
         payload["current_batch"] = batch_index
+        payload["next_batch"] = batch_index
         write_progress(progress_path, payload)
         try:
             runner(command, check=True)
@@ -236,6 +281,7 @@ def run_batches(
         payload["last_completed_batch"] = batch_index
         payload["next_batch"] = batch_index + 1
         write_progress(progress_path, payload)
+        previous_progress = payload
 
     if args.dry_run:
         payload["status"] = "dry_run"
