@@ -24,11 +24,16 @@ def encode_conversation(messages, tokenizer, max_length):
     if messages[-1].get("role") != "assistant":
         raise ValueError("Each training conversation must end with an assistant message.")
 
+    # Qwen3's default generation prompt may open an implicit <think> block.
+    # Disable thinking consistently so the assistant prefix in the prompt exactly
+    # matches the start of the completed assistant message in the full sequence.
     prompt_ids = tokenizer.apply_chat_template(
-        messages[:-1], tokenize=True, add_generation_prompt=True
+        messages[:-1], tokenize=True, add_generation_prompt=True,
+        enable_thinking=False,
     )
     full_ids = tokenizer.apply_chat_template(
-        messages, tokenize=True, add_generation_prompt=False
+        messages, tokenize=True, add_generation_prompt=False,
+        enable_thinking=False,
     )
     if isinstance(prompt_ids, dict):
         prompt_ids = prompt_ids["input_ids"]
