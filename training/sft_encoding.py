@@ -50,10 +50,14 @@ def encode_conversation(messages, tokenizer, max_length: int) -> dict:
     if not full_ids or full_ids[:len(prompt_ids)] != prompt_ids:
         raise ValueError("Chat template did not produce a matching assistant prefix.")
 
-    input_ids = full_ids[:max_length]
-    prefix_length = min(len(prompt_ids), len(input_ids))
-    labels = list(input_ids)
-    labels[:prefix_length] = [-100] * prefix_length
+    # Keep the END of the sequence when truncating. This preserves assistant
+    # answer tokens even when a long conversation prompt exceeds max_length.
+    start = max(0, len(full_ids) - max_length)
+    input_ids = full_ids[start:]
+    labels = [
+        -100 if absolute_index < len(prompt_ids) else token
+        for absolute_index, token in enumerate(input_ids, start=start)
+    ]
     if not input_ids or all(token == -100 for token in labels):
         raise ValueError("No assistant target tokens remain; increase --max-length.")
     return {
