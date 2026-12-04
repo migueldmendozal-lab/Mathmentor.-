@@ -1,6 +1,8 @@
 """Dependency-light encoding helpers for assistant-only supervised fine-tuning."""
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 
 def encode_conversation(messages, tokenizer, max_length: int) -> dict:
     """Encode a chat template while masking every non-assistant token from loss."""
@@ -40,9 +42,11 @@ def encode_conversation(messages, tokenizer, max_length: int) -> dict:
         messages, tokenize=True, add_generation_prompt=False,
         enable_thinking=False,
     )
-    if isinstance(prompt_ids, dict):
+    # Hugging Face returns BatchEncoding (a Mapping), not a plain dict.
+    # Iterating it yields field names such as "input_ids", not token IDs.
+    if isinstance(prompt_ids, Mapping):
         prompt_ids = prompt_ids["input_ids"]
-    if isinstance(full_ids, dict):
+    if isinstance(full_ids, Mapping):
         full_ids = full_ids["input_ids"]
     prompt_ids = list(prompt_ids)
     full_ids = list(full_ids)
