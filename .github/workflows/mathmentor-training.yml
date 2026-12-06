@@ -1,16 +1,7 @@
-name: MathMentor training checks
+name: MathMentor legacy training checks (manual only)
 
 on:
-  pull_request:
-    branches: [main, feature/mathmentor-1b-training]
-    paths:
-      - "training/**"
-      - ".github/workflows/mathmentor-training.yml"
-  push:
-    branches: [main, feature/mathmentor-1b-training]
-    paths:
-      - "training/**"
-      - ".github/workflows/mathmentor-training.yml"
+  workflow_dispatch:
 
 jobs:
   architecture-tests:
