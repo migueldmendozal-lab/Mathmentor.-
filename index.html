@@ -4589,6 +4589,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   try{
    let answer="";
    let localAIUsed=false;
+   let localToolUsed=false;
    try{
     if(window.MathMentorLocalAI&&typeof window.MathMentorLocalAI.generate==="function"){
      answer=await window.MathMentorLocalAI.generate(
@@ -4607,6 +4608,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
       if(mathResponse.ok){
        const mathData=await mathResponse.json();
        answer=expressionCandidate+" = "+mathData.answer;
+       localToolUsed=true;
       }
      }catch(backendError){}
     }
@@ -4614,7 +4616,10 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
     if(mathLike&&!answer){
      try{
       const solveTool=window.MathMentorLocalAI&&window.MathMentorLocalAI.solveMathTool;
-      if(typeof solveTool==="function")answer=solveTool(question)||"";
+      if(typeof solveTool==="function"){
+       const solved=solveTool(question);
+       if(solved){answer=solved;localToolUsed=true;}
+      }
      }catch(fallbackError){answer="";}
     }
     if(!answer){
@@ -4633,7 +4638,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
-   statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":"Local maths tools replied · the language model needs attention.");
+   statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":localToolUsed?"A local calculation tool produced the result · the language model was unavailable.":"The local language model is unavailable; no stored lesson was substituted.");
   }catch(error){
    if(thinking)thinking.remove();
    statusV1("MathMentor hit a problem. Please try again.");
