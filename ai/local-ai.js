@@ -617,8 +617,7 @@ async function generate(messages, onProgress) {
         : "No deterministic calculation result is available. Do not claim that a calculation tool verified the answer.",
       knowledgeContext
         ? knowledgeContext + " Use this only as supporting reference material. Synthesize it in your own response, do not quote it as a complete answer, and do not invent unsupported details."
-        : "No matching local reference material was retrieved. Answer from the model's learned knowledge and clearly qualify uncertainty."
-
+        : "No matching local reference material was retrieved. Answer from the model's learned knowledge and clearly qualify uncertainty.",
       "For creative work, make original material in the requested format. For advice, help compare options without pretending to know details the user has not shared.",
       "If important information is missing, ask one focused question. If the request is clear, do not ask unnecessary questions. If uncertain, say exactly what is uncertain instead of inventing facts.",
       "Keep casual replies concise and specific. Avoid filler, repeated greetings, generic praise, forced slang, excessive emojis, and canned closing questions. Do not pretend to have human experiences or feelings.",
