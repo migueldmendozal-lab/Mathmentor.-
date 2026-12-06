@@ -58,10 +58,10 @@ function selectedSubject() {
 
 function collectMathToolEvidence(question) {
   const q = cleanQuestion(question);
-  const hasNumbers = /\\d/.test(q);
-  const hasMathAction = /\\b(solve|calculate|evaluate|compute|simplify|differentiate|integrate|factor|expand|find)\\b/i.test(q);
-  const hasExpression = /\\d\\s*[+\\-*/^=]\\s*(?:\\d|[a-z(])/i.test(q);
-  const hasPhysicsValues = hasNumbers && /\\b(mass|force|acceleration|velocity|speed|distance|displacement|momentum|energy|height|time)\\b/i.test(q);
+  const hasNumbers = /\d/.test(q);
+  const hasMathAction = /\b(solve|calculate|evaluate|compute|simplify|differentiate|integrate|factor|expand|find)\b/i.test(q);
+  const hasExpression = /\d\s*[+\-*/^=]\s*(?:\d|[a-z(])/i.test(q);
+  const hasPhysicsValues = hasNumbers && /\b(mass|force|acceleration|velocity|speed|distance|displacement|momentum|energy|height|time)\b/i.test(q);
   if (!hasNumbers || !(hasMathAction || hasExpression || hasPhysicsValues)) return null;
 
   const candidates = [];
@@ -78,7 +78,7 @@ function collectMathToolEvidence(question) {
     const result = String(candidate || "").trim();
     if (!isUsableBuiltInAnswer(result)) continue;
     // Only pass through a result that looks like an actual computed output.
-    if (/\\b(answer|result|roots?)\\b|=|\\bdiscriminant\\b/i.test(result)) return result;
+    if (/\b(answer|result|roots?)\b|=|\bdiscriminant\b/i.test(result)) return result;
   }
   return null;
 }
@@ -111,7 +111,7 @@ async function retrieveKnowledgeContext(question) {
     if (typeof entry.misconception === "string" && entry.misconception.trim()) {
       sections.push("Potential misconception to avoid: " + entry.misconception.slice(0, 800));
     }
-    return "Retrieved reference context (supporting material only; compose a new answer for the user's question):\\n" + sections.join("\\n");
+    return "Retrieved reference context (supporting material only; compose a new answer for the user's question):\n" + sections.join("\n");
   };
 
   for (const subject of candidates) {
