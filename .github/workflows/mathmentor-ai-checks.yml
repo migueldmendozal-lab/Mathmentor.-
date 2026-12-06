@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/mathmentor-1b-training
+      - feature/dynamic-reasoning-no-canned-answers
     paths:
       - "ai/**"
       - "api/**"
@@ -13,6 +14,8 @@ on:
   pull_request:
     branches:
       - main
+      - feature/mathmentor-1b-training
+      - feature/dynamic-reasoning-no-canned-answers
     paths:
       - "ai/**"
       - "api/**"
