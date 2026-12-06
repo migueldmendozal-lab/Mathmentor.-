@@ -32,7 +32,7 @@
         "teach me",
         "walk me through"
       ],
-      "response": "Build from prerequisites, explain the mechanism or idea, and add an example."
+      "response": "Build from prerequisites, explain the mechanism or idea, and stay within the requested scope. Do not add examples unless explicitly requested."
     },
     {
       "id": "compare",
