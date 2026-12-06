@@ -2,8 +2,12 @@
 
 **Accelerated MVP target:** December 4, 2026 (requested target; not a guaranteed release date)  
 **Original seven-day pacing:** superseded; the milestones below are work areas, not waiting periods.  
-**Working branch:** `feature/mathmentor-1b-training`  
+**Current architecture decision (December 6, 2026):** The earlier plan to fine-tune on prewritten question/assistant-response records is superseded. Active chat now composes responses with the pretrained local instruction model, uses deterministic math/physics tools for supported calculations, and supplies retrieved subject notes as context rather than returning stored answers. No SFT/QLoRA dataset is part of the active workflow. Do not add unsolicited examples to responses. Historical datasets and training scripts remain in the repository but are not used by the active app.
+
+**Working branch:** `feature/dynamic-reasoning-no-canned-answers`  
 **Deployment target:** Vercel Preview only; production remains untouched.
+
+**Scope note:** This refactor changes the active chat route. The separate curriculum/lesson screens still contain curated lesson material and are not yet fully converted to model-generated lessons.
 
 ## Product goal
 
