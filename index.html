@@ -4659,6 +4659,10 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
  window.runMathMentorDiagnosticsV1=function(){
   const engine=window.mmDeepMathLocalEngineV6||{};
   const tests=[
+   ["Dynamic response composition enabled",()=>window.MathMentorLocalAI?.capabilities?.dynamicResponseComposition===true],
+   ["Canned-response shortcuts disabled",()=>window.MathMentorLocalAI?.capabilities?.prewrittenAnswerShortcuts===false],
+   ["Reference retrieval is context-only",()=>window.MathMentorLocalAI?.capabilities?.retrievalAsContext===true],
+   ["Local calculation tool is exposed",()=>typeof window.MathMentorLocalAI?.solveMathTool==="function"],
    ["Linear equation solving",()=>/x\s*=\s*5/.test(String(window.explain("solve 3x + 5 = 20")))],
    ["Percentage calculation",()=>/90/.test(String(window.explain("25% of 360")))],
    ["Quadratic equation solving",()=>{const a=String(window.explain("solve x^2 - 5x + 6 = 0"));return /\b2\b/.test(a)&&/\b3\b/.test(a)}],
