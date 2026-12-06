@@ -1,36 +1,32 @@
-# MathMentor QLoRA on Kaggle
+# MathMentor on Kaggle — inference only
 
-## Open the prepared notebook
+> **The old QLoRA/SFT workflow is retired for the current MathMentor direction. Do not run `run_lora_kaggle.ipynb`, `run_sft_data_pipeline.py`, or `run_lora_batches.py` for the active app.**
 
-1. Open [MathMentor Kaggle notebook](run_lora_kaggle.ipynb) from this branch, or download/import the notebook into [Kaggle Notebooks](https://www.kaggle.com/code).
-2. In Notebook Settings, choose **Accelerator = GPU** and enable **Internet**.
-3. Run the notebook cells in order. The notebook checks CUDA before training, clones this branch, installs the training dependencies, prepares the repository SFT data, prints a dry-run batch plan, and then runs/resumes the QLoRA batches.
-4. Optional: attach a **private Kaggle Dataset** containing both original user-uploaded sources (`mathmentor_verified_unique_sft.jsonl.gz` and `all_purpose_natural_training_data(1).jsonl`), or the archive `mathmentor_two_uploaded_sources.zip`. The repository already contains the main SFT corpus, so these extra files are not required.
+MathMentor is moving away from training on prewritten user/assistant answer pairs. The current architecture uses an already-pretrained instruction model to generate each response, with deterministic calculation tools for supported mathematics and physics tasks. Retrieved subject material may support an answer as reference context; it is not returned as a stored answer.
 
-Free GPU availability, quotas, session duration, and accelerator type are controlled by Kaggle and are not guaranteed. The notebook uses the project's conservative baseline: Qwen/Qwen3-0.6B, 4-bit QLoRA, one epoch, 512-token context, and sequential 500-example batches.
+## Use the inference notebook
 
-## Outputs and recovery
+Open [`mathmentor_reasoning_kaggle.ipynb`](mathmentor_reasoning_kaggle.ipynb) in Kaggle.
 
-- Combined splits: `/kaggle/working/MathMentor/combined_sft/`
-- Batch adapters and progress: `/kaggle/working/MathMentor/checkpoints/qwen3-0.6b-qlora/`
-- Evaluation report: `/kaggle/working/MathMentor/evaluation/heldout_test_metrics.json`
+1. Select a GPU accelerator and enable Internet.
+2. Run the setup and model-loading cells.
+3. Enter your own question in the final cell. The notebook performs inference only.
+4. No Kaggle Dataset, Q&A JSONL, API token, or training data is required.
 
-The batch runner writes `training_progress.json` after each batch and carries adapter weights forward. If a session stops, preserve the notebook outputs with **Save Version** before leaving. After restoring the saved output folder in a later session, rerun setup and data preparation, then rerun the training cell; it reads the next batch from the progress file. The dataset fingerprints and training settings are checked before resuming. Optimizer state restarts between batches, so this is adapter-weight continuation rather than a full optimizer-state checkpoint.
+The notebook uses the same small instruction-model family as the browser runtime for a GPU-assisted inference check. It does not train weights and it does not deploy or replace the browser model.
 
-Kaggle working storage is temporary until outputs are saved as a notebook version or copied to a persistent private Kaggle Dataset. Do not assume an unsaved runtime folder will survive a reset.
+## Active app architecture
 
-## Optional persistent private-dataset backups
+- **Language generation:** the local instruction model composes a new response for the current conversation.
+- **Math and physics:** deterministic solvers calculate supported tasks; their results are supplied to the language model as tool evidence.
+- **Subject references:** retrieved notes are injected as supporting context. The chat path does not return stored worked examples or lesson text as the final answer.
+- **Conversation:** recent turns are included for context.
+- **Honesty:** when the model cannot load, the app reports the failure rather than disguising a stored response as generated output.
 
-For longer runs, the repository also includes `training/backup_kaggle_adapter.py` and `training/restore_kaggle_adapter.py`. They can publish each completed adapter to a private Kaggle Dataset and restore it after a runtime reset. This requires you to create the private backup Dataset and configure Kaggle API credentials securely in Kaggle (for example, via Kaggle Secrets). Never paste credentials into notebook cells, commit them, or print them. See the helper scripts' --help output for details.
+## Legacy training files
 
-## Important limitations
+The repository retains the old SFT/QLoRA scripts and datasets for audit/history, but they are not part of the active workflow. Do not upload the old duplicate general dataset or the optional SFT dataset to continue this new path. Existing Kaggle uploads can remain attached; the new notebook does not read them.
 
-- The notebook does not sign in to Kaggle, enable your GPU, create private datasets, or manage your Kaggle account. Those steps require your own Kaggle account.
-- The pipeline removes exact duplicate conversations; this does not guarantee semantic uniqueness or factual accuracy.
-- Training creates a Qwen3-0.6B LoRA adapter; it does not train the custom 1B architecture from scratch and does not replace or deploy the live MathMentor model.
-- The current browser runtime uses SmolLM2-135M. Export/merge, conversion to a browser-compatible ONNX model, Android/browser performance testing, and application integration remain separate tasks.
-- Held-out token loss/perplexity and smoke tests do not prove maths accuracy, subject mastery, factuality, or safety. Review outputs before deployment.
+## Limitations
 
-## Local GPU training
-
-See [README_LORA.md](README_LORA.md) for the equivalent local commands and the full QLoRA pipeline description.
+The current browser model is small and runs locally, so its open-domain knowledge and reasoning are limited. The calculation tools only handle the problem types implemented in the app. A retrieval match is not proof that a retrieved statement is correct. The Kaggle notebook checks inference, not mathematical accuracy, and does not build an Android APK or deploy a new model.
