@@ -290,7 +290,7 @@ test("math tools calculate on demand and do not answer unrelated chat", () => {
     calls += 1;
     return question.includes("3x + 5") ? "Subtract five, then divide by three. x = 5." : null;
   };
-  assert.match(api.solveMathTool("solve 3x + 5 = 20"), /x\\s*=\\s*5/);
+  assert.match(api.solveMathTool("solve 3x + 5 = 20"), /x\s*=\s*5/);
   assert.equal(api.solveMathTool("hello"), null);
   assert.equal(calls, 1);
 });
@@ -328,7 +328,7 @@ test("calculation and reference context are passed to the language model for fre
   assert.match(source, /Deterministic calculation evidence from a local tool follows/);
   assert.match(source, /Retrieved reference context/);
   assert.match(source, /Generate every response for the current request/);
-  assert.match(source, /await pipe\\(\\[system, \.\.\.safeMessages\\]/);
+  assert.match(source, /await pipe\(\[system, \.\.\.safeMessages\]/);
 });
 
 test("subject catalog returns the complete structured hierarchy", async () => {
@@ -593,7 +593,7 @@ test("a paraphrased topic retrieves supporting context without returning a prepa
 test("the chat UI has no deterministic greeting or fixed lesson fallback", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.doesNotMatch(html, /Handle simple greetings deterministically/);
-  assert.doesNotMatch(html, /window\\.explainWithBuiltInTutor\\(question,previous\\)/);
-  assert.match(html, /solveTool\\(question\\)/);
+  assert.doesNotMatch(html, /window\.explainWithBuiltInTutor\(question,previous\)/);
+  assert.match(html, /solveTool\(question\)/);
   assert.match(html, /no stored lesson was substituted/);
 });
