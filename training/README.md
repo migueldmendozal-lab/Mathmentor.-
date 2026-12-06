@@ -1,5 +1,8 @@
 # MathMentor GPT — approximately 1B parameters
 
+> **CURRENT STATUS:** The pretraining, seed-SFT, and QLoRA instructions in this file describe historical experiments. They are not the active MathMentor workflow. The active app generates responses from a pretrained instruction model, uses deterministic math/physics tools, and supplies retrieved knowledge as context. Do not run the historical SFT/QLoRA steps for the active app. See [README_KAGGLE.md](README_KAGGLE.md) for inference-only Kaggle use.
+
+
 This folder is a separate research/training project. It does not change the live, single-file MathMentor website, and it does not include a pretrained checkpoint.
 
 ## Model specification
