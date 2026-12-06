@@ -669,6 +669,7 @@ window.MathMentorLocalAI = {
   load,
   generate,
   solveMathTool: collectMathToolEvidence,
+  getReferenceContext: retrieveKnowledgeContext,
   isReady: () => !!generator,
   isLoading: () => loading,
   model: MODEL_ID,
