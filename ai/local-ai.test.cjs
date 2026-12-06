@@ -231,86 +231,22 @@ test("intent detector handles punctuation and repeated whitespace", async () => 
   assert.equal(practice.id, "practice");
 });
 
-test("ordinary greetings are answered without loading the generative model", async () => {
-  const { api, calls } = createHarness();
-  const answer = await api.generate([{ role: "user", content: "hello" }]);
-  assert.match(answer, /MathMentor/i);
-  assert.match(answer, /help/i);
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
-});
-
-test("everyday small talk works without loading the local language model", async () => {
-  const { api, calls } = createHarness();
-  const cases = [
-    ["wyd", /here in this chat/i],
-    ["wyd rn", /here in this chat/i],
-    ["what are you doing rn?", /here in this chat/i],
-    ["how are you doing?", /don't experience days|ready to chat/i],
-    ["I'm good", /glad to hear it/i],
-    ["not much", /fair enough/i],
-    ["idk", /that's okay/i],
-    ["wbu", /don't have personal experiences/i],
-    ["nice to meet you", /nice to meet you too/i],
-    ["what's up bro", /what's on your mind/i],
-    ["how was your day?", /don't experience days|don't experience days like a person/i],
-    ["can we talk", /what's on your mind/i],
-    ["are you there?", /i'm here|i am here/i],
-    ["im bored", /word game|interesting fact|casual chat/i],
-    ["lol", /haha|what happened/i],
-    ["bruh", /what's going on/i],
-    ["alr", /what should we tackle next/i],
-    ["good night", /good night/i],
-    ["I'm confused", /which part is confusing/i],
-    ["I had a bad day", /rough day/i],
-    ["I'm stressed", /one small step/i],
-    ["I'm happy", /great to hear/i],
-    ["sorry", /no worries/i]
-  ];
-
-  for (const [message, expected] of cases) {
-    const answer = await api.generate([{ role: "user", content: message }]);
-    assert.match(answer, expected, "Unexpected response for: " + message);
-  }
-
-  assert.equal(calls.length, 0, "Small talk should not fetch the taxonomy, intent data, or model.");
-  assert.equal(api.isReady(), false, "Small talk should not download the language model.");
-  assert.equal(api.capabilities.everydayConversation, true);
-});
-
-test("broad human conversation intents receive fast replies before model loading", async () => {
+test("casual messages use the generated model rather than canned reply shortcuts", () => {
   const { api } = createHarness();
-  const cases = [
-    ["May u help me?", /of course/i],
-    ["Can you help me?", /of course/i],
-    ["I need help", /what do you need help with/i],
-    ["Can I ask you something?", /ask away/i],
-    ["Guess what", /what happened/i],
-    ["I'm back", /welcome back/i],
-    ["brb", /no rush/i],
-    ["I don't get it", /explain differently/i],
-    ["Surprise me", /octopuses/i],
-    ["I'm nervous", /what's making you feel that way/i],
-    ["I did it!", /celebrating/i],
-    ["just kidding", /got it/i],
-    ["any advice?", /what's the situation/i],
-    ["good morning", /hope today goes well/i],
-    ["I'm tired", /breather/i]
-  ];
-  for (const [message, expected] of cases) {
-    const answer = await api.generate([{ role: "user", content: message }]);
-    assert.match(answer, expected, "Unexpected response for: " + message);
-  }
-  assert.equal(api.isReady(), false, "Common conversation intents should not require model loading.");
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.equal(api.capabilities.dynamicResponseComposition, true);
+  assert.equal(api.capabilities.prewrittenAnswerShortcuts, false);
+  assert.equal(api.capabilities.supervisedQAndATrainingRequired, false);
+  assert.doesNotMatch(source, /function answerCommonQuestion/);
+  assert.doesNotMatch(source, /function answerEverydayConversation/);
+  assert.doesNotMatch(source, /function answerContextualConversation/);
 });
 
-test("a greeting followed by a social question receives one natural reply", async () => {
-  const { api, calls } = createHarness();
-  const answer = await api.generate([
-    { role: "user", content: "Hey, how are you?" }
-  ]);
-  assert.match(answer, /here and ready to chat/i);
-  assert.equal(calls.length, 0);
+test("explanation intent does not request unsolicited examples", async () => {
+  const { api } = createHarness();
+  const intent = await api.detectIntent("Explain how gravity works");
+  assert.equal(intent.id, "explain");
+  assert.match(intent.guidance, /Do not add examples unless explicitly requested/i);
 });
 
 test("everyday writing and social prompts do not trigger academic retrieval", async () => {
@@ -347,17 +283,20 @@ test("unrelated creative-writing prompts are not forced into an academic subject
   }
 });
 
-test("built-in maths solver answers before generative model loading", async () => {
-  const { api, window, calls } = createHarness();
-  window.explain = (question) => question.includes("3x + 5") ? "Subtract five, then divide by three. x = 5." : null;
-  const answer = await api.generate([{ role: "user", content: "solve 3x + 5 = 20" }]);
-  assert.match(answer, /x\s*=\s*5/);
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
+test("math tools calculate on demand and do not answer unrelated chat", () => {
+  const { api, window } = createHarness();
+  let calls = 0;
+  window.explain = (question) => {
+    calls += 1;
+    return question.includes("3x + 5") ? "Subtract five, then divide by three. x = 5." : null;
+  };
+  assert.match(api.solveMathTool("solve 3x + 5 = 20"), /x\\s*=\\s*5/);
+  assert.equal(api.solveMathTool("hello"), null);
+  assert.equal(calls, 1);
 });
 
-test("curated knowledge is used when the subject engine recognizes a topic", async () => {
-  const { api, window, calls } = createHarness();
+test("retrieved subject notes are supporting context, never a stored final answer", async () => {
+  const { api, window } = createHarness();
   window.mmDeepMathLocalEngineV6 = {
     resolveSubject: () => ({ subject: "Physics" }),
     getKnowledge: () => ({
@@ -365,33 +304,31 @@ test("curated knowledge is used when the subject engine recognizes a topic", asy
       core: "Entanglement is a property of a joint quantum state.",
       method: "Describe the joint state and measurement correlations.",
       misconception: "It does not permit faster-than-light messaging.",
-      example: "Two measured systems can show correlated outcomes."
+      example: "THIS STORED EXAMPLE MUST NOT ENTER CHAT CONTEXT."
     })
   };
-  const answer = await api.generate([{ role: "user", content: "Explain quantum entanglement" }]);
-  assert.match(answer, /Quantum entanglement/);
-  assert.match(answer, /joint quantum state/);
-  assert.match(answer, /Worked example/);
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
+  const context = await api.getReferenceContext("Explain quantum entanglement");
+  assert.match(context, /Quantum entanglement/);
+  assert.match(context, /joint quantum state/);
+  assert.match(context, /supporting material only/);
+  assert.doesNotMatch(context, /THIS STORED EXAMPLE MUST NOT ENTER CHAT CONTEXT/);
+  assert.doesNotMatch(context, /Worked example/);
 });
 
-test("follow-up explanations preserve the built-in tutor path", async () => {
-  const { api, window, calls } = createHarness();
-  let receivedHistory = null;
-  window.explainWithBuiltInTutor = (question, history) => {
-    receivedHistory = history;
-    return "Because the two steps are connected by the same conservation rule, the result follows.";
-  };
-  const history = [
-    { role: "user", content: "Explain conservation of energy" },
-    { role: "assistant", content: "Energy is conserved in an isolated system." }
-  ];
-  const answer = await api.generate([...history, { role: "user", content: "why?" }]);
-  assert.match(answer, /conservation rule/);
-  assert.deepEqual(receivedHistory, history.concat([{ role: "user", content: "why?" }]));
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
+test("follow-up messages do not use the legacy built-in tutor answer path", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.doesNotMatch(source, /answerContextualConversation/);
+  assert.doesNotMatch(source, /answerFromKnowledge/);
+  assert.doesNotMatch(source, /explainWithBuiltInTutor/);
+  assert.match(source, /Support natural multi-turn dialogue/);
+});
+
+test("calculation and reference context are passed to the language model for fresh composition", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /Deterministic calculation evidence from a local tool follows/);
+  assert.match(source, /Retrieved reference context/);
+  assert.match(source, /Generate every response for the current request/);
+  assert.match(source, /await pipe\\(\\[system, \.\.\.safeMessages\\]/);
 });
 
 test("subject catalog returns the complete structured hierarchy", async () => {
@@ -625,14 +562,14 @@ test("natural-language paraphrases can match a subject topic", async () => {
   assert.equal(result.matchType, "synonym");
 });
 
-test("a paraphrased topic can retrieve its canonical curated lesson locally", async () => {
+test("a paraphrased topic retrieves supporting context without returning a prepared answer", async () => {
   const requested = [];
   const curatedEntry = {
     title: "Cell division",
     core: "Cell division produces new cells from an existing cell.",
     method: "Describe the stages of the cell cycle and the division process.",
     misconception: "Mitosis and meiosis are not the same process.",
-    example: "Mitosis produces two daughter cells."
+    example: "THIS EXAMPLE IS NOT FOR THE CHAT MODEL."
   };
   const { api, window } = createHarness({
     mmDeepMathLocalEngineV6: {
@@ -645,53 +582,18 @@ test("a paraphrased topic can retrieve its canonical curated lesson locally", as
     }
   });
 
-  const answer = await api.generate([
-    { role: "user", content: "How do cells split into two?" }
-  ]);
-
-  assert.match(answer, /Cell division/);
-  assert.match(answer, /Cell division produces new cells/);
-  assert.ok(answer.includes("Local knowledge match: Biology / Cell division"));
+  const context = await api.getReferenceContext("How do cells split into two?");
+  assert.match(context, /Cell division/);
+  assert.match(context, /Cell division produces new cells/);
+  assert.doesNotMatch(context, /THIS EXAMPLE IS NOT FOR THE CHAT MODEL/);
   assert.ok(requested.includes("Biology:Cell division"));
-  assert.equal(api.isReady(), false);
   assert.ok(window.mmDeepMathLocalEngineV6);
 });
 
-
-
-test("contextual short replies are understood as real follow-ups", async () => {
-  const { api, calls } = createHarness();
-  const answer = await api.generate([
-    { role: "user", content: "Can you help me?" },
-    { role: "assistant", content: "Of course! What do you need help with? You can ask me anything, or tell me what's going on." },
-    { role: "user", content: "On math" }
-  ]);
-  assert.match(answer, /Math it is/i);
-  assert.match(answer, /Send the exact problem/i);
-  assert.match(answer, /show the steps/i);
-  assert.equal(calls.length, 0, "A contextual short reply should not need a model download.");
-});
-
-test("topic fragments work even when they arrive without a long sentence", async () => {
-  const { api } = createHarness();
-  const cases = [
-    ["math", /Math it is/i],
-    ["for science", /Science it is/i],
-    ["on coding", /Coding, then/i],
-    ["writing", /Writing it is/i],
-    ["history", /History, got it/i]
-  ];
-  for (const [message, expected] of cases) {
-    assert.match(await api.generate([{ role: "user", content: message }]), expected, message);
-  }
-});
-
-test("MathMentor resolves a user's selection from its previous suggestions", async () => {
-  const { api } = createHarness();
-  const answer = await api.generate([
-    { role: "assistant", content: "Want a quick word game, a random interesting fact, or just a casual chat?" },
-    { role: "user", content: "the first one" }
-  ]);
-  assert.match(answer, /word chain/i);
-  assert.match(answer, /planet/i);
+test("the chat UI has no deterministic greeting or fixed lesson fallback", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.doesNotMatch(html, /Handle simple greetings deterministically/);
+  assert.doesNotMatch(html, /window\\.explainWithBuiltInTutor\\(question,previous\\)/);
+  assert.match(html, /solveTool\\(question\\)/);
+  assert.match(html, /no stored lesson was substituted/);
 });
