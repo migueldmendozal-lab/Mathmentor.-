@@ -1,5 +1,6 @@
-/* MathMentor on-device answer engine.
- * The curated teaching libraries are checked before the small generative model.
+/* MathMentor on-device generation and tool orchestration.
+ * The language model composes each reply. Local reference material is context,
+ * while deterministic math tools provide calculations rather than stored answers.
  * Generation stays in this browser; no prompts are sent to an AI provider.
  */
 const DEFAULT_MODEL_CONFIG = Object.freeze({
@@ -45,275 +46,6 @@ function isUsableBuiltInAnswer(value) {
   return !/(I want to make sure I explain the right idea|couldn.t confidently match|could not confidently match|please include the exact math topic|ask me a math or physics question|please name the exact concept|paste the exercise|course catalog|does not yet contain a fully detailed reference lesson|try writing the exact equation|name the topic)/i.test(answer);
 }
 
-function answerCommonQuestion(question) {
-  const q = cleanQuestion(question).toLowerCase().replace(/[.!?]+$/, "");
-  if (!q) return null;
-
-  const exact = [
-    [/^(hi|hello|hey|hiya|howdy)( there)?$/, "Hey! I'm MathMentor. What would you like to explore today? I can explain topics, solve problems, help with coding and writing, or just chat."],
-    [/^(good morning|good afternoon|good evening)$/, "Hello! I hope your day is going well. What can I help you with?"],
-    [/^(what's up|whats up|sup)$/, "I'm here and ready to help. What's on your mind?"],
-    [/^(how are you|how're you|hows it going)$/, "I'm ready to help and have a conversation. How can I make your day easier?"],
-    [/^(who are you|what are you|what is your name|what's your name|whats your name)$/, "I'm MathMentor, a local-first AI learning and general-purpose assistant. I can answer questions, explain concepts, work through problems, and help with writing and coding."],
-    [/^(what can you do|what can you help me with|how can you help me)$/, "I can help with school and university subjects, general knowledge, explanations, maths, science, coding, writing, translation, summaries, brainstorming, and study support. I can make mistakes, especially on specialized questions, so important answers should be checked."],
-    [/^(may|can|could|will) (u|you) help me( please)?$/, "Of course! What do you need help with? You can ask me anything, or tell me what's going on."],
-    [/^(help me|i need help|i need some help)( please)?$/, "Of course. What do you need help with? Tell me a little about it and we'll work through it together."],
-    [/^(are you human|are you a real person|are you alive)$/, "I'm an AI assistant, not a person. My language model runs in your browser on this device."],
-    [/^(are you sentient|do you have feelings|do you have emotions)$/, "I don't have consciousness or feelings. I generate text responses based on the message and the information available to me."],
-    [/^(thank you|thanks|thx|ty|thanks a lot)$/, "You're welcome! What would you like to work on next?"],
-    [/^(bye|goodbye|see you|see ya|talk later)$/, "See you! Come back whenever you have another question."],
-    [/^(tell me a joke|make me laugh|joke please)$/, "Why did the math book look worried? It had too many problems. 😄"],
-    [/^(are you free|does this cost money|is this free)$/, "This version is designed to use a local model in your browser without a paid AI API. The first model download needs internet data, and the browser needs enough storage and memory."],
-    [/^(can you answer advanced questions|can you answer expert questions|can you answer university questions)$/, "I can use MathMentor's subject libraries and local model to help with advanced and university-level topics. My coverage and accuracy are not unlimited, though. For frontier research or highly specialized problems, I'll try to explain what I can and identify uncertainty instead of pretending to know."],
-    [/^(do you use the internet|are you browsing|can you browse the web)$/, "This local chat engine does not currently browse the web. Its generated answers run on this device, using the built-in knowledge available in MathMentor."],
-    [/^(what is your model|which model are you using)$/, "The current local language model is " + MODEL_CONFIG.label + " in the browser's configured ONNX format. MathMentor also has separate curated knowledge and specialist solving tools."]
-  ];
-
-  for (const [pattern, answer] of exact) {
-    if (pattern.test(q)) return answer;
-  }
-  return null;
-}
-
-function answerEverydayConversation(question) {
-  const q = cleanQuestion(question)
-    .toLowerCase()
-    .replace(/\brn\b/g, "right now")
-    .replace(/[’]/g, "'")
-    .replace(/^[\s"'`]+|[\s"'`]+$/g, "")
-    .replace(/[.!?,;:]+$/g, "")
-    .replace(/\s+/g, " ");
-  if (!q) return null;
-
-  // Handle mixed greetings naturally, not only one-word greetings.
-  if (/^(hi|hello|hey|hiya|howdy)( there)?[,\s]+(how are you|how're you|hows it going|what's up|whats up|wyd|what are you doing)\b/.test(q)) {
-    return "Hey! I'm here and ready to chat. How are you doing?";
-  }
-
-  if (/^(wyd( right now)?|what are you doing( right now)?|what're you doing( right now)?|what are you up to( right now)?|what're you up to( right now)?)$/.test(q)) {
-    return "I'm here in this chat, ready to talk or help with something. What are you up to?";
-  }
-  if (/^(wya|where are you|where are you at)$/.test(q)) {
-    return "I'm here in this chat rather than in a physical place. What's up?";
-  }
-  if (/^(yo|sup|wassup|what'?s up|whats up)( (bro|dude|man|there|mathmentor))*$/.test(q)) {
-    return "Hey! I'm here. What's on your mind?";
-  }
-  if (/^(how('?s| is) your day( going)?|how was your day|how have you been|how are things|how are you doing|how're you doing)$/.test(q)) {
-    return "I don't experience days like a person does, but I'm here and ready to chat. How has your day been?";
-  }
-  if (/^(can we talk|talk to me|i need someone to talk to|are you free to chat)$/.test(q)) {
-    return "Of course. What's on your mind?";
-  }
-  if (/^(are you there|you there)$/.test(q)) {
-    return "Yep, I'm here. What's up?";
-  }
-  if (/^(i'?m bored|im bored|bored rn|i have nothing to do)$/.test(q)) {
-    return "We can fix that. Want a quick word game, a random interesting fact, or just a casual chat?";
-  }
-  if (/^(lol+|lmao+|haha+|hehe+|😂+|😭+)$/.test(q)) {
-    return "Haha 😄 What happened?";
-  }
-  if (/^(bruh|bro|dude|nah bro|no way)$/.test(q)) {
-    return "What's going on? 😄";
-  }
-  if (/^(ok|okay|alright|alr|got it|cool|nice|sure|yep|yeah|yup|sounds good)$/.test(q)) {
-    return "Sounds good. What should we tackle next?";
-  }
-  if (/^(nah|nope|not really)$/.test(q)) {
-    return "No worries. What would you rather do?";
-  }
-  if (/^(good night|night|gn)$/.test(q)) {
-    return "Good night! Hope you get some good rest.";
-  }
-  if (/^(i'?m confused|im confused|i am confused|this is confusing)$/.test(q)) {
-    return "That's okay. Tell me which part is confusing, and I'll explain it in a different way.";
-  }
-  if (/^(i'?m bored|im bored)$/.test(q)) {
-    return "Want to play a quick word game, hear a random fact, or just chat?";
-  }
-  if (/^(i had a bad day|today was rough|my day was awful)$/.test(q)) {
-    return "I'm sorry it was a rough day. Want to talk about what happened, or would a distraction be better?";
-  }
-  if (/^(i'?m sad|im sad|i feel sad|i feel down)$/.test(q)) {
-    return "I'm sorry you're feeling down. Do you want to tell me what's been going on?";
-  }
-  if (/^(i'?m stressed|im stressed|i feel stressed|i'm overwhelmed|im overwhelmed)$/.test(q)) {
-    return "That sounds like a lot to deal with. We can sort through what's on your mind one small step at a time.";
-  }
-  if (/^(i'?m happy|im happy|i feel great|today was great)$/.test(q)) {
-    return "That's great to hear! What made your day so good?";
-  }
-  if (/^(i'?m excited|im excited|i can't wait|im looking forward to it)$/.test(q)) {
-    return "That's exciting! What are you looking forward to?";
-  }
-  if (/^(sorry|my bad|oops|i apologize)$/.test(q)) {
-    return "No worries. You're okay—what would you like to do next?";
-  }
-  if (/^(you're welcome|ur welcome|anytime)$/.test(q)) {
-    return "Anytime! What else is on your mind?";
-  }
-  if (/^(that's crazy|thats crazy|that's wild|thats wild|for real\??|fr\??)$/.test(q)) {
-    return "Right? What part stands out to you?";
-  }
-  if (/^(i'?m good|im good|i am good|i'?m fine|im fine|doing good|good thanks|im okay|i'?m okay)$/.test(q)) {
-    return "Glad to hear it! What's on your mind today?";
-  }
-  if (/^(not much|nothing much|nm)$/.test(q)) {
-    return "Fair enough. Want to chat about something, or just take it easy for a bit?";
-  }
-  if (/^(idk|i don't know|i dont know|not sure)$/.test(q)) {
-    return "That's okay. We can figure it out together, or I can suggest something random to talk about.";
-  }
-  if (/^(you\?|and you\?|wbu|what about you\?)$/.test(q)) {
-    return "I don't have personal experiences, but I'm here and ready to chat. What's happening with you?";
-  }
-  if (/^(nice to meet you|pleased to meet you)$/.test(q)) {
-    return "Nice to meet you too! What would you like to chat about?";
-  }
-  if (/^(are you bored|do you get bored)$/.test(q)) {
-    return "I don't get bored, but I can come up with something fun for us to do.";
-  }
-
-  // Broad conversational intents: recognize the purpose, not only one exact sentence.
-  if (/^(may|can|could|will) (u|you) help me( please)?$|^(help me|i need help|i need some help)( please)?$/.test(q)) {
-    return "Of course! What do you need help with? You can ask me anything, or tell me what's going on.";
-  }
-  if (/^(what do you think|your opinion|be honest|honestly what do you think)( about it)?$/.test(q)) {
-    return "I can give you an honest, reasoned take. What would you like my opinion on?";
-  }
-  if (/^(guess what|you'll never guess|u will never guess)$/.test(q)) {
-    return "What happened? Tell me!";
-  }
-  if (/^(i have a question|can i ask you something|may i ask something)$/.test(q)) {
-    return "Of course. Ask away!";
-  }
-  if (/^(i'm back|im back|back again|i am back)$/.test(q)) {
-    return "Welcome back! What would you like to pick up?";
-  }
-  if (/^(wait|hold on|one sec|one moment|brb)$/.test(q)) {
-    return "No rush. I'll be here when you're ready to continue.";
-  }
-  if (/^(i don't understand|i dont understand|i don't get it|i dont get it|what does that mean)$/.test(q)) {
-    return "No problem. Which part should I explain differently? I can use simpler words or an example.";
-  }
-  if (/^(explain it simply|in simple words|make it simpler|explain like i'm new)$/.test(q)) {
-    return "Sure. I'll keep it simple and build it up step by step.";
-  }
-  if (/^(tell me something|surprise me|random fact|give me a fun fact)$/.test(q)) {
-    return "Here's one: octopuses have three hearts. Want another fact, or a different kind of surprise?";
-  }
-  if (/^(i'm lonely|im lonely|i feel alone|i feel left out)$/.test(q)) {
-    return "That can feel difficult. If you want, you can tell me what's been happening. It may also help to reach out to someone you trust.";
-  }
-  if (/^(i'm nervous|im nervous|i'm worried|im worried|i'm anxious|im anxious)$/.test(q)) {
-    return "That sounds uncomfortable. Want to tell me what's making you feel that way? We can think through the next step together.";
-  }
-  if (/^(i'm proud of myself|im proud of myself|i did it|i finally did it)$/.test(q)) {
-    return "That's worth celebrating! What did you accomplish?";
-  }
-  if (/^(i failed|i messed up|i made a mistake|i got it wrong)$/.test(q)) {
-    return "Mistakes happen, and they don't define you. Want to look at what happened and figure out what to try next?";
-  }
-  if (/^(i'm kidding|im kidding|just kidding|jk|i was joking)$/.test(q)) {
-    return "Got it 😄 What did you actually mean?";
-  }
-  if (/^(that's funny|thats funny|so funny|lmao fr|😭 fr)$/.test(q)) {
-    return "😄 What part got you?";
-  }
-  if (/^(i agree|true|exactly|facts|real|frfr)$/.test(q)) {
-    return "Right. Want to add anything to that, or move on to another topic?";
-  }
-  if (/^(i disagree|not true|that's wrong|thats wrong)$/.test(q)) {
-    return "Fair point. Tell me which part you disagree with, and I'll reconsider it.";
-  }
-  if (/^(what should i do|what do i do|any advice|give me advice)$/.test(q)) {
-    return "I can help you think through your options. What's the situation?";
-  }
-  if (/^(recommend something|any recommendations|what do you recommend)$/.test(q)) {
-    return "Sure. What kind of thing are you looking for?";
-  }
-  if (/^(i'm hungry|im hungry|what should i eat)$/.test(q)) {
-    return "Want something quick, something filling, or an easy snack? Tell me what food you have available.";
-  }
-  if (/^(i'm tired|im tired|so sleepy|i need a break)$/.test(q)) {
-    return "Sounds like you could use a breather. If you can, take a short rest and come back when you're ready.";
-  }
-  if (/^(good morning|morning|gm)$/.test(q)) {
-    return "Good morning! Hope today goes well. What's on your plan?";
-  }
-  if (/^(good afternoon|afternoon)$/.test(q)) {
-    return "Good afternoon! How's your day going?";
-  }
-  if (/^(good evening|evening)$/.test(q)) {
-    return "Good evening! What are you up to?";
-  }
-  return null;
-}
-
-
-/* MathMentor's context-aware conversation bridge. */
-function answerContextualConversation(question, history) {
-  const q = cleanQuestion(question).toLowerCase()
-    .replace(/[’]/g, "'").replace(/[.!?,;:]+$/g, "").replace(/\s+/g, " ");
-  const prior = (Array.isArray(history) ? history : []).slice(0, -1);
-  const previousAssistant = [...prior].reverse()
-    .find(item => item && item.role === "assistant" && typeof item.content === "string");
-  const assistantText = previousAssistant ? previousAssistant.content : "";
-  const assistantAskedForHelp = /what do you need help with|what can i help you with|what would you like to (?:explore|work on|learn|talk about)|what are we working on|which subject|what's on your mind/i.test(assistantText);
-
-  const subjectMatch = q.match(/^(?:(?:on|about|for|with|it's|its|i need help with|i want help with)\s+)?(math|maths|mathematics|science|physics|chemistry|biology|english|history|geography|coding|programming|computer science|writing|school|homework)(?:\s+(?:homework|class|schoolwork|assignment))?$/i);
-  if (subjectMatch) {
-    const raw = subjectMatch[1].toLowerCase();
-    const topic = /^(math|maths|mathematics)$/.test(raw) ? "math"
-      : /^(coding|programming|computer science)$/.test(raw) ? "coding"
-      : /^(school|homework)$/.test(raw) ? "schoolwork" : raw;
-    const replies = {
-      math: "Math it is. Send the exact problem, or name the topic—fractions, algebra, geometry, calculus, anything you're studying. I'll break it down, show the steps, and check the result with you.",
-      science: "Science it is. Tell me the topic or paste the question. I'll connect the big idea to a clear example, then work through the details with you.",
-      physics: "Physics, got it. Send the question or name the concept. We'll identify the principle, choose the right model, and work through the reasoning.",
-      chemistry: "Chemistry, got it. Send the question or topic. I can help connect the symbols, reactions, and underlying ideas instead of just giving you a result.",
-      biology: "Biology, got it. Tell me the topic or paste the question. We'll connect the process to what's happening in the living system.",
-      english: "English, got it. Is it grammar, reading, literature, or writing? Send the task and I'll help you work through it.",
-      history: "History, got it. Name the event or paste the question. I'll help put the people, causes, and consequences into a clear timeline.",
-      geography: "Geography, got it. What's the place or topic? We can connect the location, environment, and human factors.",
-      coding: "Coding, then. Paste the code or describe what you're trying to build, plus any error you're seeing. We'll trace what's happening and fix it step by step.",
-      writing: "Writing it is. Tell me what you're making and who it's for—or paste a draft. I'll help shape it while keeping it sounding like you.",
-      schoolwork: "Schoolwork—got it. Which subject and what's the actual task? Paste the prompt and we'll work out the best next step."
-    };
-    if (assistantAskedForHelp || q.length <= 36 || /^(on|about|for|with)\s/.test(q)) {
-      return replies[topic] || "Got it. Tell me the exact task or question, and we'll work out the next step.";
-    }
-  }
-
-  if (/^(?:the\s+)?(first|1st|second|2nd|third|3rd|last)\s+one$|^(?:option\s*)[123]$/i.test(q)) {
-    const offeredGame = /word game/i.test(assistantText);
-    const offeredFact = /interesting fact|random fact/i.test(assistantText);
-    const offeredChat = /casual chat|just chat/i.test(assistantText);
-    if (offeredGame || offeredFact || offeredChat) {
-      const selection = /^(?:the\s+)?(?:first|1st)\s+one$|^option\s*1$/i.test(q) ? 1
-        : /^(?:the\s+)?(?:second|2nd)\s+one$|^option\s*2$/i.test(q) ? 2 : 3;
-      if (selection === 1 && offeredGame) {
-        return "Let's play word chain. My word is “planet”. Your turn: say a word that starts with the last letter, T.";
-      }
-      if (selection === 2 && offeredFact) {
-        return "Here's a strange one: a day on Venus is longer than its year. Want the astronomy behind that, or another unexpected fact?";
-      }
-      if (selection === 3 && offeredChat) {
-        return "Let's just talk. What's one thing you've been thinking about lately—big, small, or completely random?";
-      }
-    }
-  }
-
-  if (/^(yes|yeah|yep|yup|sure|no|nope|nah)$/i.test(q) && /\?\s*$/.test(assistantText)) {
-    if (/^(yes|yeah|yep|yup|sure)$/i.test(q)) {
-      return "All right—let's go with that. What detail should we start with?";
-    }
-    return "No problem. We can take a different route. What would work better?";
-  }
-  return null;
-}
-
 function selectedSubject() {
   try {
     if (typeof window.selectedTutorSubject === "function") {
@@ -324,99 +56,97 @@ function selectedSubject() {
   return null;
 }
 
-async function answerFromKnowledge(question, history) {
+function collectMathToolEvidence(question) {
   const q = cleanQuestion(question);
-  const followUp = /^(why|how so|explain that|what do you mean|i don't get it|i dont get it|again|continue|more|more detail|simpler|make it easier|give an example|another example|show steps|step by step|quiz me|practice me|harder|next one|go deeper)[.!? ]*$/i.test(q);
+  const hasNumbers = /\\d/.test(q);
+  const hasMathAction = /\\b(solve|calculate|evaluate|compute|simplify|differentiate|integrate|factor|expand|find)\\b/i.test(q);
+  const hasExpression = /\\d\\s*[+\\-*/^=]\\s*(?:\\d|[a-z(])/i.test(q);
+  const hasPhysicsValues = hasNumbers && /\\b(mass|force|acceleration|velocity|speed|distance|displacement|momentum|energy|height|time)\\b/i.test(q);
+  if (!hasNumbers || !(hasMathAction || hasExpression || hasPhysicsValues)) return null;
 
-  if (followUp && typeof window.explainWithBuiltInTutor === "function") {
-    try {
-      const answer = window.explainWithBuiltInTutor(q, history);
-      if (isUsableBuiltInAnswer(answer)) return answer;
-    } catch (error) {}
+  const candidates = [];
+  try {
+    if (typeof window.solvePhysicsProblem === "function" && hasPhysicsValues) {
+      candidates.push(window.solvePhysicsProblem(q));
+    }
+  } catch (error) {}
+  try {
+    if (typeof window.explain === "function") candidates.push(window.explain(q));
+  } catch (error) {}
+
+  for (const candidate of candidates) {
+    const result = String(candidate || "").trim();
+    if (!isUsableBuiltInAnswer(result)) continue;
+    // Only pass through a result that looks like an actual computed output.
+    if (/\\b(answer|result|roots?)\\b|=|\\bdiscriminant\\b/i.test(result)) return result;
   }
+  return null;
+}
 
-  const mathIntent = /\b(solve|calculate|evaluate|compute|simplify|differentiate|derivative|integrate|integral|factor|expand|matrix|determinant|probability|statistics|equation|quadratic|linear system|acceleration|velocity|force|momentum|energy|circuit|ohm.s law)\b|(?:\d\s*[+\-*/^=]\s*\d)|(?:\d+(?:\.\d+)?\s*%\s*(?:of\b)?)/i.test(q);
-  if (mathIntent && typeof window.explain === "function") {
-    try {
-      const answer = window.explain(q);
-      if (isUsableBuiltInAnswer(answer)) return answer;
-    } catch (error) {}
-  }
-
+async function retrieveKnowledgeContext(question) {
+  const q = cleanQuestion(question);
   const engine = window.mmDeepMathLocalEngineV6;
-  if (engine && typeof engine.getKnowledge === "function") {
-    const preferred = selectedSubject();
-    let detected = null;
-    try {
-      if (typeof engine.resolveSubject === "function") detected = engine.resolveSubject(q);
-    } catch (error) {}
+  if (!engine || typeof engine.getKnowledge !== "function") return null;
 
-    const candidates = [];
+  const preferred = selectedSubject();
+  const candidates = [];
+  try {
     if (preferred) candidates.push(preferred);
+    const detected = typeof engine.resolveSubject === "function" ? engine.resolveSubject(q) : null;
     if (detected && detected.subject && !candidates.includes(detected.subject)) {
       candidates.push(detected.subject);
     }
+  } catch (error) {}
 
-    const formatEntry = (entry, subject, route) => {
-      let answer = entry.title + "\n\n" + entry.core;
-      if (entry.method) answer += "\n\nHow to apply it\n" + entry.method;
-      if (entry.misconception) answer += "\n\nCommon misunderstanding\n" + entry.misconception;
-      if (entry.example) answer += "\n\nWorked example\n" + entry.example;
-      if (route) {
-        answer += "\n\nLocal knowledge match: " + subject + " / " + route.topic +
-          " (" + route.matchType + " match for \"" + route.matchedTerm + "\").";
-      }
-      answer += "\n\nI can go deeper into the assumptions, derivation, applications, or limitations of this topic.";
-      return answer;
-    };
-
-    // Preserve the existing strongest path: an exact local pattern match for
-    // the user's wording or the explicitly selected subject.
-    for (const subject of candidates) {
-      try {
-        const entry = engine.getKnowledge(subject, q);
-        if (entry && entry.core) return formatEntry(entry, subject, null);
-      } catch (error) {}
+  const toContext = (entry, subject) => {
+    if (!entry || typeof entry.core !== "string" || !entry.core.trim()) return null;
+    const sections = [
+      "Subject: " + subject,
+      "Reference topic: " + String(entry.title || "Untitled").slice(0, 240),
+      "Core information: " + entry.core.slice(0, 2400)
+    ];
+    if (typeof entry.method === "string" && entry.method.trim()) {
+      sections.push("Relevant method or relationship: " + entry.method.slice(0, 1400));
     }
+    if (typeof entry.misconception === "string" && entry.misconception.trim()) {
+      sections.push("Potential misconception to avoid: " + entry.misconception.slice(0, 800));
+    }
+    return "Retrieved reference context (supporting material only; compose a new answer for the user's question):\\n" + sections.join("\\n");
+  };
 
-    // If exact curated patterns miss a paraphrase, use the Day 3 ranked
-    // taxonomy result to look up the canonical topic in the same local library.
+  for (const subject of candidates) {
     try {
-      const [taxonomy] = await Promise.all([loadSubjectTaxonomy()]);
-      const route = detectTaxonomyField(q, taxonomy, preferred);
-      if (route && route.topic && (!route.ambiguous || preferred)) {
-        const aliases = {
-          "Business and Management": ["Business and Economics", "Business and Management"],
-          "Economics": ["Business and Economics", "Economics"],
-          "Earth and Environmental Sciences": ["Environmental Science", "Earth and Environmental Sciences"],
-          "Information Technology": ["Information Technology", "Computer Science", "Cybersecurity"],
-          "Cybersecurity": ["Cybersecurity", "Information Technology"],
-          "Statistics and Data Science": ["Statistics and Data Science", "Statistics"],
-          "Medicine and Health Sciences": ["Medicine and Health Sciences", "Medicine"]
-        };
-        const possibleNames = aliases[route.field] || [route.field];
-        const availableNames = Array.isArray(engine.subjectNames) ? engine.subjectNames : [];
-        const engineSubjects = availableNames.length
-          ? possibleNames.filter(name => availableNames.includes(name))
-          : possibleNames;
+      const context = toContext(engine.getKnowledge(subject, q), subject);
+      if (context) return context;
+    } catch (error) {}
+  }
 
-        for (const subject of engineSubjects) {
-          try {
-            let entry = engine.getKnowledge(subject, q);
-            if (!entry || !entry.core) entry = engine.getKnowledge(subject, route.topic);
-            if (entry && entry.core) return formatEntry(entry, subject, route);
-          } catch (error) {}
-        }
+  try {
+    const taxonomy = await loadSubjectTaxonomy();
+    const route = detectTaxonomyField(q, taxonomy, preferred);
+    if (route && route.topic && (!route.ambiguous || preferred)) {
+      const aliases = {
+        "Business and Management": ["Business and Economics", "Business and Management"],
+        "Economics": ["Business and Economics", "Economics"],
+        "Earth and Environmental Sciences": ["Environmental Science", "Earth and Environmental Sciences"],
+        "Information Technology": ["Information Technology", "Computer Science", "Cybersecurity"],
+        "Cybersecurity": ["Cybersecurity", "Information Technology"],
+        "Statistics and Data Science": ["Statistics and Data Science", "Statistics"],
+        "Medicine and Health Sciences": ["Medicine and Health Sciences", "Medicine"]
+      };
+      const names = aliases[route.field] || [route.field];
+      const available = Array.isArray(engine.subjectNames) ? engine.subjectNames : [];
+      const subjects = available.length ? names.filter(name => available.includes(name)) : names;
+      for (const subject of subjects) {
+        try {
+          let entry = engine.getKnowledge(subject, q);
+          if (!entry || !entry.core) entry = engine.getKnowledge(subject, route.topic);
+          const context = toContext(entry, subject);
+          if (context) return context;
+        } catch (error) {}
       }
-    } catch (error) {}
-  }
-
-  if (typeof window.explainWithBuiltInTutor === "function") {
-    try {
-      const answer = window.explainWithBuiltInTutor(q, history);
-      if (isUsableBuiltInAnswer(answer)) return answer;
-    } catch (error) {}
-  }
+    }
+  } catch (error) {}
 
   return null;
 }
@@ -854,19 +584,12 @@ async function generate(messages, onProgress) {
   const question = latest ? cleanQuestion(latest.content) : "";
   if (!question) return "Send me a question or tell me what you'd like to talk about.";
 
-  const contextualAnswer = answerContextualConversation(question, messages);
-  if (contextualAnswer) return contextualAnswer;
-
-  const conversationalAnswer = answerEverydayConversation(question);
-  if (conversationalAnswer) return conversationalAnswer;
-
-  const commonAnswer = answerCommonQuestion(question);
-  if (commonAnswer) return commonAnswer;
-
-  const builtInAnswer = await answerFromKnowledge(question, messages);
-  if (builtInAnswer) return builtInAnswer;
-
-  const [taxonomy, intentData] = await Promise.all([loadSubjectTaxonomy(), loadQuestionIntents()]);
+  const mathToolEvidence = collectMathToolEvidence(question);
+  const [taxonomy, intentData, knowledgeContext] = await Promise.all([
+    loadSubjectTaxonomy(),
+    loadQuestionIntents(),
+    retrieveKnowledgeContext(question)
+  ]);
   const taxonomyRoute = detectTaxonomyField(question, taxonomy, selectedSubject());
   const questionIntent = detectQuestionIntent(question, intentData);
   const pipe = await load();
@@ -886,7 +609,16 @@ async function generate(messages, onProgress) {
       "Infer the intent from the full wording and conversation. Handle unfamiliar topics and unusual phrasings gracefully. Treat fragments, slang, typos, short replies, references, corrections, jokes, feelings, and topic changes as normal communication. Resolve 'that', 'it', 'the first one', and similar references from context.",
       "Support natural multi-turn dialogue: remember relevant details, follow the user's thread, and do not restart the conversation or ask them to repeat information they already gave.",
       "Answer the actual request directly. If the user is just chatting, chat naturally. If they want to learn, teach. If they want a draft, produce it. If they want code, reason about the code. Never force every message into a maths lesson.",
-      "For maths and other technical problems, identify the goal, show the useful reasoning, check the result, and explain mistakes without shaming. Adapt the depth to the user's level.",
+      "For maths and other technical problems, identify the goal, use available deterministic tools to verify calculations, explain the relevant method, and state uncertainty when a tool cannot solve the task. Adapt the depth to the user's level.",
+      "Generate every response for the current request. Do not use fixed greetings, canned replies, stored lesson text, or copied response templates as the final answer.",
+      "Do not add illustrative examples, analogies, sample questions, or practice problems unless the user explicitly asks for them. Focus on the exact request and its supplied information.",
+      mathToolEvidence
+        ? ("Deterministic calculation evidence from a local tool follows. Treat its numeric results as tool output, preserve them exactly, and explain them naturally without inventing additional calculations: " + mathToolEvidence.slice(0, 3500))
+        : "No deterministic calculation result is available. Do not claim that a calculation tool verified the answer.",
+      knowledgeContext
+        ? knowledgeContext + " Use this only as supporting reference material. Synthesize it in your own response, do not quote it as a complete answer, and do not invent unsupported details."
+        : "No matching local reference material was retrieved. Answer from the model's learned knowledge and clearly qualify uncertainty."
+
       "For creative work, make original material in the requested format. For advice, help compare options without pretending to know details the user has not shared.",
       "If important information is missing, ask one focused question. If the request is clear, do not ask unnecessary questions. If uncertain, say exactly what is uncertain instead of inventing facts.",
       "Keep casual replies concise and specific. Avoid filler, repeated greetings, generic praise, forced slang, excessive emojis, and canned closing questions. Do not pretend to have human experiences or feelings.",
@@ -902,7 +634,7 @@ async function generate(messages, onProgress) {
           ].join(" ")
         : "No clear subject was detected; answer the actual request without forcing a subject label.",
       questionIntent ? ("Likely request type: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the best response format from the user's words and conversation.",
-      "For casual chat, one or two natural sentences are usually enough. For detailed learning requests, use a clear sequence and examples. Match the user's language and requested level."
+      "For casual chat, one or two natural sentences are usually enough. For detailed learning requests, use a clear, focused sequence without adding examples unless requested. Match the user's language and requested level."
     ].join(" ")
   };
 
@@ -937,6 +669,7 @@ async function generate(messages, onProgress) {
 window.MathMentorLocalAI = {
   load,
   generate,
+  solveMathTool: collectMathToolEvidence,
   isReady: () => !!generator,
   isLoading: () => loading,
   model: MODEL_ID,
@@ -951,6 +684,10 @@ window.MathMentorLocalAI = {
     broadSubjectTaxonomy: true,
     localGeneration: true,
     curatedKnowledgeRouting: true,
+    retrievalAsContext: true,
+    dynamicResponseComposition: true,
+    prewrittenAnswerShortcuts: false,
+    supervisedQAndATrainingRequired: false,
     conversationContext: true,
     conversationHistoryTurns: 12,
     adaptiveResponseStyle: true,
