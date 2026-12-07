@@ -24,6 +24,15 @@ const MODEL_ID = MODEL_CONFIG.id;
 let generatorPromise = null;
 let generator = null;
 let loading = false;
+const GENERATION_TIMEOUT_MS = 90000;
+
+function withGenerationTimeout(promise, timeoutMs = GENERATION_TIMEOUT_MS) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Local generation timed out after " + Math.round(timeoutMs / 1000) + " seconds. Reload the page to reset the model, then try a shorter message.")), timeoutMs);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 
 function setStatus(message) {
   const node = document.getElementById("deepMathStatusText");
@@ -712,8 +721,8 @@ async function generate(messages, onProgress) {
     // Keep only the most recent turns needed for conversational continuity.
     // Preserve a wider conversational window so the assistant can follow
     // stories, topic changes, references, and multi-turn discussions.
-    .slice(-12)
-    .map((item) => ({ role: item.role, content: item.content.slice(0, 1000) }));
+    .slice(-6)
+    .map((item) => ({ role: item.role, content: item.content.slice(0, 600) }));
 
   const system = {
     role: "system",
@@ -756,15 +765,15 @@ async function generate(messages, onProgress) {
   // Short questions get a smaller generation budget for faster first-token
   // and total response time. Explicit requests for depth retain more room.
   const asksForDetail = /\b(step by step|in detail|detailed|derive|proof|comprehensive|long explanation|show all steps|deeply)\b/i.test(question);
-  const maxNewTokens = asksForDetail ? 280 : 160;
-  const draft = await runReasoningAgent(pipe, system, safeMessages, {
+  const maxNewTokens = asksForDetail ? 160 : 96;
+  const draft = await withGenerationTimeout(runReasoningAgent(pipe, system, safeMessages, {
     max_new_tokens: maxNewTokens,
     do_sample: true,
     temperature: 0.7,
     top_p: 0.9,
     num_beams: 1,
     repetition_penalty: 1.08
-  });
+  }), GENERATION_TIMEOUT_MS);
 
   const verification = runVerificationAgent(draft, route);
   return verification.answer;
@@ -778,6 +787,7 @@ window.MathMentorLocalAI = {
   runMathPhysicsAgent,
   runReasoningAgent,
   runVerificationAgent,
+  withGenerationTimeout,
   solveMathTool: collectMathToolEvidence,
   getReferenceContext: retrieveKnowledgeContext,
   isReady: () => !!generator,
@@ -801,7 +811,8 @@ window.MathMentorLocalAI = {
     prewrittenAnswerShortcuts: false,
     supervisedQAndATrainingRequired: false,
     conversationContext: true,
-    conversationHistoryTurns: 12,
+    conversationHistoryTurns: 6,
+    generationTimeoutMs: GENERATION_TIMEOUT_MS,
     adaptiveResponseStyle: true,
     sampledNaturalGeneration: true,
     openEndedConversation: true,
