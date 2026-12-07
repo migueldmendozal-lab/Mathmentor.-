@@ -23,7 +23,7 @@ Curated knowledge routing is deterministic retrieval, not additional neural-netw
 - Quantization: 4-bit (q4), approximately 181 MB for the main model file.
 - The first load needs an internet connection to download the model and runtime.
 - Browser caching is enabled when supported. After the files are cached, text generation runs in the browser on the device.
-- CPU/WASM mode is selected for compatibility. Older or low-memory phones may be slow or may not have enough memory to load the model.
+- WebGPU is attempted when the browser exposes a compatible adapter; model initialization falls back to CPU/WASM if it is unavailable or fails. Older or low-memory phones may be slow or may not have enough memory to load the model.
 - Prompts and conversation messages are not sent to an AI provider by this local chat path.
 
 ## Backend
