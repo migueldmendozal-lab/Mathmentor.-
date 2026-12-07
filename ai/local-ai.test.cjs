@@ -74,7 +74,7 @@ test("open-domain conversation prompt and extended history are enabled", () => {
   assert.match(source, /\.slice\(-6\)/);
   assert.match(source, /content\.slice\(0, 600\)/);
   assert.match(source, /openEndedConversation:\s*true/);
-  assert.match(source, /conversationHistoryTurns:\s*12/);
+  assert.match(source, /conversationHistoryTurns:\s*6/);
 });
 
 test("Router Agent selects only specialists that returned usable evidence", async () => {
