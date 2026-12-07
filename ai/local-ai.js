@@ -59,8 +59,8 @@ function selectedSubject() {
 function collectMathToolEvidence(question) {
   const q = cleanQuestion(question);
   const hasNumbers = /\d/.test(q);
-  const hasMathAction = /\b(solve|calculate|evaluate|compute|simplify|differentiate|integrate|factor|expand|find)\b/i.test(q);
-  const hasExpression = /\d\s*[+\-*/^=]\s*(?:\d|[a-z(])/i.test(q);
+  const hasMathAction = /\b(solve|calculate|evaluate|compute|simplify|differentiate|integrate|factor|expand|find|percent|percentage|ratio|proportion)\b/i.test(q);
+  const hasExpression = /\d\s*[+\-*/^=%]\s*(?:\d|[a-z(])/i.test(q);
   const hasPhysicsValues = hasNumbers && /\b(mass|force|acceleration|velocity|speed|distance|displacement|momentum|energy|height|time)\b/i.test(q);
   if (!hasNumbers || !(hasMathAction || hasExpression || hasPhysicsValues)) return null;
 
