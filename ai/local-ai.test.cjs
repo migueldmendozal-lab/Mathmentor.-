@@ -88,15 +88,102 @@ test("Router Agent selects only specialists that returned usable evidence", asyn
   });
 
   const learningRoute = await api.routeQuestion("Explain quantum entanglement");
-  assert.deepEqual(Array.from(learningRoute.agents), ["knowledge", "reasoning"]);
+  assert.deepEqual(Array.from(learningRoute.agents), ["router", "knowledge", "reasoning", "verification"]);
   assert.match(learningRoute.knowledgeContext, /joint quantum state/);
   assert.equal(learningRoute.mathToolEvidence, null);
 
   const calculationRoute = await api.routeQuestion("solve 3x + 5 = 20");
-  assert.deepEqual(Array.from(calculationRoute.agents), ["math-physics", "reasoning"]);
+  assert.deepEqual(Array.from(calculationRoute.agents), ["router", "math-physics", "reasoning", "verification"]);
   assert.match(calculationRoute.mathToolEvidence, /x = 5/);
   assert.equal(calculationRoute.knowledgeContext, null);
   assert.equal(typeof api.routeQuestion, "function");
+});
+
+test("the five local agent roles are exposed as separate pipeline stages", async () => {
+  const { api, window } = createHarness({
+    explain: (question) => question.includes("3x + 5") ? "Calculated result: x = 5." : null,
+    mmDeepMathLocalEngineV6: {
+      resolveSubject: () => ({ subject: "Physics" }),
+      getKnowledge: (_subject, question) => question.includes("quantum") ? ({
+        title: "Quantum entanglement",
+        core: "Entanglement describes correlations in a joint quantum state."
+      }) : null
+    }
+  });
+
+  const route = await api.routeQuestion("Explain quantum entanglement");
+  assert.deepEqual(Array.from(route.agents), ["router", "knowledge", "reasoning", "verification"]);
+  assert.equal(typeof api.runKnowledgeAgent, "function");
+  assert.equal(typeof api.runMathPhysicsAgent, "function");
+  assert.equal(typeof api.runReasoningAgent, "function");
+  assert.equal(typeof api.runVerificationAgent, "function");
+  assert.equal(api.capabilities.fiveRoleAgentOrchestration, true);
+  assert.equal(api.capabilities.calculationConsistencyVerification, true);
+
+  const knowledge = await api.runKnowledgeAgent("Explain quantum entanglement");
+  assert.equal(knowledge.available, true);
+  assert.match(knowledge.context, /joint quantum state/);
+
+  const math = api.runMathPhysicsAgent("solve 3x + 5 = 20");
+  assert.equal(math.available, true);
+  assert.match(math.evidence, /x = 5/);
+});
+
+test("Reasoning Agent extracts assistant text from both supported model output shapes", async () => {
+  const { api } = createHarness();
+  const systemMessage = { role: "system", content: "test" };
+  const messages = [{ role: "user", content: "hello" }];
+  const options = { max_new_tokens: 20 };
+
+  const chatOutput = await api.runReasoningAgent(
+    async (input, generationOptions) => {
+      assert.equal(input.length, 2);
+      assert.equal(generationOptions.max_new_tokens, 20);
+      return [{ generated_text: [
+        { role: "user", content: "hello" },
+        { role: "assistant", content: "Hello there." }
+      ] }];
+    },
+    systemMessage,
+    messages,
+    options
+  );
+  assert.equal(chatOutput, "Hello there.");
+
+  const textOutput = await api.runReasoningAgent(
+    async () => [{ generated_text: "A direct generated answer." }],
+    systemMessage,
+    messages,
+    options
+  );
+  assert.equal(textOutput, "A direct generated answer.");
+  await assert.rejects(
+    () => api.runReasoningAgent(async () => [{ generated_text: "" }], systemMessage, messages, options),
+    /empty answer/i
+  );
+});
+
+test("Verification Agent preserves missing deterministic calculation results", () => {
+  const { api } = createHarness();
+  const route = { mathToolEvidence: "Subtract five, then divide by three. x = 5." };
+
+  const repaired = api.runVerificationAgent("Subtract five from both sides.", route);
+  assert.match(repaired.answer, /Calculation check from MathMentor's local tool/);
+  assert.match(repaired.answer, /x = 5/);
+  assert.equal(repaired.checks.nonEmpty, true);
+  assert.equal(repaired.checks.calculationResultChecked, true);
+  assert.equal(repaired.checks.calculationResultPresent, true);
+  assert.equal(repaired.checks.calculationEvidenceAdded, true);
+
+  const alreadyIncluded = api.runVerificationAgent("The solution is x = 5.", route);
+  assert.equal(alreadyIncluded.answer, "The solution is x = 5.");
+  assert.equal(alreadyIncluded.checks.calculationEvidenceAdded, false);
+  assert.equal(alreadyIncluded.checks.calculationResultPresent, true);
+
+  const ordinary = api.runVerificationAgent("Hello!", { mathToolEvidence: null });
+  assert.equal(ordinary.answer, "Hello!");
+  assert.equal(ordinary.checks.calculationResultChecked, false);
+  assert.throws(() => api.runVerificationAgent("  ", {}), /empty answer/i);
 });
 
 test("local module exposes its local-first capability contract", () => {
