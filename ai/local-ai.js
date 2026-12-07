@@ -579,19 +579,49 @@ async function load() {
   return generatorPromise;
 }
 
+/**
+ * Router Agent: coordinates existing local specialists without loading
+ * another model. It gathers intent, subject, calculation evidence, and
+ * reference context, then tells the Reasoning Agent which evidence is ready.
+ */
+async function routeQuestion(question) {
+  const clean = cleanQuestion(question);
+  const [taxonomy, intentData, knowledgeContext] = await Promise.all([
+    loadSubjectTaxonomy(),
+    loadQuestionIntents(),
+    retrieveKnowledgeContext(clean)
+  ]);
+
+  const taxonomyRoute = detectTaxonomyField(clean, taxonomy, selectedSubject());
+  const questionIntent = detectQuestionIntent(clean, intentData);
+  const mathToolEvidence = collectMathToolEvidence(clean);
+
+  const agents = ["reasoning"];
+  if (knowledgeContext) agents.unshift("knowledge");
+  if (mathToolEvidence) agents.unshift("math-physics");
+
+  return Object.freeze({
+    agents,
+    taxonomyRoute,
+    questionIntent,
+    mathToolEvidence,
+    knowledgeContext
+  });
+}
+
 async function generate(messages, onProgress) {
   const latest = latestUserMessage(messages);
   const question = latest ? cleanQuestion(latest.content) : "";
   if (!question) return "Send me a question or tell me what you'd like to talk about.";
 
-  const mathToolEvidence = collectMathToolEvidence(question);
-  const [taxonomy, intentData, knowledgeContext] = await Promise.all([
-    loadSubjectTaxonomy(),
-    loadQuestionIntents(),
-    retrieveKnowledgeContext(question)
-  ]);
-  const taxonomyRoute = detectTaxonomyField(question, taxonomy, selectedSubject());
-  const questionIntent = detectQuestionIntent(question, intentData);
+  const route = await routeQuestion(question);
+  const {
+    agents: routedAgents,
+    mathToolEvidence,
+    knowledgeContext,
+    taxonomyRoute,
+    questionIntent
+  } = route;
   const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
@@ -605,6 +635,7 @@ async function generate(messages, onProgress) {
     role: "system",
     content: [
       "You are MathMentor, an original open-domain general-purpose assistant built around a distinctive idea: make every conversation clearer and every next step easier to see.",
+      "Local Router Agent selected these available specialists for this request: " + routedAgents.join(", ") + ". Use only the evidence actually supplied below; an agent name does not mean a tool succeeded.",
       "MathMentor's voice is clear, curious, practical, quietly confident, and lightly playful when the user sets that tone. Sound like a thoughtful conversation partner, not a script. Avoid canned openings, and be warm without copying another assistant's signature voice.",
       "Infer the intent from the full wording and conversation. Handle unfamiliar topics and unusual phrasings gracefully. Treat fragments, slang, typos, short replies, references, corrections, jokes, feelings, and topic changes as normal communication. Resolve 'that', 'it', 'the first one', and similar references from context.",
       "Support natural multi-turn dialogue: remember relevant details, follow the user's thread, and do not restart the conversation or ask them to repeat information they already gave.",
@@ -668,6 +699,7 @@ async function generate(messages, onProgress) {
 window.MathMentorLocalAI = {
   load,
   generate,
+  routeQuestion,
   solveMathTool: collectMathToolEvidence,
   getReferenceContext: retrieveKnowledgeContext,
   isReady: () => !!generator,
