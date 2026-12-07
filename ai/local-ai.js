@@ -643,7 +643,7 @@ async function runReasoningAgent(pipe, systemMessage, messages, generationOption
     answer = generated;
   }
 
-  answer = answer.replace(/\\u0000/g, "").trim();
+  answer = answer.replace(/\u0000/g, "").trim();
   if (!answer) throw new Error("The local model returned an empty answer.");
   return answer;
 }
@@ -656,28 +656,29 @@ async function runReasoningAgent(pipe, systemMessage, messages, generationOption
  * independently verified.
  */
 function runVerificationAgent(draft, route) {
-  let answer = String(draft || "").replace(/\\u0000/g, "").trim();
+  let answer = String(draft || "").replace(/\u0000/g, "").trim();
   if (!answer) throw new Error("The local model returned an empty answer.");
 
   const evidence = route && typeof route.mathToolEvidence === "string"
     ? route.mathToolEvidence
     : "";
-  const assignments = [...evidence.matchAll(/\\b([a-z][a-z0-9_]*)\\s*=\\s*([-+]?\\d+(?:\\.\\d+)?)/gi)]
-    .map(match => match[0].replace(/\\s+/g, "").toLowerCase());
-  const normalizedAnswer = answer.replace(/\\s+/g, "").toLowerCase();
+  const assignments = [...evidence.matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*([-+]?\d+(?:\.\d+)?)/gi)]
+    .map(match => match[0].replace(/\s+/g, "").toLowerCase());
+  const normalizedAnswer = answer.replace(/\s+/g, "").toLowerCase();
   const missingAssignments = assignments.filter(value => !normalizedAnswer.includes(value));
   const evidenceAdded = missingAssignments.length > 0;
 
   if (evidenceAdded) {
-    answer += "\\n\\nCalculation check from MathMentor's local tool: " + evidence;
+    answer += "\n\nCalculation check from MathMentor's local tool: " + evidence;
   }
 
+  const finalAnswer = answer.replace(/\s+/g, "").toLowerCase();
   return Object.freeze({
     answer,
     checks: Object.freeze({
       nonEmpty: true,
       calculationResultChecked: assignments.length > 0,
-      calculationResultPresent: !assignments.length || evidenceAdded || missingAssignments.length === 0,
+      calculationResultPresent: assignments.every(value => finalAnswer.includes(value)),
       calculationEvidenceAdded: evidenceAdded
     })
   });
