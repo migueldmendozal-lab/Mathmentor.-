@@ -580,32 +580,106 @@ async function load() {
 }
 
 /**
- * Router Agent: coordinates existing local specialists without loading
- * another model. It gathers intent, subject, calculation evidence, and
- * reference context, then tells the Reasoning Agent which evidence is ready.
+ * Knowledge Agent: retrieves a concise, curated reference context. It never
+ * returns a stored lesson as the final response.
+ */
+async function runKnowledgeAgent(question) {
+  const context = await retrieveKnowledgeContext(question);
+  return Object.freeze({ available: !!context, context });
+}
+
+/**
+ * Math & Physics Agent: calls only the existing deterministic local tools.
+ * A missing tool result is reported as unavailable, never guessed.
+ */
+function runMathPhysicsAgent(question) {
+  const evidence = collectMathToolEvidence(question);
+  return Object.freeze({ available: !!evidence, evidence });
+}
+
+/**
+ * Router Agent: coordinates the local specialists without loading extra
+ * models. Only agents with usable evidence are selected.
  */
 async function routeQuestion(question) {
   const clean = cleanQuestion(question);
-  const [taxonomy, intentData, knowledgeContext] = await Promise.all([
+  const [taxonomy, intentData, knowledgeAgent] = await Promise.all([
     loadSubjectTaxonomy(),
     loadQuestionIntents(),
-    retrieveKnowledgeContext(clean)
+    runKnowledgeAgent(clean)
   ]);
 
+  const mathPhysicsAgent = runMathPhysicsAgent(clean);
   const taxonomyRoute = detectTaxonomyField(clean, taxonomy, selectedSubject());
   const questionIntent = detectQuestionIntent(clean, intentData);
-  const mathToolEvidence = collectMathToolEvidence(clean);
 
-  const agents = ["reasoning"];
-  if (knowledgeContext) agents.unshift("knowledge");
-  if (mathToolEvidence) agents.unshift("math-physics");
+  const agents = ["router"];
+  if (knowledgeAgent.available) agents.push("knowledge");
+  if (mathPhysicsAgent.available) agents.push("math-physics");
+  agents.push("reasoning", "verification");
 
   return Object.freeze({
-    agents,
+    agents: Object.freeze(agents),
     taxonomyRoute,
     questionIntent,
-    mathToolEvidence,
-    knowledgeContext
+    mathToolEvidence: mathPhysicsAgent.evidence,
+    knowledgeContext: knowledgeAgent.context
+  });
+}
+
+/**
+ * Reasoning Agent: runs the shared browser-local language model and extracts
+ * its assistant draft from the Transformers.js chat output.
+ */
+async function runReasoningAgent(pipe, systemMessage, messages, generationOptions) {
+  if (typeof pipe !== "function") throw new Error("The local reasoning model is not ready.");
+  const output = await pipe([systemMessage, ...messages], generationOptions);
+  const generated = output && output[0] && output[0].generated_text;
+  let answer = "";
+  if (Array.isArray(generated)) {
+    const last = generated[generated.length - 1];
+    answer = last && typeof last.content === "string" ? last.content : "";
+  } else if (typeof generated === "string") {
+    answer = generated;
+  }
+
+  answer = answer.replace(/\\u0000/g, "").trim();
+  if (!answer) throw new Error("The local model returned an empty answer.");
+  return answer;
+}
+
+/**
+ * Verification Agent: performs checks the app can actually support. It
+ * verifies that the response is non-empty and that deterministic variable
+ * assignments are present; when omitted, it appends the original tool result.
+ * This is a consistency check, not a claim that every factual statement was
+ * independently verified.
+ */
+function runVerificationAgent(draft, route) {
+  let answer = String(draft || "").replace(/\\u0000/g, "").trim();
+  if (!answer) throw new Error("The local model returned an empty answer.");
+
+  const evidence = route && typeof route.mathToolEvidence === "string"
+    ? route.mathToolEvidence
+    : "";
+  const assignments = [...evidence.matchAll(/\\b([a-z][a-z0-9_]*)\\s*=\\s*([-+]?\\d+(?:\\.\\d+)?)/gi)]
+    .map(match => match[0].replace(/\\s+/g, "").toLowerCase());
+  const normalizedAnswer = answer.replace(/\\s+/g, "").toLowerCase();
+  const missingAssignments = assignments.filter(value => !normalizedAnswer.includes(value));
+  const evidenceAdded = missingAssignments.length > 0;
+
+  if (evidenceAdded) {
+    answer += "\\n\\nCalculation check from MathMentor's local tool: " + evidence;
+  }
+
+  return Object.freeze({
+    answer,
+    checks: Object.freeze({
+      nonEmpty: true,
+      calculationResultChecked: assignments.length > 0,
+      calculationResultPresent: !assignments.length || evidenceAdded || missingAssignments.length === 0,
+      calculationEvidenceAdded: evidenceAdded
+    })
   });
 }
 
@@ -673,7 +747,7 @@ async function generate(messages, onProgress) {
   // and total response time. Explicit requests for depth retain more room.
   const asksForDetail = /\b(step by step|in detail|detailed|derive|proof|comprehensive|long explanation|show all steps|deeply)\b/i.test(question);
   const maxNewTokens = asksForDetail ? 280 : 160;
-  const output = await pipe([system, ...safeMessages], {
+  const draft = await runReasoningAgent(pipe, system, safeMessages, {
     max_new_tokens: maxNewTokens,
     do_sample: true,
     temperature: 0.7,
@@ -682,24 +756,18 @@ async function generate(messages, onProgress) {
     repetition_penalty: 1.08
   });
 
-  const generated = output && output[0] && output[0].generated_text;
-  let answer = "";
-  if (Array.isArray(generated)) {
-    const last = generated[generated.length - 1];
-    answer = last && typeof last.content === "string" ? last.content : "";
-  } else if (typeof generated === "string") {
-    answer = generated;
-  }
-
-  answer = answer.trim();
-  if (!answer) throw new Error("The local model returned an empty answer.");
-  return answer;
+  const verification = runVerificationAgent(draft, route);
+  return verification.answer;
 }
 
 window.MathMentorLocalAI = {
   load,
   generate,
   routeQuestion,
+  runKnowledgeAgent,
+  runMathPhysicsAgent,
+  runReasoningAgent,
+  runVerificationAgent,
   solveMathTool: collectMathToolEvidence,
   getReferenceContext: retrieveKnowledgeContext,
   isReady: () => !!generator,
@@ -718,6 +786,8 @@ window.MathMentorLocalAI = {
     curatedKnowledgeRouting: true,
     retrievalAsContext: true,
     dynamicResponseComposition: true,
+    fiveRoleAgentOrchestration: true,
+    calculationConsistencyVerification: true,
     prewrittenAnswerShortcuts: false,
     supervisedQAndATrainingRequired: false,
     conversationContext: true,
