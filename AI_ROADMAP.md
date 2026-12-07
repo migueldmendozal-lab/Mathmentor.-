@@ -88,9 +88,9 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [x] **Reasoning Agent:** uses the shared SmolLM2-135M-Instruct browser model to compose a fresh response using conversation context and available evidence.
 - [x] **Verification Agent:** checks for a non-empty response and preserves deterministic variable assignments when the generated draft omits them. This is a calculation-consistency check, not a full factual verifier.
 - [x] Route natural percentage expressions to the Math & Physics Agent.
-- [x] Add automated coverage for the agent stages and calculation-result preservation. GitHub Actions passed **41/41 tests** (0 failed) on commit `5090c9c738317f025f0e1deb8be73df018a00f9f`.
+- [x] Add automated coverage for the agent stages and calculation-result preservation. GitHub Actions passed **41/41 tests** (0 failed) on commit `7e072d6435f7b307d5702fa085e66b6dd371df4b`, including punctuation-aware verification of scalar calculation results.
 
-**Remaining validation:** The Vercel Preview deployment completed for the tested feature-branch commit. The Preview remains protected and needs a signed-in browser check, followed by a real-device model-load, response-quality, speed, and memory check on Android. Production remains untouched.
+**Remaining validation:** The Vercel Preview deployment completed for the tested feature-branch commit `7e072d6435f7b307d5702fa085e66b6dd371df4b`. The Preview remains protected and needs a signed-in browser check, followed by a real-device model-load, response-quality, speed, and memory check on Android. Production remains untouched.
 
 ### Milestone 4 — Better question answering and reasoning
 
