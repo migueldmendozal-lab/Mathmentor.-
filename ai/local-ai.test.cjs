@@ -406,6 +406,16 @@ test("math tools calculate on demand and do not answer unrelated chat", () => {
   assert.equal(calls, 1);
 });
 
+test("Math tool routing recognizes natural percentage questions", () => {
+  const { api, window } = createHarness({
+    explain: (question) => /20% of 50/i.test(question) ? "20% of 50 = 10." : null
+  });
+
+  const percentage = api.solveMathTool("What is 20% of 50?");
+  assert.match(percentage, /20% of 50 = 10/);
+  assert.equal(window.MathMentorLocalAI.runMathPhysicsAgent("What is 20% of 50?").available, true);
+});
+
 test("retrieved subject notes are supporting context, never a stored final answer", async () => {
   const { api, window } = createHarness();
   window.mmDeepMathLocalEngineV6 = {
