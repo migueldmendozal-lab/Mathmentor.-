@@ -75,6 +75,30 @@ test("open-domain conversation prompt and extended history are enabled", () => {
   assert.match(source, /conversationHistoryTurns:\s*12/);
 });
 
+test("Router Agent selects only specialists that returned usable evidence", async () => {
+  const { api, window } = createHarness({
+    explain: (question) => question.includes("3x + 5") ? "Calculated result: x = 5." : null,
+    mmDeepMathLocalEngineV6: {
+      resolveSubject: () => ({ subject: "Physics" }),
+      getKnowledge: () => ({
+        title: "Quantum entanglement",
+        core: "Entanglement describes correlations in a joint quantum state."
+      })
+    }
+  });
+
+  const learningRoute = await api.routeQuestion("Explain quantum entanglement");
+  assert.deepEqual(Array.from(learningRoute.agents), ["knowledge", "reasoning"]);
+  assert.match(learningRoute.knowledgeContext, /joint quantum state/);
+  assert.equal(learningRoute.mathToolEvidence, null);
+
+  const calculationRoute = await api.routeQuestion("solve 3x + 5 = 20");
+  assert.deepEqual(Array.from(calculationRoute.agents), ["math-physics", "reasoning"]);
+  assert.match(calculationRoute.mathToolEvidence, /x = 5/);
+  assert.equal(calculationRoute.knowledgeContext, null);
+  assert.equal(typeof api.routeQuestion, "function");
+});
+
 test("local module exposes its local-first capability contract", () => {
   const { api } = createHarness();
   assert.equal(api.capabilities.localGeneration, true);
