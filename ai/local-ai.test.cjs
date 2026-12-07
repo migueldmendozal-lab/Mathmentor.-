@@ -180,6 +180,14 @@ test("Verification Agent preserves missing deterministic calculation results", (
   assert.equal(alreadyIncluded.checks.calculationEvidenceAdded, false);
   assert.equal(alreadyIncluded.checks.calculationResultPresent, true);
 
+  const percentage = api.runVerificationAgent("The result is 8.", {
+    mathToolEvidence: "20% of 50 = 10."
+  });
+  assert.match(percentage.answer, /20% of 50 = 10/);
+  assert.equal(percentage.checks.calculationResultChecked, true);
+  assert.equal(percentage.checks.calculationResultPresent, true);
+  assert.equal(percentage.checks.calculationEvidenceAdded, true);
+
   const ordinary = api.runVerificationAgent("Hello!", { mathToolEvidence: null });
   assert.equal(ordinary.answer, "Hello!");
   assert.equal(ordinary.checks.calculationResultChecked, false);
