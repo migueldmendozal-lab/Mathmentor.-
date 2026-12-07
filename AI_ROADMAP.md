@@ -2,7 +2,7 @@
 
 **Accelerated MVP target:** December 4, 2026 (requested target; not a guaranteed release date)  
 **Original seven-day pacing:** superseded; the milestones below are work areas, not waiting periods.  
-**Current architecture decision (December 6, 2026):** The earlier plan to fine-tune on prewritten question/assistant-response records is superseded. Active chat now composes responses with the pretrained local instruction model, uses deterministic math/physics tools for supported calculations, and supplies retrieved subject notes as context rather than returning stored answers. No SFT/QLoRA dataset is part of the active workflow. Do not add unsolicited examples to responses. Historical datasets and training scripts remain in the repository but are not used by the active app.
+**Current architecture decision (December 7, 2026):** The earlier plan to fine-tune on prewritten question/assistant-response records is superseded for the active app. Chat now uses five logical local agent roles—Router, Knowledge, Math & Physics, Reasoning, and Verification—sharing the existing pretrained browser model and deterministic tools. It composes fresh responses, uses retrieved notes as supporting context, and preserves checked calculation results; the roles are pipeline stages, not five separate models. No SFT/QLoRA dataset is part of the active workflow. Do not add unsolicited examples to responses. Historical datasets and training scripts remain in the repository but are not used by the active app.
 
 **Working branch:** `feature/dynamic-reasoning-no-canned-answers`  
 **Deployment target:** Vercel Preview only; production remains untouched.
@@ -79,6 +79,18 @@ Build a capable, free, local-first all-purpose assistant that can hold natural c
 - [ ] Verify the protected Preview's chat interface, model loading, and conversation flow, then test on the user's Android device.
 
 **Conversation/data status (December 3, 2026):** The user-uploaded JSONL contains 5 messagesets across casual Q&A, factual Q&A, creative writing, coding, and practical advice. The source has no explicit license/provenance metadata. It is stored as SFT seed data, not mixed into the raw 1B pretraining corpus. The validator checks JSONL structure and message roles, and flags practical/high-stakes domains for human review. This does not fine-tune the browser model or create new weights. The runtime still uses SmolLM2-135M-Instruct (4-bit ONNX), which is much smaller than ChatGPT-class models; prompt and decoding improvements are behavior tuning, not a capability-equivalent model upgrade.\n\n**Conversational scope note:** No finite list of canned responses can cover every sentence a person might type. Unrecognized messages still rely on the local generative model (SmolLM2-135M-Instruct, 4-bit ONNX), so open-ended conversation quality and speed need separate real-device testing. The manual Vercel deployment API returned a free-tier daily-quota error, but the Git integration automatically created a fresh READY Preview for commit `f16799ec19a29717b4098d0a572077ee0c5607c0`. The Preview URL is protected by the project's Vercel access settings, so its interactive page and model behavior still need a signed-in user/device check. Production was not changed.
+
+### Current local AI agent orchestration (December 7, 2026)
+
+- [x] **Router Agent:** identifies the likely subject and request type, then selects specialists only when usable evidence is available.
+- [x] **Knowledge Agent:** retrieves relevant curated notes as supporting context, not as a prewritten final answer.
+- [x] **Math & Physics Agent:** calls existing deterministic local solvers for supported calculations; it reports no result when the tools cannot solve the request.
+- [x] **Reasoning Agent:** uses the shared SmolLM2-135M-Instruct browser model to compose a fresh response using conversation context and available evidence.
+- [x] **Verification Agent:** checks for a non-empty response and preserves deterministic variable assignments when the generated draft omits them. This is a calculation-consistency check, not a full factual verifier.
+- [x] Route natural percentage expressions to the Math & Physics Agent.
+- [x] Add automated coverage for the agent stages and calculation-result preservation. GitHub Actions passed **41/41 tests** (0 failed) on commit `5090c9c738317f025f0e1deb8be73df018a00f9f`.
+
+**Remaining validation:** The Vercel Preview deployment completed for the tested feature-branch commit. The Preview remains protected and needs a signed-in browser check, followed by a real-device model-load, response-quality, speed, and memory check on Android. Production remains untouched.
 
 ### Milestone 4 — Better question answering and reasoning
 
