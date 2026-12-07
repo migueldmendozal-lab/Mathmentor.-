@@ -664,9 +664,17 @@ function runVerificationAgent(draft, route) {
     : "";
   const assignments = [...evidence.matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*([-+]?\d+(?:\.\d+)?)/gi)]
     .map(match => match[0].replace(/\s+/g, "").toLowerCase());
+  const finalResultMatch = evidence.match(/(?:=|:)\s*([-+]?\d+(?:\.\d+)?)(?![\w.])\s*[.!?]?\s*$/);
+  const finalScalarResult = finalResultMatch ? finalResultMatch[1] : null;
+  const includesNumber = (text, value) => {
+    if (!value) return true;
+    const escaped = value.replace(".", "\\.");
+    return new RegExp("(^|[^0-9.])" + escaped + "(?![0-9.])").test(text);
+  };
   const normalizedAnswer = answer.replace(/\s+/g, "").toLowerCase();
   const missingAssignments = assignments.filter(value => !normalizedAnswer.includes(value));
-  const evidenceAdded = missingAssignments.length > 0;
+  const missingScalarResult = !!finalScalarResult && !includesNumber(answer, finalScalarResult);
+  const evidenceAdded = missingAssignments.length > 0 || missingScalarResult;
 
   if (evidenceAdded) {
     answer += "\n\nCalculation check from MathMentor's local tool: " + evidence;
@@ -677,8 +685,9 @@ function runVerificationAgent(draft, route) {
     answer,
     checks: Object.freeze({
       nonEmpty: true,
-      calculationResultChecked: assignments.length > 0,
-      calculationResultPresent: assignments.every(value => finalAnswer.includes(value)),
+      calculationResultChecked: assignments.length > 0 || !!finalScalarResult,
+      calculationResultPresent: assignments.every(value => finalAnswer.includes(value)) &&
+        includesNumber(answer, finalScalarResult),
       calculationEvidenceAdded: evidenceAdded
     })
   });
