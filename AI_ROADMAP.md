@@ -156,3 +156,16 @@ The separate 1.0067B model in `training/` is not the MVP inference model: it has
 ## Important technical reality
 
 The current browser language model is SmolLM2-135M-Instruct in 4-bit ONNX format. It is small. A larger local model may improve answer quality but increases download, memory, and speed requirements, particularly on phones. More stored questions do not make a model reason better by themselves. MathMentor combines curated knowledge, retrieval, deterministic specialist tools, and a generative model; each component needs separate tests.
+
+
+### Mobile speed and inference reliability improvements (December 7, 2026)
+
+- [x] Start model initialization at the same time as subject/intent routing so the two waits overlap.
+- [x] Reduce prompt overhead with a compact system prompt, a four-message history window, a 450-character per-message limit, and a capped 1,800-character retrieved-context budget.
+- [x] Serialize model inference so overlapping requests do not compete for mobile memory.
+- [x] Keep a 90-second generation timeout and require a page reload after a timed-out run that is still active.
+- [x] Add regression tests for parallel startup, context budgets, and the single-inference guard.
+- [ ] Verify response speed, answer quality, and memory on the user's actual Android device before changing the default model.
+- [ ] Consider SmolLM2-360M-Instruct only after device benchmarks; its q4f16 ONNX weight is larger than the current default and may be unsuitable for lower-memory phones.
+
+These changes optimize the current 135M model's startup and context use. They do not increase its parameter count or guarantee ChatGPT-level reasoning.
