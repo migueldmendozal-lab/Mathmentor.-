@@ -71,10 +71,10 @@ test("open-domain conversation prompt and extended history are enabled", () => {
   assert.match(source, /Infer the intent from the full wording and conversation/i);
   assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
   assert.match(source, /Support natural multi-turn dialogue/i);
-  assert.match(source, /\.slice\(-6\)/);
-  assert.match(source, /content\.slice\(0, 600\)/);
+  assert.match(source, /\.slice\(-4\)/);
+  assert.match(source, /content\.slice\(0, HISTORY_CHARACTER_LIMIT\)/);
   assert.match(source, /openEndedConversation:\s*true/);
-  assert.match(source, /conversationHistoryTurns:\s*6/);
+  assert.match(source, /conversationHistoryTurns:\s*4/);
 });
 
 test("Router Agent selects only specialists that returned usable evidence", async () => {
@@ -731,6 +731,33 @@ test("the chat UI has no deterministic greeting or fixed lesson fallback", () =>
   assert.match(html, /no stored lesson was substituted/);
 });
 
+
+test("generation routes the question while the model loads", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /Promise\.all\(\[routeQuestion\(question\), load\(\)\]\)/);
+  assert.match(source, /knowledgeContext\.slice\(0, KNOWLEDGE_CONTEXT_CHARACTER_LIMIT\)/);
+  assert.match(source, /historyCharactersPerMessage:\s*HISTORY_CHARACTER_LIMIT/);
+  assert.equal(createHarness().api.capabilities.conversationHistoryTurns, 4);
+  assert.equal(createHarness().api.capabilities.historyCharactersPerMessage, 450);
+  assert.equal(createHarness().api.capabilities.knowledgeContextCharacterLimit, 1800);
+});
+
+test("only one local inference runs at a time", async () => {
+  const { api } = createHarness();
+  let release;
+  const first = api.runExclusiveGeneration(
+    () => new Promise(resolve => { release = resolve; }),
+    1000
+  );
+  await Promise.resolve();
+  await assert.rejects(
+    () => api.runExclusiveGeneration(async () => "should not run", 1000),
+    /previous local response is still finishing/i
+  );
+  release("first response");
+  assert.equal(await first, "first response");
+  assert.equal(await api.runExclusiveGeneration(async () => "next response", 1000), "next response");
+});
 
 test("generation timeout rejects stalled inference and clears its timer", async () => {
   const { api } = createHarness();
