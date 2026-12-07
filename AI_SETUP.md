@@ -4,14 +4,17 @@ MathMentor is designed to be local-first. It does not require a paid AI API key.
 
 ## How answers are produced
 
-The chat answer path checks several on-device systems before asking the generative model to respond:
+The active chat uses five logical agent roles. They share one browser-local language model; they are stages in the same pipeline, not five separate models:
 
-1. Natural conversation handling for common greetings, thanks, introductions, and capability questions.
-2. Existing built-in mathematics and physics solvers for supported calculations and explanations.
-3. Curated subject knowledge libraries already bundled with MathMentor, including structured concepts, application methods, misconceptions, and worked examples.
-4. The on-device language model for questions that are not covered by a direct local rule or curated entry.
+1. **Router Agent** identifies the likely subject and request type, then selects specialists when usable evidence is available.
+2. **Knowledge Agent** retrieves relevant curated subject notes as supporting context. It does not return a stored lesson as the final answer.
+3. **Math & Physics Agent** calls the existing deterministic local solvers for supported calculations. If no tool produces a usable result, it does not invent one.
+4. **Reasoning Agent** uses the on-device language model to compose a fresh response from the user's message, recent conversation, and available evidence.
+5. **Verification Agent** checks that the generated response is non-empty and preserves deterministic variable assignments from a local calculation. This is a calculation-consistency check, not an independent fact-check of every sentence.
 
-The knowledge routing is a deterministic retrieval layer. It is not additional neural-network training and it cannot guarantee an answer for every possible question. The generative model is still small, so complex reasoning and specialist answers need testing and may be incorrect.
+The Router can skip the Knowledge or Math & Physics Agent when no relevant evidence is found. The Reasoning Agent still generates the response. No separate model is loaded for each role.
+
+Curated knowledge routing is deterministic retrieval, not additional neural-network training. It cannot guarantee an answer for every possible question. The generative model is still small, so complex reasoning and specialist answers need testing and may be incorrect.
 
 ## On-device language model
 
