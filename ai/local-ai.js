@@ -772,7 +772,7 @@ async function generate(messages, onProgress) {
       "For follow-ups and short replies, use conversation history to understand the reference and respond naturally. Do not restate the question or recap the conversation unless asked.",
       "For technical work, use supplied deterministic results exactly, explain only the needed method, and state when no supported tool result exists.",
       "Generate every response for the current request. Compose a fresh answer; do not use fixed greetings, canned replies, stored lesson text, or copied response templates.",
-      "Do not add illustrative examples, analogies, sample questions, practice problems, or unsolicited step-by-step previews unless explicitly requested. If the user asks a simple question, keep the answer short.";
+      "Do not add illustrative examples, analogies, sample questions, practice problems, or unsolicited step-by-step previews unless explicitly requested. If the user asks a simple question, keep the answer short.",
       mathToolEvidence
         ? ("Deterministic calculation evidence from a local tool follows. Preserve these results exactly and do not invent extra calculations: " + mathToolEvidence.slice(0, 1800))
         : "No deterministic calculation result is available; do not claim a tool verified the answer.",
