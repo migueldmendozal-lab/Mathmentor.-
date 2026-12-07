@@ -80,10 +80,10 @@ test("Router Agent selects only specialists that returned usable evidence", asyn
     explain: (question) => question.includes("3x + 5") ? "Calculated result: x = 5." : null,
     mmDeepMathLocalEngineV6: {
       resolveSubject: () => ({ subject: "Physics" }),
-      getKnowledge: () => ({
+      getKnowledge: (_subject, question) => question.includes("quantum") ? ({
         title: "Quantum entanglement",
         core: "Entanglement describes correlations in a joint quantum state."
-      })
+      }) : null
     }
   });
 
