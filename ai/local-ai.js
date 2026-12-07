@@ -664,12 +664,12 @@ function runVerificationAgent(draft, route) {
     : "";
   const assignments = [...evidence.matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*([-+]?\d+(?:\.\d+)?)/gi)]
     .map(match => match[0].replace(/\s+/g, "").toLowerCase());
-  const finalResultMatch = evidence.match(/(?:=|:)\s*([-+]?\d+(?:\.\d+)?)(?![\w.])\s*[.!?]?\s*$/);
+  const finalResultMatch = evidence.match(/(?:=|:)\s*([-+]?\d+(?:\.\d+)?)(?!\w|\.[0-9])\s*[.!?]?\s*$/);
   const finalScalarResult = finalResultMatch ? finalResultMatch[1] : null;
   const includesNumber = (text, value) => {
     if (!value) return true;
     const escaped = value.replace(".", "\\.");
-    return new RegExp("(^|[^0-9.])" + escaped + "(?![0-9.])").test(text);
+    return new RegExp("(^|[^0-9.])" + escaped + "(?![0-9]|\\.[0-9])").test(text);
   };
   const normalizedAnswer = answer.replace(/\s+/g, "").toLowerCase();
   const missingAssignments = assignments.filter(value => !normalizedAnswer.includes(value));
