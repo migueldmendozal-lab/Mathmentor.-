@@ -24,9 +24,12 @@ Curated knowledge routing is deterministic retrieval, not additional neural-netw
 - The first load needs an internet connection to download the model and runtime.
 - Browser caching is enabled when supported. After the files are cached, text generation runs in the browser on the device.
 - WebGPU is attempted when the browser exposes a compatible adapter; model initialization falls back to CPU/WASM if it is unavailable or fails. Older or low-memory phones may be slow or may not have enough memory to load the model.
-- Generation keeps at most the latest 6 chat messages and 600 characters per message to limit mobile prompt size.
+- Model loading runs in parallel with question routing, so subject and intent analysis do not add a second wait after model initialization.
+- Inference is serialized to avoid overlapping model runs and unnecessary memory pressure on phones.
+- Generation uses at most the latest 4 chat messages, with each message capped at 450 characters. Retrieved knowledge sent to the model is capped at 1,800 characters.
 - Normal replies are capped at 96 new tokens; explicit detailed requests are capped at 160 new tokens.
-- A 90-second generation timeout reports a recoverable error instead of leaving the chat in an endless thinking state. If inference times out, reload the page before retrying because the underlying browser inference may still be finishing.
+- A 90-second generation timeout reports a recoverable error instead of leaving the chat in an endless thinking state. If inference times out or a previous run remains active, reload the page before retrying because the underlying browser inference may still be finishing.
+- The system prompt is shorter so less of the model's limited context is spent on repeated instructions.
 - Prompts and conversation messages are not sent to an AI provider by this local chat path.
 
 ## Backend
@@ -53,5 +56,7 @@ No paid AI service or API key is required for the local language-model path. The
 ## Controlled model switching
 
 `ai/local-ai.js` now accepts an optional `window.MATHMENTOR_MODEL_CONFIG` object set before the local AI script loads. Supported fields are `id`, `label`, `dtype`, and `downloadSize`; model IDs/labels/size text must be non-empty strings, and `dtype` is restricted to `q4`, `q4f16`, `q8`, `fp16`, or `fp32`. Invalid or missing values fall back to the current SmolLM2 defaults. The selected config is exposed as `window.MathMentorLocalAI.modelConfig` for diagnostics.
+
+A larger optional quality model is available as `onnx-community/SmolLM2-360M-Instruct-ONNX`; its q4f16 ONNX weight file is about 272 MB, compared with the current model's approximately 181 MB. It may need substantially more RAM and can be slower on a phone, so it is not the default and must be benchmarked on the target Android device before use. The current fast default remains `onnx-community/SmolLM2-135M-Instruct-ONNX`.
 
 This is only a controlled configuration hook. It does not convert or load a Hugging Face PEFT adapter by itself. A QLoRA adapter must first be merged/exported into a Transformers.js-compatible ONNX model, then tested for browser support, memory use, generation quality, and Android performance. Keep the default SmolLM2 model active until those checks pass.
