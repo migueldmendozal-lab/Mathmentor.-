@@ -742,6 +742,37 @@ test("generation routes the question while the model loads", () => {
   assert.equal(createHarness().api.capabilities.knowledgeContextCharacterLimit, 1800);
 });
 
+test("everyday conversation skips slow taxonomy and knowledge routing", async () => {
+  const { api, calls } = createHarness();
+  const route = await api.routeQuestion("hey, what's up?");
+  assert.equal(route.fastConversationRoute, true);
+  assert.deepEqual(Array.from(route.agents), ["router", "reasoning", "verification"]);
+  assert.equal(route.knowledgeContext, null);
+  assert.deepEqual(calls, []);
+});
+
+test("academic and calculation questions retain specialist routing", async () => {
+  const { api } = createHarness({
+    explain: question => question.includes("20% of 50") ? "20% of 50 = 10." : null
+  });
+  const lesson = await api.routeQuestion("Explain photosynthesis");
+  assert.equal(lesson.fastConversationRoute, undefined);
+  assert.ok(Array.from(lesson.agents).includes("knowledge") || lesson.taxonomyRoute);
+  const calculation = await api.routeQuestion("What is 20% of 50?");
+  assert.ok(Array.from(calculation.agents).includes("math-physics"));
+});
+
+test("answer-first style avoids preambles and unsolicited examples", () => {
+  const { api } = createHarness();
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.equal(api.capabilities.answerFirstConversationStyle, true);
+  assert.equal(api.capabilities.fastGeneralConversationRouting, true);
+  assert.match(source, /begin with the answer or the requested action, not an introduction/i);
+  assert.match(source, /Never start with filler such as 'Sure'/i);
+  assert.match(source, /Do not add illustrative examples, analogies, sample questions, practice problems/i);
+  assert.match(source, /maxNewTokens = asksForDetail \? 144 : 64/);
+});
+
 test("only one local inference runs at a time", async () => {
   const { api } = createHarness();
   let release;
