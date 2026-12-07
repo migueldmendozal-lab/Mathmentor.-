@@ -4584,28 +4584,12 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
   const chosen=typeof window.selectedTutorSubject==="function"?window.selectedTutorSubject():"auto";
   const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"General");
-  statusV1("MathMentor · checking local knowledge and preparing an answer…");
+  statusV1("MathMentor · preparing a generated response and checking available calculation tools…");
   const thinking=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant","Thinking through your question…"):null;
-  // Handle simple greetings deterministically; tiny local models often misread them as context-dependent questions.
-  const isSimpleGreeting=/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|what's up|whats up)(\s+(there|mathmentor))?[.!?\s]*$/i.test(question);
-  if(isSimpleGreeting){
-   const greetingAnswer="Hey! 👋 I'm MathMentor. What would you like to explore today? I can help with maths, science, coding, writing, or just answer general questions.";
-   if(thinking)thinking.remove();
-   const assistantTime=new Date().toISOString();
-   conversation.messages.push({role:"assistant",content:greetingAnswer,createdAt:assistantTime});
-   conversation.messages=conversation.messages.slice(-60);
-   tutorHistory=[...tutorHistory,{role:"assistant",content:greetingAnswer}].slice(-12);
-   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("assistant",greetingAnswer,null,{createdAt:assistantTime});
-   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
-   statusV1("MathMentor · ready to help.");
-   tutorBusyV1=false;
-   if(button){button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';}
-   if(input)input.focus({preventScroll:true});
-   return;
-  }
   try{
    let answer="";
    let localAIUsed=false;
+   let localToolUsed=false;
    try{
     if(window.MathMentorLocalAI&&typeof window.MathMentorLocalAI.generate==="function"){
      answer=await window.MathMentorLocalAI.generate(
@@ -4624,14 +4608,18 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
       if(mathResponse.ok){
        const mathData=await mathResponse.json();
        answer=expressionCandidate+" = "+mathData.answer;
+       localToolUsed=true;
       }
      }catch(backendError){}
     }
-   const mathLike=/\b(math|mathematics|calculate|solve|equation|algebra|geometry|fraction|percentage|derivative|integral|matrix|probability|force|velocity|acceleration)\b|[0-9]\s*[+*/=^-]\s*[0-9]/i.test(question);
+   const mathLike=/\\b(math|mathematics|calculate|solve|equation|algebra|geometry|fraction|percentage|derivative|integral|matrix|probability|force|velocity|acceleration)\\b|[0-9]\\s*[+*/=^-]\\s*[0-9]/i.test(question);
     if(mathLike&&!answer){
      try{
-      if(typeof window.explainWithBuiltInTutor==="function")answer=window.explainWithBuiltInTutor(question,previous);
-      if(!answer&&typeof window.explain==="function")answer=window.explain(question);
+      const solveTool=window.MathMentorLocalAI&&window.MathMentorLocalAI.solveMathTool;
+      if(typeof solveTool==="function"){
+       const solved=solveTool(question);
+       if(solved){answer=solved;localToolUsed=true;}
+      }
      }catch(fallbackError){answer="";}
     }
     if(!answer){
@@ -4650,7 +4638,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
-   statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":"Local maths tools replied · the language model needs attention.");
+   statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":localToolUsed?"A local calculation tool produced the result · the language model was unavailable.":"The local language model is unavailable; no stored lesson was substituted.");
   }catch(error){
    if(thinking)thinking.remove();
    statusV1("MathMentor hit a problem. Please try again.");
@@ -4671,6 +4659,10 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
  window.runMathMentorDiagnosticsV1=function(){
   const engine=window.mmDeepMathLocalEngineV6||{};
   const tests=[
+   ["Dynamic response composition enabled",()=>window.MathMentorLocalAI?.capabilities?.dynamicResponseComposition===true],
+   ["Canned-response shortcuts disabled",()=>window.MathMentorLocalAI?.capabilities?.prewrittenAnswerShortcuts===false],
+   ["Reference retrieval is context-only",()=>window.MathMentorLocalAI?.capabilities?.retrievalAsContext===true],
+   ["Local calculation tool is exposed",()=>typeof window.MathMentorLocalAI?.solveMathTool==="function"],
    ["Linear equation solving",()=>/x\s*=\s*5/.test(String(window.explain("solve 3x + 5 = 20")))],
    ["Percentage calculation",()=>/90/.test(String(window.explain("25% of 360")))],
    ["Quadratic equation solving",()=>{const a=String(window.explain("solve x^2 - 5x + 6 = 0"));return /\b2\b/.test(a)&&/\b3\b/.test(a)}],

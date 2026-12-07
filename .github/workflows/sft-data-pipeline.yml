@@ -1,15 +1,7 @@
-name: SFT data and QLoRA pipeline checks
+name: Legacy SFT and QLoRA checks (manual only)
 
 on:
-  push:
-    branches: ["**"]
-    paths:
-      - "training/**"
-      - ".github/workflows/sft-data-pipeline.yml"
-  pull_request:
-    paths:
-      - "training/**"
-      - ".github/workflows/sft-data-pipeline.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

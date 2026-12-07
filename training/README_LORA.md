@@ -1,5 +1,8 @@
 # MathMentor QLoRA fine-tuning
 
+> **LEGACY WORKFLOW — DO NOT RUN FOR THE ACTIVE APP.** This document describes supervised fine-tuning on prepared assistant-response records. MathMentor now uses pretrained-model inference, dynamic response composition, local calculation tools, and reference retrieval as context. Use [README_KAGGLE.md](README_KAGGLE.md) for the current inference-only workflow. The SFT corpus and scripts remain in the repository for historical reference only.
+
+
 This pipeline fine-tunes **Qwen/Qwen3-0.6B** using 4-bit QLoRA. It combines the repository's broad SFT collection, math-tutoring supplements, and optional user-provided datasets.
 
 The repository includes the **15,000-example broad SFT target corpus** as JSONL shards. A source check on the current branch counted **15,060 records across 18 JSONL files**, all with a valid messages-array structure, no malformed JSON, and no exact duplicate full conversations or repeated first prompts within the same domain. The additional 100-example compressed math batch is a separate repository file. These checks are structural; they do not prove factual correctness or semantic uniqueness.

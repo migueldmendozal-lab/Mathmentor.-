@@ -1,11 +1,6 @@
-name: MathMentor broad SFT expansion validation
+name: Legacy MathMentor SFT expansion validation (manual only)
 on:
-  push:
-    branches: [feature/mathmentor-1b-training]
-    paths: ["training/data/*additional_*.jsonl", "training/validate_sft_expansion.py", ".github/workflows/broad-sft-expansion.yml"]
-  pull_request:
-    branches: [feature/mathmentor-1b-training]
-    paths: ["training/data/*additional_*.jsonl", "training/validate_sft_expansion.py", ".github/workflows/broad-sft-expansion.yml"]
+  workflow_dispatch:
 jobs:
   validate:
     runs-on: ubuntu-latest

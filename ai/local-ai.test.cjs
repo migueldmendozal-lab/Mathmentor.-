@@ -37,7 +37,9 @@ function createHarness(overrides = {}) {
     RegExp,
     Math,
     Error,
-    Date
+    Date,
+    setTimeout,
+    clearTimeout
   };
   vm.createContext(context);
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
@@ -58,9 +60,9 @@ test("assistant prompt establishes MathMentor's original, consistent voice", () 
 test("generation uses controlled sampling for more natural language", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
   assert.match(source, /do_sample:\s*true/);
-  assert.match(source, /temperature:\s*0\.7/);
+  assert.match(source, /temperature:\s*0\.65/);
   assert.match(source, /top_p:\s*0\.9/);
-  assert.match(source, /maxNewTokens = asksForDetail \? 280 : 160/);
+  assert.match(source, /maxNewTokens = asksForDetail \? 160 : 96/);
 });
 
 test("open-domain conversation prompt and extended history are enabled", () => {
@@ -69,10 +71,130 @@ test("open-domain conversation prompt and extended history are enabled", () => {
   assert.match(source, /Infer the intent from the full wording and conversation/i);
   assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
   assert.match(source, /Support natural multi-turn dialogue/i);
-  assert.match(source, /\.slice\(-12\)/);
-  assert.match(source, /content\.slice\(0, 1000\)/);
+  assert.match(source, /\.slice\(-HISTORY_MESSAGE_LIMIT\)/);
+  assert.match(source, /content\.slice\(0, HISTORY_CHARACTER_LIMIT\)/);
   assert.match(source, /openEndedConversation:\s*true/);
-  assert.match(source, /conversationHistoryTurns:\s*12/);
+  assert.match(source, /conversationHistoryTurns:\s*HISTORY_MESSAGE_LIMIT/);
+});
+
+test("Router Agent selects only specialists that returned usable evidence", async () => {
+  const { api, window } = createHarness({
+    explain: (question) => question.includes("3x + 5") ? "Calculated result: x = 5." : null,
+    mmDeepMathLocalEngineV6: {
+      resolveSubject: () => ({ subject: "Physics" }),
+      getKnowledge: (_subject, question) => question.includes("quantum") ? ({
+        title: "Quantum entanglement",
+        core: "Entanglement describes correlations in a joint quantum state."
+      }) : null
+    }
+  });
+
+  const learningRoute = await api.routeQuestion("Explain quantum entanglement");
+  assert.deepEqual(Array.from(learningRoute.agents), ["router", "knowledge", "reasoning", "verification"]);
+  assert.match(learningRoute.knowledgeContext, /joint quantum state/);
+  assert.equal(learningRoute.mathToolEvidence, null);
+
+  const calculationRoute = await api.routeQuestion("solve 3x + 5 = 20");
+  assert.deepEqual(Array.from(calculationRoute.agents), ["router", "math-physics", "reasoning", "verification"]);
+  assert.match(calculationRoute.mathToolEvidence, /x = 5/);
+  assert.equal(calculationRoute.knowledgeContext, null);
+  assert.equal(typeof api.routeQuestion, "function");
+});
+
+test("the five local agent roles are exposed as separate pipeline stages", async () => {
+  const { api, window } = createHarness({
+    explain: (question) => question.includes("3x + 5") ? "Calculated result: x = 5." : null,
+    mmDeepMathLocalEngineV6: {
+      resolveSubject: () => ({ subject: "Physics" }),
+      getKnowledge: (_subject, question) => question.includes("quantum") ? ({
+        title: "Quantum entanglement",
+        core: "Entanglement describes correlations in a joint quantum state."
+      }) : null
+    }
+  });
+
+  const route = await api.routeQuestion("Explain quantum entanglement");
+  assert.deepEqual(Array.from(route.agents), ["router", "knowledge", "reasoning", "verification"]);
+  assert.equal(typeof api.runKnowledgeAgent, "function");
+  assert.equal(typeof api.runMathPhysicsAgent, "function");
+  assert.equal(typeof api.runReasoningAgent, "function");
+  assert.equal(typeof api.runVerificationAgent, "function");
+  assert.equal(typeof api.withGenerationTimeout, "function");
+  assert.equal(api.capabilities.fiveRoleAgentOrchestration, true);
+  assert.equal(api.capabilities.calculationConsistencyVerification, true);
+
+  const knowledge = await api.runKnowledgeAgent("Explain quantum entanglement");
+  assert.equal(knowledge.available, true);
+  assert.match(knowledge.context, /joint quantum state/);
+
+  const math = api.runMathPhysicsAgent("solve 3x + 5 = 20");
+  assert.equal(math.available, true);
+  assert.match(math.evidence, /x = 5/);
+});
+
+test("Reasoning Agent extracts assistant text from both supported model output shapes", async () => {
+  const { api } = createHarness();
+  const systemMessage = { role: "system", content: "test" };
+  const messages = [{ role: "user", content: "hello" }];
+  const options = { max_new_tokens: 20 };
+
+  const chatOutput = await api.runReasoningAgent(
+    async (input, generationOptions) => {
+      assert.equal(input.length, 2);
+      assert.equal(generationOptions.max_new_tokens, 20);
+      return [{ generated_text: [
+        { role: "user", content: "hello" },
+        { role: "assistant", content: "Hello there." }
+      ] }];
+    },
+    systemMessage,
+    messages,
+    options
+  );
+  assert.equal(chatOutput, "Hello there.");
+
+  const textOutput = await api.runReasoningAgent(
+    async () => [{ generated_text: "A direct generated answer." }],
+    systemMessage,
+    messages,
+    options
+  );
+  assert.equal(textOutput, "A direct generated answer.");
+  await assert.rejects(
+    () => api.runReasoningAgent(async () => [{ generated_text: "" }], systemMessage, messages, options),
+    /empty answer/i
+  );
+});
+
+test("Verification Agent preserves missing deterministic calculation results", () => {
+  const { api } = createHarness();
+  const route = { mathToolEvidence: "Subtract five, then divide by three. x = 5." };
+
+  const repaired = api.runVerificationAgent("Subtract five from both sides.", route);
+  assert.match(repaired.answer, /Calculation check from MathMentor's local tool/);
+  assert.match(repaired.answer, /x = 5/);
+  assert.equal(repaired.checks.nonEmpty, true);
+  assert.equal(repaired.checks.calculationResultChecked, true);
+  assert.equal(repaired.checks.calculationResultPresent, true);
+  assert.equal(repaired.checks.calculationEvidenceAdded, true);
+
+  const alreadyIncluded = api.runVerificationAgent("The solution is x = 5.", route);
+  assert.equal(alreadyIncluded.answer, "The solution is x = 5.");
+  assert.equal(alreadyIncluded.checks.calculationEvidenceAdded, false);
+  assert.equal(alreadyIncluded.checks.calculationResultPresent, true);
+
+  const percentage = api.runVerificationAgent("The result is 8.", {
+    mathToolEvidence: "20% of 50 = 10."
+  });
+  assert.match(percentage.answer, /20% of 50 = 10/);
+  assert.equal(percentage.checks.calculationResultChecked, true);
+  assert.equal(percentage.checks.calculationResultPresent, true);
+  assert.equal(percentage.checks.calculationEvidenceAdded, true);
+
+  const ordinary = api.runVerificationAgent("Hello!", { mathToolEvidence: null });
+  assert.equal(ordinary.answer, "Hello!");
+  assert.equal(ordinary.checks.calculationResultChecked, false);
+  assert.throws(() => api.runVerificationAgent("  ", {}), /empty answer/i);
 });
 
 test("local module exposes its local-first capability contract", () => {
@@ -231,86 +353,22 @@ test("intent detector handles punctuation and repeated whitespace", async () => 
   assert.equal(practice.id, "practice");
 });
 
-test("ordinary greetings are answered without loading the generative model", async () => {
-  const { api, calls } = createHarness();
-  const answer = await api.generate([{ role: "user", content: "hello" }]);
-  assert.match(answer, /MathMentor/i);
-  assert.match(answer, /help/i);
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
-});
-
-test("everyday small talk works without loading the local language model", async () => {
-  const { api, calls } = createHarness();
-  const cases = [
-    ["wyd", /here in this chat/i],
-    ["wyd rn", /here in this chat/i],
-    ["what are you doing rn?", /here in this chat/i],
-    ["how are you doing?", /don't experience days|ready to chat/i],
-    ["I'm good", /glad to hear it/i],
-    ["not much", /fair enough/i],
-    ["idk", /that's okay/i],
-    ["wbu", /don't have personal experiences/i],
-    ["nice to meet you", /nice to meet you too/i],
-    ["what's up bro", /what's on your mind/i],
-    ["how was your day?", /don't experience days|don't experience days like a person/i],
-    ["can we talk", /what's on your mind/i],
-    ["are you there?", /i'm here|i am here/i],
-    ["im bored", /word game|interesting fact|casual chat/i],
-    ["lol", /haha|what happened/i],
-    ["bruh", /what's going on/i],
-    ["alr", /what should we tackle next/i],
-    ["good night", /good night/i],
-    ["I'm confused", /which part is confusing/i],
-    ["I had a bad day", /rough day/i],
-    ["I'm stressed", /one small step/i],
-    ["I'm happy", /great to hear/i],
-    ["sorry", /no worries/i]
-  ];
-
-  for (const [message, expected] of cases) {
-    const answer = await api.generate([{ role: "user", content: message }]);
-    assert.match(answer, expected, "Unexpected response for: " + message);
-  }
-
-  assert.equal(calls.length, 0, "Small talk should not fetch the taxonomy, intent data, or model.");
-  assert.equal(api.isReady(), false, "Small talk should not download the language model.");
-  assert.equal(api.capabilities.everydayConversation, true);
-});
-
-test("broad human conversation intents receive fast replies before model loading", async () => {
+test("casual messages use the generated model rather than canned reply shortcuts", () => {
   const { api } = createHarness();
-  const cases = [
-    ["May u help me?", /of course/i],
-    ["Can you help me?", /of course/i],
-    ["I need help", /what do you need help with/i],
-    ["Can I ask you something?", /ask away/i],
-    ["Guess what", /what happened/i],
-    ["I'm back", /welcome back/i],
-    ["brb", /no rush/i],
-    ["I don't get it", /explain differently/i],
-    ["Surprise me", /octopuses/i],
-    ["I'm nervous", /what's making you feel that way/i],
-    ["I did it!", /celebrating/i],
-    ["just kidding", /got it/i],
-    ["any advice?", /what's the situation/i],
-    ["good morning", /hope today goes well/i],
-    ["I'm tired", /breather/i]
-  ];
-  for (const [message, expected] of cases) {
-    const answer = await api.generate([{ role: "user", content: message }]);
-    assert.match(answer, expected, "Unexpected response for: " + message);
-  }
-  assert.equal(api.isReady(), false, "Common conversation intents should not require model loading.");
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.equal(api.capabilities.dynamicResponseComposition, true);
+  assert.equal(api.capabilities.prewrittenAnswerShortcuts, false);
+  assert.equal(api.capabilities.supervisedQAndATrainingRequired, false);
+  assert.doesNotMatch(source, /function answerCommonQuestion/);
+  assert.doesNotMatch(source, /function answerEverydayConversation/);
+  assert.doesNotMatch(source, /function answerContextualConversation/);
 });
 
-test("a greeting followed by a social question receives one natural reply", async () => {
-  const { api, calls } = createHarness();
-  const answer = await api.generate([
-    { role: "user", content: "Hey, how are you?" }
-  ]);
-  assert.match(answer, /here and ready to chat/i);
-  assert.equal(calls.length, 0);
+test("explanation intent does not request unsolicited examples", async () => {
+  const { api } = createHarness();
+  const intent = await api.detectIntent("Explain how gravity works");
+  assert.equal(intent.id, "explain");
+  assert.match(intent.guidance, /Do not add examples unless explicitly requested/i);
 });
 
 test("everyday writing and social prompts do not trigger academic retrieval", async () => {
@@ -347,17 +405,30 @@ test("unrelated creative-writing prompts are not forced into an academic subject
   }
 });
 
-test("built-in maths solver answers before generative model loading", async () => {
-  const { api, window, calls } = createHarness();
-  window.explain = (question) => question.includes("3x + 5") ? "Subtract five, then divide by three. x = 5." : null;
-  const answer = await api.generate([{ role: "user", content: "solve 3x + 5 = 20" }]);
-  assert.match(answer, /x\s*=\s*5/);
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
+test("math tools calculate on demand and do not answer unrelated chat", () => {
+  const { api, window } = createHarness();
+  let calls = 0;
+  window.explain = (question) => {
+    calls += 1;
+    return question.includes("3x + 5") ? "Subtract five, then divide by three. x = 5." : null;
+  };
+  assert.match(api.solveMathTool("solve 3x + 5 = 20"), /x\s*=\s*5/);
+  assert.equal(api.solveMathTool("hello"), null);
+  assert.equal(calls, 1);
 });
 
-test("curated knowledge is used when the subject engine recognizes a topic", async () => {
-  const { api, window, calls } = createHarness();
+test("Math tool routing recognizes natural percentage questions", () => {
+  const { api, window } = createHarness({
+    explain: (question) => /20% of 50/i.test(question) ? "20% of 50 = 10." : null
+  });
+
+  const percentage = api.solveMathTool("What is 20% of 50?");
+  assert.match(percentage, /20% of 50 = 10/);
+  assert.equal(window.MathMentorLocalAI.runMathPhysicsAgent("What is 20% of 50?").available, true);
+});
+
+test("retrieved subject notes are supporting context, never a stored final answer", async () => {
+  const { api, window } = createHarness();
   window.mmDeepMathLocalEngineV6 = {
     resolveSubject: () => ({ subject: "Physics" }),
     getKnowledge: () => ({
@@ -365,33 +436,32 @@ test("curated knowledge is used when the subject engine recognizes a topic", asy
       core: "Entanglement is a property of a joint quantum state.",
       method: "Describe the joint state and measurement correlations.",
       misconception: "It does not permit faster-than-light messaging.",
-      example: "Two measured systems can show correlated outcomes."
+      example: "THIS STORED EXAMPLE MUST NOT ENTER CHAT CONTEXT."
     })
   };
-  const answer = await api.generate([{ role: "user", content: "Explain quantum entanglement" }]);
-  assert.match(answer, /Quantum entanglement/);
-  assert.match(answer, /joint quantum state/);
-  assert.match(answer, /Worked example/);
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
+  const context = await api.getReferenceContext("Explain quantum entanglement");
+  assert.match(context, /Quantum entanglement/);
+  assert.match(context, /joint quantum state/);
+  assert.match(context, /supporting material only/);
+  assert.doesNotMatch(context, /THIS STORED EXAMPLE MUST NOT ENTER CHAT CONTEXT/);
+  assert.doesNotMatch(context, /Worked example/);
 });
 
-test("follow-up explanations preserve the built-in tutor path", async () => {
-  const { api, window, calls } = createHarness();
-  let receivedHistory = null;
-  window.explainWithBuiltInTutor = (question, history) => {
-    receivedHistory = history;
-    return "Because the two steps are connected by the same conservation rule, the result follows.";
-  };
-  const history = [
-    { role: "user", content: "Explain conservation of energy" },
-    { role: "assistant", content: "Energy is conserved in an isolated system." }
-  ];
-  const answer = await api.generate([...history, { role: "user", content: "why?" }]);
-  assert.match(answer, /conservation rule/);
-  assert.deepEqual(receivedHistory, history.concat([{ role: "user", content: "why?" }]));
-  assert.equal(calls.length, 0);
-  assert.equal(api.isReady(), false);
+test("follow-up messages do not use the legacy built-in tutor answer path", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.doesNotMatch(source, /answerContextualConversation/);
+  assert.doesNotMatch(source, /answerFromKnowledge/);
+  assert.doesNotMatch(source, /explainWithBuiltInTutor/);
+  assert.match(source, /Support natural multi-turn dialogue/);
+});
+
+test("calculation and reference context are passed to the language model for fresh composition", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /Deterministic calculation evidence from a local tool follows/);
+  assert.match(source, /Retrieved reference context/);
+  assert.match(source, /Generate every response for the current request/);
+  assert.match(source, /runReasoningAgent\(pipe, system, safeMessages/);
+  assert.match(source, /runVerificationAgent\(draft, route\)/);
 });
 
 test("subject catalog returns the complete structured hierarchy", async () => {
@@ -625,14 +695,14 @@ test("natural-language paraphrases can match a subject topic", async () => {
   assert.equal(result.matchType, "synonym");
 });
 
-test("a paraphrased topic can retrieve its canonical curated lesson locally", async () => {
+test("a paraphrased topic retrieves supporting context without returning a prepared answer", async () => {
   const requested = [];
   const curatedEntry = {
     title: "Cell division",
     core: "Cell division produces new cells from an existing cell.",
     method: "Describe the stages of the cell cycle and the division process.",
     misconception: "Mitosis and meiosis are not the same process.",
-    example: "Mitosis produces two daughter cells."
+    example: "THIS EXAMPLE IS NOT FOR THE CHAT MODEL."
   };
   const { api, window } = createHarness({
     mmDeepMathLocalEngineV6: {
@@ -645,53 +715,85 @@ test("a paraphrased topic can retrieve its canonical curated lesson locally", as
     }
   });
 
-  const answer = await api.generate([
-    { role: "user", content: "How do cells split into two?" }
-  ]);
-
-  assert.match(answer, /Cell division/);
-  assert.match(answer, /Cell division produces new cells/);
-  assert.ok(answer.includes("Local knowledge match: Biology / Cell division"));
+  const context = await api.getReferenceContext("How do cells split into two?");
+  assert.match(context, /Cell division/);
+  assert.match(context, /Cell division produces new cells/);
+  assert.doesNotMatch(context, /THIS EXAMPLE IS NOT FOR THE CHAT MODEL/);
   assert.ok(requested.includes("Biology:Cell division"));
-  assert.equal(api.isReady(), false);
   assert.ok(window.mmDeepMathLocalEngineV6);
 });
 
+test("the chat UI has no deterministic greeting or fixed lesson fallback", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.doesNotMatch(html, /Handle simple greetings deterministically/);
+  assert.doesNotMatch(html, /window\.explainWithBuiltInTutor\(question,previous\)/);
+  assert.match(html, /solveTool\(question\)/);
+  assert.match(html, /no stored lesson was substituted/);
+});
 
 
-test("contextual short replies are understood as real follow-ups", async () => {
+test("generation routes the question while the model loads", () => {
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.match(source, /Promise\.all\(\[routeQuestion\(question\), load\(\)\]\)/);
+  assert.match(source, /knowledgeContext\.slice\(0, KNOWLEDGE_CONTEXT_CHARACTER_LIMIT\)/);
+  assert.match(source, /historyCharactersPerMessage:\s*HISTORY_CHARACTER_LIMIT/);
+  assert.equal(createHarness().api.capabilities.conversationHistoryTurns, 4);
+  assert.equal(createHarness().api.capabilities.historyCharactersPerMessage, 450);
+  assert.equal(createHarness().api.capabilities.knowledgeContextCharacterLimit, 1800);
+});
+
+test("everyday conversation skips slow taxonomy and knowledge routing", async () => {
   const { api, calls } = createHarness();
-  const answer = await api.generate([
-    { role: "user", content: "Can you help me?" },
-    { role: "assistant", content: "Of course! What do you need help with? You can ask me anything, or tell me what's going on." },
-    { role: "user", content: "On math" }
-  ]);
-  assert.match(answer, /Math it is/i);
-  assert.match(answer, /Send the exact problem/i);
-  assert.match(answer, /show the steps/i);
-  assert.equal(calls.length, 0, "A contextual short reply should not need a model download.");
+  const route = await api.routeQuestion("hey, what's up?");
+  assert.equal(route.fastConversationRoute, true);
+  assert.deepEqual(Array.from(route.agents), ["router", "reasoning", "verification"]);
+  assert.equal(route.knowledgeContext, null);
+  assert.deepEqual(calls, []);
 });
 
-test("topic fragments work even when they arrive without a long sentence", async () => {
-  const { api } = createHarness();
-  const cases = [
-    ["math", /Math it is/i],
-    ["for science", /Science it is/i],
-    ["on coding", /Coding, then/i],
-    ["writing", /Writing it is/i],
-    ["history", /History, got it/i]
-  ];
-  for (const [message, expected] of cases) {
-    assert.match(await api.generate([{ role: "user", content: message }]), expected, message);
-  }
+test("academic and calculation questions retain specialist routing", async () => {
+  const { api } = createHarness({
+    explain: question => question.includes("20% of 50") ? "20% of 50 = 10." : null
+  });
+  const lesson = await api.routeQuestion("Explain photosynthesis");
+  assert.equal(lesson.fastConversationRoute, undefined);
+  assert.ok(Array.from(lesson.agents).includes("knowledge") || lesson.taxonomyRoute);
+  const calculation = await api.routeQuestion("What is 20% of 50?");
+  assert.ok(Array.from(calculation.agents).includes("math-physics"));
 });
 
-test("MathMentor resolves a user's selection from its previous suggestions", async () => {
+test("answer-first style avoids preambles and unsolicited examples", () => {
   const { api } = createHarness();
-  const answer = await api.generate([
-    { role: "assistant", content: "Want a quick word game, a random interesting fact, or just a casual chat?" },
-    { role: "user", content: "the first one" }
-  ]);
-  assert.match(answer, /word chain/i);
-  assert.match(answer, /planet/i);
+  const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
+  assert.equal(api.capabilities.answerFirstConversationStyle, true);
+  assert.equal(api.capabilities.fastGeneralConversationRouting, true);
+  assert.match(source, /begin with the answer or the requested action, not an introduction/i);
+  assert.match(source, /Never start with filler such as 'Sure'/i);
+  assert.match(source, /Do not add illustrative examples, analogies, sample questions, practice problems/i);
+  assert.match(source, /maxNewTokens = asksForDetail \? 144 : 64/);
+});
+
+test("only one local inference runs at a time", async () => {
+  const { api } = createHarness();
+  let release;
+  const first = api.runExclusiveGeneration(
+    () => new Promise(resolve => { release = resolve; }),
+    1000
+  );
+  await Promise.resolve();
+  await assert.rejects(
+    () => api.runExclusiveGeneration(async () => "should not run", 1000),
+    /previous local response is still finishing/i
+  );
+  release("first response");
+  assert.equal(await first, "first response");
+  assert.equal(await api.runExclusiveGeneration(async () => "next response", 1000), "next response");
+});
+
+test("generation timeout rejects stalled inference and clears its timer", async () => {
+  const { api } = createHarness();
+  await assert.rejects(
+    () => api.withGenerationTimeout(new Promise(() => {}), 5),
+    /timed out after 0 seconds/i
+  );
 });
