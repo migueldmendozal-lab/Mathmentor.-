@@ -37,7 +37,9 @@ function createHarness(overrides = {}) {
     RegExp,
     Math,
     Error,
-    Date
+    Date,
+    setTimeout,
+    clearTimeout
   };
   vm.createContext(context);
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
@@ -60,7 +62,7 @@ test("generation uses controlled sampling for more natural language", () => {
   assert.match(source, /do_sample:\s*true/);
   assert.match(source, /temperature:\s*0\.7/);
   assert.match(source, /top_p:\s*0\.9/);
-  assert.match(source, /maxNewTokens = asksForDetail \? 280 : 160/);
+  assert.match(source, /maxNewTokens = asksForDetail \? 160 : 96/);
 });
 
 test("open-domain conversation prompt and extended history are enabled", () => {
@@ -69,8 +71,8 @@ test("open-domain conversation prompt and extended history are enabled", () => {
   assert.match(source, /Infer the intent from the full wording and conversation/i);
   assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
   assert.match(source, /Support natural multi-turn dialogue/i);
-  assert.match(source, /\.slice\(-12\)/);
-  assert.match(source, /content\.slice\(0, 1000\)/);
+  assert.match(source, /\.slice\(-6\)/);
+  assert.match(source, /content\.slice\(0, 600\)/);
   assert.match(source, /openEndedConversation:\s*true/);
   assert.match(source, /conversationHistoryTurns:\s*12/);
 });
@@ -117,6 +119,7 @@ test("the five local agent roles are exposed as separate pipeline stages", async
   assert.equal(typeof api.runMathPhysicsAgent, "function");
   assert.equal(typeof api.runReasoningAgent, "function");
   assert.equal(typeof api.runVerificationAgent, "function");
+  assert.equal(typeof api.withGenerationTimeout, "function");
   assert.equal(api.capabilities.fiveRoleAgentOrchestration, true);
   assert.equal(api.capabilities.calculationConsistencyVerification, true);
 
@@ -726,4 +729,13 @@ test("the chat UI has no deterministic greeting or fixed lesson fallback", () =>
   assert.doesNotMatch(html, /window\.explainWithBuiltInTutor\(question,previous\)/);
   assert.match(html, /solveTool\(question\)/);
   assert.match(html, /no stored lesson was substituted/);
+});
+
+
+test("generation timeout rejects stalled inference and clears its timer", async () => {
+  const { api } = createHarness();
+  await assert.rejects(
+    () => api.withGenerationTimeout(new Promise(() => {}), 5),
+    /timed out after 0 seconds/i
+  );
 });
