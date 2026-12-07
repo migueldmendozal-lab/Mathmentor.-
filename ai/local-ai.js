@@ -719,8 +719,7 @@ async function generate(messages, onProgress) {
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
     // Keep only the most recent turns needed for conversational continuity.
-    // Preserve a wider conversational window so the assistant can follow
-    // stories, topic changes, references, and multi-turn discussions.
+    // Keep mobile inference bounded while retaining the latest conversational context.
     .slice(-6)
     .map((item) => ({ role: item.role, content: item.content.slice(0, 600) }));
 
