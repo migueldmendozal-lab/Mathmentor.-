@@ -24,6 +24,9 @@ Curated knowledge routing is deterministic retrieval, not additional neural-netw
 - The first load needs an internet connection to download the model and runtime.
 - Browser caching is enabled when supported. After the files are cached, text generation runs in the browser on the device.
 - WebGPU is attempted when the browser exposes a compatible adapter; model initialization falls back to CPU/WASM if it is unavailable or fails. Older or low-memory phones may be slow or may not have enough memory to load the model.
+- Generation keeps at most the latest 6 chat messages and 600 characters per message to limit mobile prompt size.
+- Normal replies are capped at 96 new tokens; explicit detailed requests are capped at 160 new tokens.
+- A 90-second generation timeout reports a recoverable error instead of leaving the chat in an endless thinking state. If inference times out, reload the page before retrying because the underlying browser inference may still be finishing.
 - Prompts and conversation messages are not sent to an AI provider by this local chat path.
 
 ## Backend
