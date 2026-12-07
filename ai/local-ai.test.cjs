@@ -449,7 +449,8 @@ test("calculation and reference context are passed to the language model for fre
   assert.match(source, /Deterministic calculation evidence from a local tool follows/);
   assert.match(source, /Retrieved reference context/);
   assert.match(source, /Generate every response for the current request/);
-  assert.match(source, /await pipe\(\[system, \.\.\.safeMessages\]/);
+  assert.match(source, /runReasoningAgent\(pipe, system, safeMessages/);
+  assert.match(source, /runVerificationAgent\(draft, route\)/);
 });
 
 test("subject catalog returns the complete structured hierarchy", async () => {
