@@ -627,8 +627,28 @@ function runMathPhysicsAgent(question) {
  * Router Agent: coordinates the local specialists without loading extra
  * models. Only agents with usable evidence are selected.
  */
+function shouldUseAcademicRouting(question) {
+  if (selectedSubject()) return true;
+  const q = cleanQuestion(question);
+  if (!q) return false;
+  if (collectMathToolEvidence(q)) return true;
+  return /\\b(explain|define|teach|lesson|homework|worksheet|quiz|practice|solve|calculate|evaluate|compute|simplify|differentiate|integrate|factor|equation|formula|theorem|proof|derive|algebra|geometry|calculus|trigonometry|statistics|probability|physics|chemistry|biology|photosynthesis|gravity|velocity|acceleration|force|molecule|cell division|machine learning|programming|history of|economic|linguistic|psychology)\\b/i.test(q);
+}
+
 async function routeQuestion(question) {
   const clean = cleanQuestion(question);
+  // Everyday chat and general questions do not need taxonomy, intent, or
+  // reference retrieval. Skipping those lookups removes avoidable latency.
+  if (!shouldUseAcademicRouting(clean)) {
+    return Object.freeze({
+      agents: Object.freeze(["router", "reasoning", "verification"]),
+      taxonomyRoute: null,
+      questionIntent: null,
+      mathToolEvidence: null,
+      knowledgeContext: null,
+      fastConversationRoute: true
+    });
+  }
   const [taxonomy, intentData, knowledgeAgent] = await Promise.all([
     loadSubjectTaxonomy(),
     loadQuestionIntents(),
@@ -747,10 +767,12 @@ async function generate(messages, onProgress) {
       "MathMentor's voice is clear, curious, practical, quietly confident, and natural. Be specific; be lightly playful only when the user sets that tone.",
       "Infer the intent from the full wording and conversation. Handle unfamiliar topics and unusual phrasings gracefully. Treat fragments, slang, typos, corrections, jokes, feelings, and topic changes as normal communication.",
       "Support natural multi-turn dialogue: use relevant history, resolve references such as 'that' and 'the first one', and do not ask users to repeat information they already gave.",
+      "Answer-first rule: begin with the answer or the requested action, not an introduction. Never start with filler such as 'Sure', 'Of course', 'Let's dive in', 'Here's a breakdown', or a preview of what you will say.",
       "Answer the actual request directly. Chat, teach, draft, translate, summarize, or reason about code according to what the user asks. Do not force ordinary messages into an academic lesson.",
+      "For follow-ups and short replies, use conversation history to understand the reference and respond naturally. Do not restate the question or recap the conversation unless asked.",
       "For technical work, use supplied deterministic results exactly, explain only the needed method, and state when no supported tool result exists.",
       "Generate every response for the current request. Compose a fresh answer; do not use fixed greetings, canned replies, stored lesson text, or copied response templates.",
-      "Do not add illustrative examples, analogies, sample questions, or practice problems unless explicitly requested.",
+      "Do not add illustrative examples, analogies, sample questions, practice problems, or unsolicited step-by-step previews unless explicitly requested. If the user asks a simple question, keep the answer short.";
       mathToolEvidence
         ? ("Deterministic calculation evidence from a local tool follows. Preserve these results exactly and do not invent extra calculations: " + mathToolEvidence.slice(0, 1800))
         : "No deterministic calculation result is available; do not claim a tool verified the answer.",
@@ -778,7 +800,7 @@ async function generate(messages, onProgress) {
   // Short questions get a smaller generation budget for faster first-token
   // and total response time. Explicit requests for depth retain more room.
   const asksForDetail = /\b(step by step|in detail|detailed|derive|proof|comprehensive|long explanation|show all steps|deeply)\b/i.test(question);
-  const maxNewTokens = asksForDetail ? 160 : 96;
+  const maxNewTokens = asksForDetail ? 144 : 64;
   const draft = await runExclusiveGeneration(() => runReasoningAgent(pipe, system, safeMessages, {
     max_new_tokens: maxNewTokens,
     do_sample: true,
@@ -832,6 +854,9 @@ window.MathMentorLocalAI = {
     generationTimeoutMs: GENERATION_TIMEOUT_MS,
     adaptiveResponseStyle: true,
     sampledNaturalGeneration: true,
+    answerFirstConversationStyle: true,
+    fastGeneralConversationRouting: true,
+    normalReplyTokenLimit: 64,
     openEndedConversation: true,
     everydayConversation: true,
     liveWebSearch: false
