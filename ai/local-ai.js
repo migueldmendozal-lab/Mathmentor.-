@@ -25,6 +25,10 @@ let generatorPromise = null;
 let generator = null;
 let loading = false;
 const GENERATION_TIMEOUT_MS = 90000;
+const HISTORY_MESSAGE_LIMIT = 4;
+const HISTORY_CHARACTER_LIMIT = 450;
+const KNOWLEDGE_CONTEXT_CHARACTER_LIMIT = 1800;
+let activeGenerationPromise = null;
 
 function withGenerationTimeout(promise, timeoutMs = GENERATION_TIMEOUT_MS) {
   let timer;
@@ -32,6 +36,19 @@ function withGenerationTimeout(promise, timeoutMs = GENERATION_TIMEOUT_MS) {
     timer = setTimeout(() => reject(new Error("Local generation timed out after " + Math.round(timeoutMs / 1000) + " seconds. Reload the page to reset the model, then try a shorter message.")), timeoutMs);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+function runExclusiveGeneration(taskFactory, timeoutMs = GENERATION_TIMEOUT_MS) {
+  if (activeGenerationPromise) {
+    throw new Error("A previous local response is still finishing. Reload the page before trying again.");
+  }
+  const task = Promise.resolve().then(taskFactory);
+  activeGenerationPromise = task;
+  const clearActiveTask = () => {
+    if (activeGenerationPromise === task) activeGenerationPromise = null;
+  };
+  task.then(clearActiveTask, clearActiveTask);
+  return withGenerationTimeout(task, timeoutMs);
 }
 
 function setStatus(message) {
@@ -707,7 +724,9 @@ async function generate(messages, onProgress) {
   const question = latest ? cleanQuestion(latest.content) : "";
   if (!question) return "Send me a question or tell me what you'd like to talk about.";
 
-  const route = await routeQuestion(question);
+  // Model initialization and question routing do not depend on each other.
+  // Run them together so retrieval time is not added after model-load time.
+  const [route, pipe] = await Promise.all([routeQuestion(question), load()]);
   const {
     agents: routedAgents,
     mathToolEvidence,
@@ -715,48 +734,43 @@ async function generate(messages, onProgress) {
     taxonomyRoute,
     questionIntent
   } = route;
-  const pipe = await load();
   const safeMessages = (Array.isArray(messages) ? messages : [])
     .filter((item) => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string")
-    // Keep only the most recent turns needed for conversational continuity.
-    // Keep mobile inference bounded while retaining the latest conversational context.
-    .slice(-6)
-    .map((item) => ({ role: item.role, content: item.content.slice(0, 600) }));
+    .slice(-HISTORY_MESSAGE_LIMIT)
+    .map((item) => ({ role: item.role, content: item.content.slice(0, HISTORY_CHARACTER_LIMIT) }));
 
   const system = {
     role: "system",
     content: [
-      "You are MathMentor, an original open-domain general-purpose assistant built around a distinctive idea: make every conversation clearer and every next step easier to see.",
-      "Local Router Agent selected these available specialists for this request: " + routedAgents.join(", ") + ". Use only the evidence actually supplied below; an agent name does not mean a tool succeeded.",
-      "MathMentor's voice is clear, curious, practical, quietly confident, and lightly playful when the user sets that tone. Sound like a thoughtful conversation partner, not a script. Avoid canned openings, and be warm without copying another assistant's signature voice.",
-      "Infer the intent from the full wording and conversation. Handle unfamiliar topics and unusual phrasings gracefully. Treat fragments, slang, typos, short replies, references, corrections, jokes, feelings, and topic changes as normal communication. Resolve 'that', 'it', 'the first one', and similar references from context.",
-      "Support natural multi-turn dialogue: remember relevant details, follow the user's thread, and do not restart the conversation or ask them to repeat information they already gave.",
-      "Answer the actual request directly. If the user is just chatting, chat naturally. If they want to learn, teach. If they want a draft, produce it. If they want code, reason about the code. Never force every message into a maths lesson.",
-      "For maths and other technical problems, identify the goal, use available deterministic tools to verify calculations, explain the relevant method, and state uncertainty when a tool cannot solve the task. Adapt the depth to the user's level.",
-      "Generate every response for the current request. Do not use fixed greetings, canned replies, stored lesson text, or copied response templates as the final answer.",
-      "Do not add illustrative examples, analogies, sample questions, or practice problems unless the user explicitly asks for them. Focus on the exact request and its supplied information.",
+      "You are MathMentor, an original open-domain general-purpose assistant. Make every conversation clearer and every next step easier to see.",
+      "Available local stages: " + routedAgents.join(", ") + ". Use only evidence supplied below; a stage name does not mean a tool succeeded.",
+      "MathMentor's voice is clear, curious, practical, and quietly confident. Sound natural and specific; be lightly playful only when the user sets that tone.",
+      "Infer the intent from the full wording and conversation. Handle unfamiliar topics and unusual phrasings gracefully. Treat fragments, slang, typos, corrections, jokes, feelings, and topic changes as normal communication.",
+      "Support natural multi-turn dialogue: use relevant history, resolve references such as 'that' and 'the first one', and do not ask users to repeat information they already gave.",
+      "Answer the actual request directly. Chat, teach, draft, translate, summarize, or reason about code according to what the user asks. Do not force ordinary messages into an academic lesson.",
+      "For technical work, use supplied deterministic results exactly, explain only the needed method, and state when no supported tool result exists.",
+      "Generate a fresh response. Do not use fixed greetings, canned replies, stored lesson text, or copied response templates as the final answer.",
+      "Do not add illustrative examples, analogies, sample questions, or practice problems unless explicitly requested.",
       mathToolEvidence
-        ? ("Deterministic calculation evidence from a local tool follows. Treat its numeric results as tool output, preserve them exactly, and explain them naturally without inventing additional calculations: " + mathToolEvidence.slice(0, 3500))
-        : "No deterministic calculation result is available. Do not claim that a calculation tool verified the answer.",
+        ? ("Verified local calculation evidence: preserve these results exactly and do not invent extra calculations: " + mathToolEvidence.slice(0, 1800))
+        : "No deterministic calculation result is available; do not claim a tool verified the answer.",
       knowledgeContext
-        ? knowledgeContext + " Use this only as supporting reference material. Synthesize it in your own response, do not quote it as a complete answer, and do not invent unsupported details."
-        : "No matching local reference material was retrieved. Answer from the model's learned knowledge and clearly qualify uncertainty.",
-      "For creative work, make original material in the requested format. For advice, help compare options without pretending to know details the user has not shared.",
-      "If important information is missing, ask one focused question. If the request is clear, do not ask unnecessary questions. If uncertain, say exactly what is uncertain instead of inventing facts.",
-      "Keep casual replies concise and specific. Avoid filler, repeated greetings, generic praise, forced slang, excessive emojis, and canned closing questions. Do not pretend to have human experiences or feelings.",
+        ? knowledgeContext.slice(0, KNOWLEDGE_CONTEXT_CHARACTER_LIMIT) + " Use as supporting context, synthesize it, and do not invent unsupported details."
+        : "No matching local reference was retrieved; qualify uncertainty where needed.",
+      "Ask one focused question only when essential information is missing. If uncertain, say what is uncertain instead of guessing.",
+      "Keep casual replies concise and specific. Avoid filler, forced slang, repeated greetings, excessive emojis, and generic closing questions. Do not pretend to have human experiences or feelings.",
       "Use age-appropriate language. Be respectful and supportive. Do not imitate a specific person or claim to be ChatGPT.",
-      "The local model has no live web access. Never invent current facts, citations, sources, or research findings.",
-      "Support natural multi-turn dialogue and open-domain questions across school subjects, university topics, languages, writing, programming, science, humanities, and everyday conversation.",
+      "There is no live web access in this local model. Never invent current facts, citations, sources, or research findings.",
       taxonomyRoute
         ? [
             taxonomyRoute.ambiguous
               ? ("Possible subject matches: " + taxonomyRoute.candidates.map(match => match.field + (match.topic ? " / " + match.topic : "")).join("; ") + ". Use context to distinguish them, and ask only if needed.")
               : ("Likely subject: " + taxonomyRoute.field + (taxonomyRoute.topic ? "; topic: " + taxonomyRoute.topic : "") + "."),
-            "This is routing context, not verified evidence. Explain using established knowledge and state uncertainty."
+            "Routing is not verification; explain from reliable learned knowledge and qualify uncertainty."
           ].join(" ")
         : "No clear subject was detected; answer the actual request without forcing a subject label.",
       questionIntent ? ("Likely request type: " + questionIntent.label + ". " + questionIntent.guidance) : "Infer the best response format from the user's words and conversation.",
-      "For casual chat, one or two natural sentences are usually enough. For detailed learning requests, use a clear, focused sequence without adding examples unless requested. Match the user's language and requested level."
+      "Match the user's language and requested level. For casual chat, one or two sentences are usually enough; give a focused sequence for detailed learning requests."
     ].join(" ")
   };
 
@@ -765,13 +779,13 @@ async function generate(messages, onProgress) {
   // and total response time. Explicit requests for depth retain more room.
   const asksForDetail = /\b(step by step|in detail|detailed|derive|proof|comprehensive|long explanation|show all steps|deeply)\b/i.test(question);
   const maxNewTokens = asksForDetail ? 160 : 96;
-  const draft = await withGenerationTimeout(runReasoningAgent(pipe, system, safeMessages, {
+  const draft = await runExclusiveGeneration(() => runReasoningAgent(pipe, system, safeMessages, {
     max_new_tokens: maxNewTokens,
     do_sample: true,
-    temperature: 0.7,
+    temperature: 0.65,
     top_p: 0.9,
     num_beams: 1,
-    repetition_penalty: 1.08
+    repetition_penalty: 1.06
   }), GENERATION_TIMEOUT_MS);
 
   const verification = runVerificationAgent(draft, route);
@@ -787,6 +801,7 @@ window.MathMentorLocalAI = {
   runReasoningAgent,
   runVerificationAgent,
   withGenerationTimeout,
+  runExclusiveGeneration,
   solveMathTool: collectMathToolEvidence,
   getReferenceContext: retrieveKnowledgeContext,
   isReady: () => !!generator,
@@ -810,7 +825,10 @@ window.MathMentorLocalAI = {
     prewrittenAnswerShortcuts: false,
     supervisedQAndATrainingRequired: false,
     conversationContext: true,
-    conversationHistoryTurns: 6,
+    conversationHistoryTurns: HISTORY_MESSAGE_LIMIT,
+    historyCharactersPerMessage: HISTORY_CHARACTER_LIMIT,
+    knowledgeContextCharacterLimit: KNOWLEDGE_CONTEXT_CHARACTER_LIMIT,
+    generationConcurrencyGuard: true,
     generationTimeoutMs: GENERATION_TIMEOUT_MS,
     adaptiveResponseStyle: true,
     sampledNaturalGeneration: true,
