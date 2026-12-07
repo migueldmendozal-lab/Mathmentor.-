@@ -60,7 +60,7 @@ test("assistant prompt establishes MathMentor's original, consistent voice", () 
 test("generation uses controlled sampling for more natural language", () => {
   const source = fs.readFileSync(path.join(__dirname, "local-ai.js"), "utf8");
   assert.match(source, /do_sample:\s*true/);
-  assert.match(source, /temperature:\s*0\.7/);
+  assert.match(source, /temperature:\s*0\.65/);
   assert.match(source, /top_p:\s*0\.9/);
   assert.match(source, /maxNewTokens = asksForDetail \? 160 : 96/);
 });
@@ -71,7 +71,7 @@ test("open-domain conversation prompt and extended history are enabled", () => {
   assert.match(source, /Infer the intent from the full wording and conversation/i);
   assert.match(source, /Handle unfamiliar topics and unusual phrasings gracefully/i);
   assert.match(source, /Support natural multi-turn dialogue/i);
-  assert.match(source, /\.slice\(-4\)/);
+  assert.match(source, /\.slice\(-HISTORY_MESSAGE_LIMIT\)/);
   assert.match(source, /content\.slice\(0, HISTORY_CHARACTER_LIMIT\)/);
   assert.match(source, /openEndedConversation:\s*true/);
   assert.match(source, /conversationHistoryTurns:\s*4/);
