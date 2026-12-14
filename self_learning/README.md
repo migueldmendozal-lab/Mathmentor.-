@@ -68,7 +68,8 @@ API docs: http://127.0.0.1:8787/docs
 - `POST /feedback` — records good/bad feedback. Set `approve_for_learning: true` only after reviewing the response or correction.
 - `GET /memory` — lists approved knowledge.
 - `POST /memory` — manually adds a note you have reviewed.
-- `GET /training/export` — exports only explicitly approved feedback records for a later fine-tuning workflow.
+- `GET /training/export` — returns approved training records as JSON.
+- `GET /training/export.jsonl` — downloads approved chat-format JSONL for a later fine-tuning workflow.
 
 Example chat request:
 
@@ -88,6 +89,8 @@ Example correction:
 ```
 
 ## Frontend integration
+
+The MathMentor tutor now tries `http://127.0.0.1:8787/chat` first for persistent memory and approved feedback. If the local backend is not running, it falls back to the existing in-browser model. Start this backend on the same device as the browser to enable persistent learning. For a custom hosted domain, add it to the CORS allowlist in `main.py`.
 
 Send a POST request to `http://127.0.0.1:8787/chat` with JSON `{ "message": "...", "history": [] }`. The response contains `conversation_id`, `answer`, and `model`. Keep the conversation ID so the UI can send feedback later.
 
