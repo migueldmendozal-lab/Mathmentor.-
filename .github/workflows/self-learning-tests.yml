@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Compile Python modules
+        run: python -m compileall -q self_learning
       - name: Run learning-store tests
         working-directory: self_learning
         run: python -m unittest -v test_store.py
