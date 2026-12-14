@@ -4606,6 +4606,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"General");
   statusV1("MathMentor · checking local knowledge and preparing an answer…");
   const thinking=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant","Thinking through your question…"):null;
+  window.mmSelfLearningConversationId=null;
   try{
    let answer="";
    let localAIUsed=false;
