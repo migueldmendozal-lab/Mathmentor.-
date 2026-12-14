@@ -9,7 +9,7 @@ from typing import Literal
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from engine import LocalAI
@@ -82,6 +82,19 @@ def memory():
 def add_memory(body: KnowledgeRequest):
     item_id = store.add_knowledge(body.content, body.question, source="manual-approved")
     return {"id": item_id, "saved": True}
+
+
+@app.get("/training/export.jsonl")
+def export_training_jsonl():
+    records = store.export_approved()
+    body = "\\n".join(json.dumps(record, ensure_ascii=False) for record in records)
+    if body:
+        body += "\\n"
+    return Response(
+        content=body,
+        media_type="application/x-ndjson",
+        headers={"Content-Disposition": 'attachment; filename="mathmentor-approved-training.jsonl"'},
+    )
 
 
 @app.get("/training/export")
