@@ -3579,7 +3579,7 @@ function mmRecordLearningSignalV1(kind,subject,topic){
  const status=document.getElementById("deepMathStatusText");
  if(status)status.textContent=kind==="helpful"?"Thanks — feedback saved on this device.":kind==="simpler"?"Got it. Future explanations will start simpler.":kind==="detail"?"Got it. Future explanations will include more depth.":"Got it. Future explanations will include more worked examples.";
 }
-function mmAttachTutorFeedbackV1(row,question,subject){
+function mmAttachTutorFeedbackV1(row,question,subject,conversationId){
  if(!row||row.querySelector(".mm-learning-feedback"))return;
  const bubble=row.querySelector(".tutor-bubble");if(!bubble)return;
  const topic=tutorTopicFor(subject,question)||"";
@@ -3598,21 +3598,21 @@ function mmAttachTutorFeedbackV1(row,question,subject){
    if(kind==="correct"){
     const correction=window.prompt("What is the correct answer or explanation?");
     if(!correction||!correction.trim())return;
-    const conversationId=window.mmSelfLearningConversationId;
-    if(!conversationId){label.textContent="Correction needs a self-learning conversation.";return;}
+    const targetConversationId=conversationId;
+    if(!targetConversationId){label.textContent="Correction needs a self-learning conversation.";return;}
     fetch("http://127.0.0.1:8787/feedback",{
      method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({conversation_id:conversationId,rating:"bad",correction:correction.trim(),approve_for_learning:true})
+     body:JSON.stringify({conversation_id:targetConversationId,rating:"bad",correction:correction.trim(),approve_for_learning:true})
     }).then(response=>{if(!response.ok)throw new Error("Feedback request failed");label.textContent="Correction saved for learning.";})
       .catch(()=>{label.textContent="Could not save correction. Is the local backend running?";});
     wrap.querySelectorAll("button").forEach(b=>b.disabled=true);
     return;
    }
    mmRecordLearningSignalV1(kind,subject,topic);
-   if(kind==="helpful"&&window.mmSelfLearningConversationId){
+   if(kind==="helpful"&&conversationId){
     fetch("http://127.0.0.1:8787/feedback",{
      method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({conversation_id:window.mmSelfLearningConversationId,rating:"good",approve_for_learning:true})
+     body:JSON.stringify({conversation_id:conversationId,rating:"good",approve_for_learning:true})
     }).catch(()=>{});
    }
    wrap.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("selected",b===button)});
@@ -4678,7 +4678,7 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    conversation.messages=conversation.messages.slice(-60);
    tutorHistory=[...tutorHistory,{role:"assistant",content:answer}].slice(-12);
    const row=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant",answer,null,{createdAt:assistantTime}):null;
-   if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
+   if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject,window.mmSelfLearningConversationId||null);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
    statusV1(selfLearningAIUsed?"Self-learning AI replied · approved feedback can improve future answers.":localAIUsed?"On-device AI replied · start the self-learning backend for persistent memory.":"AI replied.");
