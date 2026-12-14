@@ -3579,7 +3579,7 @@ function mmRecordLearningSignalV1(kind,subject,topic){
  const status=document.getElementById("deepMathStatusText");
  if(status)status.textContent=kind==="helpful"?"Thanks — feedback saved on this device.":kind==="simpler"?"Got it. Future explanations will start simpler.":kind==="detail"?"Got it. Future explanations will include more depth.":"Got it. Future explanations will include more worked examples.";
 }
-function mmAttachTutorFeedbackV1(row,question,subject){
+function mmAttachTutorFeedbackV1(row,question,subject,conversationId){
  if(!row||row.querySelector(".mm-learning-feedback"))return;
  const bubble=row.querySelector(".tutor-bubble");if(!bubble)return;
  const topic=tutorTopicFor(subject,question)||"";
@@ -3587,6 +3587,7 @@ function mmAttachTutorFeedbackV1(row,question,subject){
  const label=document.createElement("span");label.textContent="Teach me better:";wrap.append(label);
  const choices=[
   ["helpful","👍 Helpful"],
+  ["correct","Correct answer"],
   ["simpler","Make it simpler"],
   ["detail","More detail"],
   ["example","Another example"]
@@ -3594,7 +3595,26 @@ function mmAttachTutorFeedbackV1(row,question,subject){
  choices.forEach(([kind,title])=>{
   const button=document.createElement("button");button.type="button";button.className="mm-learning-choice";
   button.textContent=title;button.addEventListener("click",()=>{
+   if(kind==="correct"){
+    const correction=window.prompt("What is the correct answer or explanation?");
+    if(!correction||!correction.trim())return;
+    const targetConversationId=conversationId;
+    if(!targetConversationId){label.textContent="Correction needs a self-learning conversation.";return;}
+    fetch("http://127.0.0.1:8787/feedback",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({conversation_id:targetConversationId,rating:"bad",correction:correction.trim(),approve_for_learning:true})
+    }).then(response=>{if(!response.ok)throw new Error("Feedback request failed");label.textContent="Correction saved for learning.";})
+      .catch(()=>{label.textContent="Could not save correction. Is the local backend running?";});
+    wrap.querySelectorAll("button").forEach(b=>b.disabled=true);
+    return;
+   }
    mmRecordLearningSignalV1(kind,subject,topic);
+   if(kind==="helpful"&&conversationId){
+    fetch("http://127.0.0.1:8787/feedback",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({conversation_id:conversationId,rating:"good",approve_for_learning:true})
+    }).catch(()=>{});
+   }
    wrap.querySelectorAll("button").forEach(b=>{b.disabled=true;b.classList.toggle("selected",b===button)});
    label.textContent="Feedback saved";
    if(kind!=="helpful"){
@@ -4586,26 +4606,38 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
   const subject=chosen!=="auto"?chosen:(typeof window.detectTutorSubject==="function"?window.detectTutorSubject(question):"General");
   statusV1("MathMentor · checking local knowledge and preparing an answer…");
   const thinking=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant","Thinking through your question…"):null;
-  // Handle simple greetings deterministically; tiny local models often misread them as context-dependent questions.
-  const isSimpleGreeting=/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|what's up|whats up)(\s+(there|mathmentor))?[.!?\s]*$/i.test(question);
-  if(isSimpleGreeting){
-   const greetingAnswer="Hey! 👋 I'm MathMentor. What would you like to explore today? I can help with maths, science, coding, writing, or just answer general questions.";
-   if(thinking)thinking.remove();
-   const assistantTime=new Date().toISOString();
-   conversation.messages.push({role:"assistant",content:greetingAnswer,createdAt:assistantTime});
-   conversation.messages=conversation.messages.slice(-60);
-   tutorHistory=[...tutorHistory,{role:"assistant",content:greetingAnswer}].slice(-12);
-   if(typeof window.appendTutorMessage==="function")window.appendTutorMessage("assistant",greetingAnswer,null,{createdAt:assistantTime});
-   if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
-   statusV1("MathMentor · ready to help.");
-   tutorBusyV1=false;
-   if(button){button.disabled=false;button.innerHTML='Send message <span aria-hidden="true">↑</span>';}
-   if(input)input.focus({preventScroll:true});
-   return;
-  }
+  window.mmSelfLearningConversationId=null;
   try{
    let answer="";
    let localAIUsed=false;
+   let selfLearningAIUsed=false;
+   // Use persistent memory and feedback first; fall back to the browser model if the local API is unavailable.
+   try{
+    const learningResponse=await fetch("http://127.0.0.1:8787/chat",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({message:question,history:previous})
+    });
+    if(!learningResponse.ok){
+     const failure=await learningResponse.json().catch(()=>({}));
+     throw new Error(failure.detail||"Self-learning backend returned "+learningResponse.status);
+    }
+    const learningData=await learningResponse.json();
+    answer=String(learningData.answer||"").trim();
+    if(!answer)throw new Error("Self-learning backend returned an empty answer.");
+    window.mmSelfLearningConversationId=learningData.conversation_id;
+    selfLearningAIUsed=true;localAIUsed=true;
+   }catch(selfLearningError){
+    if(window.MathMentorLocalAI&&typeof window.MathMentorLocalAI.generate==="function"){
+     answer=await window.MathMentorLocalAI.generate(
+      [...previous,{role:"user",content:question}],
+      message=>statusV1("MathMentor · "+message)
+     );
+     localAIUsed=!!answer;
+    }else{
+     throw new Error("Self-learning backend is offline and the browser AI is not loaded. "+(selfLearningError.message||""));
+    }
+   }
+
    try{
     if(window.MathMentorLocalAI&&typeof window.MathMentorLocalAI.generate==="function"){
      answer=await window.MathMentorLocalAI.generate(
@@ -4647,10 +4679,10 @@ if(load){load.textContent="Engine ready";load.disabled=true;load.setAttribute("a
    conversation.messages=conversation.messages.slice(-60);
    tutorHistory=[...tutorHistory,{role:"assistant",content:answer}].slice(-12);
    const row=typeof window.appendTutorMessage==="function"?window.appendTutorMessage("assistant",answer,null,{createdAt:assistantTime}):null;
-   if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject);
+   if(typeof window.mmAttachTutorFeedbackV1==="function")window.mmAttachTutorFeedbackV1(row,question,subject,window.mmSelfLearningConversationId||null);
    if(typeof window.tutorSaveHistoryV32==="function")window.tutorSaveHistoryV32();
    if(attached&&typeof window.clearTutorImage==="function")window.clearTutorImage();
-   statusV1(localAIUsed?"On-device AI replied · your message stayed in this browser.":"Local maths tools replied · the language model needs attention.");
+   statusV1(selfLearningAIUsed?"Self-learning AI replied · approved feedback can improve future answers.":localAIUsed?"On-device AI replied · start the self-learning backend for persistent memory.":"AI replied.");
   }catch(error){
    if(thinking)thinking.remove();
    statusV1("MathMentor hit a problem. Please try again.");
