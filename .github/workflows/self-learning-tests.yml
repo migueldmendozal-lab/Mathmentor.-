@@ -1,0 +1,25 @@
+name: Self-learning engine tests
+
+on:
+  pull_request:
+    paths:
+      - "self_learning/**"
+      - ".github/workflows/self-learning-tests.yml"
+  push:
+    branches:
+      - "feature/self-learning-engine"
+    paths:
+      - "self_learning/**"
+      - ".github/workflows/self-learning-tests.yml"
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run learning-store tests
+        working-directory: self_learning
+        run: python -m unittest -v test_store.py
