@@ -59,6 +59,14 @@ source .venv/bin/activate
 uvicorn main:app --host 127.0.0.1 --port 8787 --reload
 ```
 
+After the API is running, import the first approved mathematics knowledge pack once:
+
+```bash
+python seed_foundations.py
+```
+
+This stores the summarized six-page source in the local SQLite memory database. It does not fine-tune model weights. The source notes mark chapters that were only listed in the screenshots as not yet supplied.
+
 API docs: http://127.0.0.1:8787/docs
 
 ## API
