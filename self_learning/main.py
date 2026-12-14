@@ -87,9 +87,9 @@ def add_memory(body: KnowledgeRequest):
 @app.get("/training/export.jsonl")
 def export_training_jsonl():
     records = store.export_approved()
-    body = "\\n".join(json.dumps(record, ensure_ascii=False) for record in records)
+    body = "\n".join(json.dumps(record, ensure_ascii=False) for record in records)
     if body:
-        body += "\\n"
+        body += "\n"
     return Response(
         content=body,
         media_type="application/x-ndjson",
